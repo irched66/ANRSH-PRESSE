@@ -7,3 +7,4 @@ CREATE TABLE IF NOT EXISTS editor_sessions(id INTEGER PRIMARY KEY AUTOINCREMENT,
 CREATE INDEX IF NOT EXISTS idx_editor_sessions_expiry ON editor_sessions(expires_at);
 CREATE TABLE IF NOT EXISTS magazine_covers(id INTEGER PRIMARY KEY AUTOINCREMENT,office TEXT NOT NULL,wilaya TEXT NOT NULL,image_url TEXT,headlines_json TEXT NOT NULL DEFAULT '[]',week_start TEXT NOT NULL,approved_by TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT(datetime('now')));
 CREATE INDEX IF NOT EXISTS idx_articles_status_date ON articles(status,created_at DESC);
+CREATE TABLE IF NOT EXISTS editor_login_attempts(ip_hash TEXT PRIMARY KEY,attempts INTEGER NOT NULL DEFAULT 0,window_started_at TEXT NOT NULL,locked_until TEXT);
