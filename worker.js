@@ -16,7 +16,8 @@ function response(data, status = 200, origin = "") {
 }
 
 function allowedOrigin(request, env) {
-  const origin = request.headers.get("Origin") || "";
+  const origin = request.headers.get("Origin");
+  if (!origin) return "";
   const allowed = (env.ALLOWED_ORIGIN || "").split(",").map(x => x.trim()).filter(Boolean);
   return allowed.includes(origin) ? origin : null;
 }
@@ -38,7 +39,7 @@ function validEmail(value) {
 export default {
   async fetch(request, env) {
     const origin = allowedOrigin(request, env);
-    if (!origin) return response({ error: "Origin not allowed" }, 403);
+    if (origin === null) return response({ error: "Origin not allowed" }, 403);
 
     if (request.method === "OPTIONS") {
       return new Response(null, {
