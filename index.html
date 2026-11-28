@@ -58,7 +58,78 @@ document.getElementById("siteSearch").addEventListener("input",e=>{const q=e.tar
 document.getElementById("nightToggle").addEventListener("click",()=>{document.body.classList.toggle("night");localStorage.setItem("anrsh_presse_night",document.body.classList.contains("night")?"1":"0");});try{if(localStorage.getItem("anrsh_presse_night")==="1")document.body.classList.add("night");}catch(e){}
 let fontSize=16;document.getElementById("fontUp").addEventListener("click",()=>{fontSize=Math.min(22,fontSize+1);document.querySelector(".wrap").style.fontSize=fontSize+"px";});document.getElementById("fontDown").addEventListener("click",()=>{fontSize=Math.max(13,fontSize-1);document.querySelector(".wrap").style.fontSize=fontSize+"px";});
 document.getElementById("speakPage").addEventListener("click",()=>{if(!("speechSynthesis" in window)){alert("ميزة القراءة الصوتية غير مدعومة في هذا المتصفح.");return;}speechSynthesis.cancel();const textToRead=document.querySelector("main").innerText.slice(0,4500);const utterance=new SpeechSynthesisUtterance(textToRead);utterance.lang=document.documentElement.lang==="ar"?"ar-SA":document.documentElement.lang==="fr"?"fr-FR":"en-US";utterance.rate=.92;speechSynthesis.speak(utterance);});
-updateClock();countLocalVisit();setInterval(updateClock,1000);
+updateClock();countLocalVisit();setInterval(updateClock,1000);\n
+/* ANRSH PRESSE — ربط الواجهة بخدمة Cloudflare API */
+const ANRSH_API = "https://anrsh-presse-api.irched2521.workers.dev";
+const apiHeaders = {"Content-Type":"application/json"};
+function apiText(item, keys){for(const k of keys){if(item && typeof item[k]==="string" && item[k].trim())return item[k].trim();}return "";}
+function safeDate(value){if(!value)return "";const d=new Date(value);return Number.isNaN(d.getTime())?String(value):d.toLocaleDateString(localeMap[document.documentElement.lang]||"ar-DZ");}
+function ensureLiveAreas(){
+  const news=document.querySelector("#news .grid");
+  if(news && !document.getElementById("liveArticles")){const box=document.createElement("div");box.id="liveArticles";box.className="grid";box.style.marginTop="16px";news.after(box);}
+  const voice=document.getElementById("voice");
+  if(voice && !document.getElementById("publicComments")){
+    const section=document.createElement("div");section.id="publicComments";section.className="card";section.style.marginTop="16px";
+    section.innerHTML='<h3>💬 تعليقات القراء</h3><p class="hint">أدخل الاسم واللقب والبريد الإلكتروني قبل إرسال تعليقك. لن يظهر التعليق إلا بعد مراجعة هيئة التحرير.</p><form id="commentForm"><input name="fullName" required minlength="3" maxlength="100" placeholder="الاسم واللقب" style="width:100%;padding:11px;margin:6px 0;border:1px solid #cbd5ca;border-radius:8px"><input name="email" type="email" required maxlength="254" placeholder="البريد الإلكتروني" style="width:100%;padding:11px;margin:6px 0;border:1px solid #cbd5ca;border-radius:8px"><textarea name="body" required minlength="3" maxlength="2000" placeholder="اكتب تعليقك هنا..." rows="4" style="width:100%;padding:11px;margin:6px 0;border:1px solid #cbd5ca;border-radius:8px;font:inherit"></textarea><button class="btn" type="submit">إرسال التعليق</button><p id="commentStatus" class="hint" aria-live="polite"></p></form><div id="approvedComments"></div>';
+    voice.append(section);
+  }
+}
+async function loadLiveArticles(){
+  const target=document.getElementById("liveArticles");if(!target)return;
+  const language=document.documentElement.lang||"ar";
+  try{
+    const res=await fetch(ANRSH_API+"/api/articles?lang="+encodeURIComponent(language),{headers:apiHeaders});
+    if(!res.ok)throw new Error("articles "+res.status);
+    const data=await res.json();const rows=Array.isArray(data.articles)?data.articles:[];
+    target.replaceChildren();
+    rows.forEach(a=>{
+      const title=apiText(a,["title","title_"+language,"title_ar","headline"])||"خبر من المجلة";
+      const body=apiText(a,["content","body","body_"+language,"content_"+language,"excerpt","summary"]);
+      const category=apiText(a,["category","section"])||"ANRSH PRESSE";
+      const date=safeDate(a.published_at||a.created_at||a.date);
+      const card=document.createElement("article");card.className="card";
+      const label=document.createElement("span");label.className="label";label.textContent=category;card.append(label);
+      const h=document.createElement("h3");h.textContent=title;card.append(h);
+      if(a.image_url||a.image){const img=document.createElement("img");img.src=a.image_url||a.image;img.alt=title;img.loading="lazy";img.style.cssText="width:100%;max-height:230px;object-fit:cover;border-radius:9px;margin:10px 0";card.append(img);}
+      if(body){const p=document.createElement("p");p.textContent=body;card.append(p);}
+      if(date){const small=document.createElement("small");small.textContent=date;card.append(small);}
+      target.append(card);
+    });
+    if(!rows.length){const p=document.createElement("p");p.className="hint";p.textContent=language==="ar"?"لا توجد مقالات منشورة حالياً.":"No published articles yet.";target.append(p);}
+  }catch(e){target.textContent="تعذر تحميل الأخبار من الخادم حالياً.";}
+}
+async function loadBreakingNews(){
+  try{const res=await fetch(ANRSH_API+"/api/breaking-news",{headers:apiHeaders});if(!res.ok)return;const data=await res.json();const items=Array.isArray(data.breaking_news)?data.breaking_news:[];const lang=document.documentElement.lang||"ar";const lines=items.map(x=>apiText(x,["text_"+lang,"text","content","title"])).filter(Boolean);if(lines.length)document.querySelector(".ticker span").textContent=lines.join("   •   ");}
+  catch(e){}
+}
+async function registerAndLoadStats(){
+  try{
+    let visitorId=localStorage.getItem("anrsh_presse_visitor_id");
+    if(!visitorId){visitorId="anrsh_"+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));localStorage.setItem("anrsh_presse_visitor_id",visitorId);}
+    if(!sessionStorage.getItem("anrsh_presse_api_visit")){
+      await fetch(ANRSH_API+"/api/visit",{method:"POST",headers:apiHeaders,body:JSON.stringify({visitorId})});
+      sessionStorage.setItem("anrsh_presse_api_visit","1");
+    }
+    const res=await fetch(ANRSH_API+"/api/stats",{headers:apiHeaders});if(!res.ok)return;const s=await res.json();
+    const el=document.getElementById("localVisits");if(el)el.textContent=Number(s.total||0).toLocaleString(localeMap[document.documentElement.lang]||"ar-DZ");
+    const note=el?.parentElement?.querySelector("small:last-child");if(note)note.textContent="إجمالي زيارات المجلة من جميع الأجهزة";
+  }catch(e){}
+}
+async function loadApprovedComments(){
+  const box=document.getElementById("approvedComments");if(!box)return;
+  try{const res=await fetch(ANRSH_API+"/api/comments",{headers:apiHeaders});if(!res.ok)return;const data=await res.json();(data.comments||[]).forEach(c=>{const item=document.createElement("div");item.style.cssText="border-top:1px solid #e2e5dc;padding:10px 0";const name=document.createElement("strong");name.textContent=c.full_name||"قارئ";const body=document.createElement("p");body.textContent=c.body||"";body.style.margin="4px 0";const date=document.createElement("small");date.textContent=safeDate(c.created_at);item.append(name,body,date);box.append(item);});}
+  catch(e){}
+}
+function setupCommentForm(){
+ const form=document.getElementById("commentForm");if(!form)return;
+ form.addEventListener("submit",async e=>{e.preventDefault();const status=document.getElementById("commentStatus");const f=new FormData(form);status.textContent="جارٍ إرسال التعليق...";
+ try{const res=await fetch(ANRSH_API+"/api/comments",{method:"POST",headers:apiHeaders,body:JSON.stringify({fullName:f.get("fullName"),email:f.get("email"),body:f.get("body")})});const data=await res.json();if(!res.ok)throw new Error(data.error||"تعذر الإرسال");status.textContent=data.message||"تم استلام تعليقك وسيظهر بعد المراجعة.";form.reset();}
+ catch(err){status.textContent=err.message||"تعذر الاتصال بالخدمة. حاول لاحقاً.";}
+ });
+}
+ensureLiveAreas();setupCommentForm();loadLiveArticles();loadBreakingNews();registerAndLoadStats();loadApprovedComments();
+document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{setTimeout(()=>{loadLiveArticles();loadBreakingNews();},0);}));
+
 
 let installPrompt;const installBtn=document.getElementById("installBtn");window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;installBtn.style.display="block"});installBtn.addEventListener("click",async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null}else{alert(document.documentElement.lang==="ar"?"من قائمة Chrome ⋮ اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».":"Open Chrome menu ⋮ and choose Install app or Add to Home screen.")}});if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("Service worker registration failed:",err)));
 </script></body></html>
