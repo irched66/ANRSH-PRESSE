@@ -1,5 +1,5 @@
 const H={"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"};
-const EMAIL="anrsh1994@gmail.com",TTL=28800,MAX=200000,MAXIMG=3*1024*1024;
+const EMAIL="anrsh1994@gmail.com",TTL=28800,MAX=18*1024*1024,MAXIMG=3*1024*1024;
 const clean=(v,n)=>typeof v==="string"?v.trim().slice(0,n):"";
 const json=(d,s=200,o="")=>new Response(JSON.stringify(d),{status:s,headers:{...H,"access-control-allow-origin":o,"access-control-allow-credentials":"true","vary":"Origin"}});
 const validEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
