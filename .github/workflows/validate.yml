@@ -1,0 +1,102 @@
+name: Validate ANRSH PRESSE
+
+on:
+  push:
+    branches:
+      - feature/editorial-completion-v2
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check Worker and Pages Function syntax
+        shell: bash
+        run: |
+          node --input-type=module --check < worker.js
+          node --input-type=module --check < 'functions/api/[[path]].js'
+
+      - name: Check inline JavaScript in magazine pages
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const os = require('node:os');
+          const path = require('node:path');
+          const { spawnSync } = require('node:child_process');
+          const pages = ['index.html', 'issue-01.html', 'contribute.html', 'editor.html', 'membership.html'];
+          let count = 0;
+          for (const page of pages) {
+            const html = fs.readFileSync(page, 'utf8');
+            const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+            for (let i = 0; i < scripts.length; i++) {
+              if (!scripts[i][1].trim()) continue;
+              const file = path.join(os.tmpdir(), `anrsh-${path.basename(page)}-${i}.mjs`);
+              fs.writeFileSync(file, scripts[i][1]);
+              const result = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
+              if (result.status !== 0) {
+                process.stderr.write(`Syntax error in ${page} inline script ${i + 1}\\n${result.stderr}`);
+                process.exit(1);
+              }
+              count++;
+            }
+          }
+          if (!count) throw new Error('No inline scripts were checked');
+          console.log(`Validated ${count} inline scripts.`);
+          NODE
+
+      - name: Validate manifest and offline app-shell assets
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
+          if (!manifest.name || !manifest.start_url || !manifest.icons?.length) {
+            throw new Error('PWA manifest is missing required fields');
+          }
+          const sw = fs.readFileSync('sw.js', 'utf8');
+          const match = sw.match(/const APP_SHELL = \\[([\\s\\S]*?)\\];/);
+          if (!match) throw new Error('APP_SHELL not found in sw.js');
+          const paths = [...match[1].matchAll(/"([^"]+)"/g)].map(x => x[1]);
+          const missing = paths.filter(p => !fs.existsSync(p.replace(/^\\.\\//, '')));
+          if (missing.length) throw new Error('Missing app-shell files: ' + missing.join(', '));
+          console.log('Manifest and app-shell assets are valid.');
+          NODE
+
+      - name: Apply D1 schema and migrations to a disposable SQLite database
+        run: |
+          python3 <<'PY'
+          import sqlite3
+          from pathlib import Path
+          db = sqlite3.connect(':memory:')
+          for name in ('schema.sql', 'migrations/0002_editorial.sql', 'migrations/0003_author_portrait.sql'):
+              db.executescript(Path(name).read_text(encoding='utf-8'))
+          expected = {
+              'articles': {'title_ar', 'body_ar', 'contributor_name', 'author_photo_url'},
+              'article_images': {'article_id', 'image_url', 'alt_text', 'sort_order'},
+              'editors': {'email', 'password_hash', 'role', 'is_active'},
+              'editor_sessions': {'token_hash', 'csrf_token', 'expires_at'},
+              'magazine_covers': {'office', 'wilaya', 'image_url', 'week_start'},
+              'editor_login_attempts': {'ip_hash', 'attempts', 'locked_until'},
+          }
+          for table, columns in expected.items():
+              actual = {row[1] for row in db.execute(f'PRAGMA table_info({table})')}
+              missing = columns - actual
+              if missing:
+                  raise SystemExit(f'{table} is missing columns: {sorted(missing)}')
+          print('D1 schema and migrations apply cleanly; required columns exist.')
+          PY
