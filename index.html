@@ -61,7 +61,7 @@ document.getElementById("speakPage").addEventListener("click",()=>{if(!("speechS
 updateClock();countLocalVisit();setInterval(updateClock,1000);
 
 /* ANRSH MAGAZINE — ربط الواجهة بخدمة Cloudflare API */
-const ANRSH_API = "https://anrsh-presse-api.irched2521.workers.dev";
+const ANRSH_API = "";
 const apiHeaders = {"Content-Type":"application/json"};
 function apiText(item, keys){for(const k of keys){if(item && typeof item[k]==="string" && item[k].trim())return item[k].trim();}return "";}
 function safeDate(value){if(!value)return "";const d=new Date(value);return Number.isNaN(d.getTime())?String(value):d.toLocaleDateString(localeMap[document.documentElement.lang]||"ar-DZ");}
