@@ -1,13 +1,14 @@
 // Same-origin proxy for the ANRSH PRESSE API.
-// The browser talks only to the Pages origin; the HttpOnly session cookie
-// therefore remains first-party and is forwarded server-to-server to the Worker.
+// Browser requests stay on the Pages origin, so the editor session cookie is
+// first-party. The proxy calls the Worker server-to-server; do not forge a
+// browser Origin header here. Worker CORS is irrelevant on this private hop,
+// and the Pages response below strips CORS headers before returning to browser.
 export async function onRequest({ request, env }) {
   const workerOrigin = (env.ANRSH_WORKER_ORIGIN || "https://anrsh-presse-api.irched2521.workers.dev").replace(/\/$/, "");
-  const backendOrigin = env.ANRSH_BACKEND_ORIGIN || "https://irched66.github.io";
   const incoming = new URL(request.url);
   const target = workerOrigin + incoming.pathname + incoming.search;
   const headers = new Headers(request.headers);
-  headers.set("Origin", backendOrigin);
+  headers.delete("origin");
   headers.delete("host");
   headers.delete("content-length");
 
@@ -20,7 +21,6 @@ export async function onRequest({ request, env }) {
 
   const upstream = await fetch(target, init);
   const responseHeaders = new Headers(upstream.headers);
-  // CORS is not needed on this same-origin response. Keep Set-Cookie intact.
   responseHeaders.delete("access-control-allow-origin");
   responseHeaders.delete("access-control-allow-credentials");
   responseHeaders.delete("access-control-expose-headers");
