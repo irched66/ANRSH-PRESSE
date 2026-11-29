@@ -52,7 +52,7 @@ const modal=document.getElementById("loginModal");document.getElementById("login
 // وظائف إضافية: توقيت الجزائر، ترحيب، عداد محلي شفاف، بحث وإتاحة القراءة
 const localeMap={ar:"ar-DZ",fr:"fr-FR",en:"en-GB"};
 function updateClock(){const now=new Date();const locale=localeMap[document.documentElement.lang]||"ar-DZ";const date=document.getElementById("todayDate");const clock=document.getElementById("algeriaClock");if(date)date.textContent=new Intl.DateTimeFormat(locale,{timeZone:"Africa/Algiers",weekday:"long",year:"numeric",month:"long",day:"numeric"}).format(now);if(clock)clock.textContent=new Intl.DateTimeFormat(locale,{timeZone:"Africa/Algiers",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(now);}
-function countLocalVisit(){try{const key="anrsh_presse_local_visits_v1";let n=Number(localStorage.getItem(key)||0);if(!sessionStorage.getItem("anrsh_presse_visit_session")){n+=1;localStorage.setItem(key,String(n));sessionStorage.setItem("anrsh_presse_visit_session","1");}document.getElementById("localVisits").textContent=n.toLocaleString(localeMap[document.documentElement.lang]||"ar-DZ");}catch(e){document.getElementById("localVisits").textContent="—";}}
+function countLocalVisit(){const el=document.getElementById("localVisits");if(el&&!el.textContent.trim())el.textContent="—";}
 const originalLang=lang;lang=function(l){originalLang(l);document.querySelectorAll("[data-ar][data-fr][data-en]").forEach(el=>{const value=el.getAttribute("data-"+l);if(value){if(el.tagName==="INPUT")el.placeholder=value;else el.textContent=value;}});updateClock();countLocalVisit();};
 document.getElementById("siteSearch").addEventListener("input",e=>{const q=e.target.value.trim().toLocaleLowerCase();let shown=0;document.querySelectorAll("#news .card,#sections .card,#memory .feature-card,#voice .feature-card,#library .feature-card,#cnr .card").forEach(card=>{const match=!q||card.textContent.toLocaleLowerCase().includes(q);card.hidden=!match;if(match)shown++;});document.getElementById("searchStatus").textContent=q?(document.documentElement.lang==="ar"?"النتائج المطابقة: ":"Matching results: ")+shown:"";});
 document.getElementById("nightToggle").addEventListener("click",()=>{document.body.classList.toggle("night");localStorage.setItem("anrsh_presse_night",document.body.classList.contains("night")?"1":"0");});try{if(localStorage.getItem("anrsh_presse_night")==="1")document.body.classList.add("night");}catch(e){}
@@ -113,7 +113,7 @@ async function registerAndLoadStats(){
     }
     const res=await fetch(ANRSH_API+"/api/stats",{headers:apiHeaders});if(!res.ok)return;const s=await res.json();
     const el=document.getElementById("localVisits");if(el)el.textContent=Number(s.total||0).toLocaleString(localeMap[document.documentElement.lang]||"ar-DZ");
-    const note=el?.parentElement?.querySelector("small:last-child");if(note)note.textContent="إجمالي زيارات المجلة من جميع الأجهزة";
+    const note=el?.parentElement?.querySelector("small:last-child");if(note)note.textContent=document.documentElement.lang==="fr"?"Tous les appareils":document.documentElement.lang==="en"?"Across all devices":"من جميع الأجهزة";
   }catch(e){}
 }
 async function loadApprovedComments(){
