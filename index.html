@@ -89,7 +89,7 @@ async function loadLiveArticles(){
       const date=safeDate(a.published_at||a.created_at||a.date);
       const card=document.createElement("article");card.className="card";
       const label=document.createElement("span");label.className="label";label.textContent=category;card.append(label);
-      const h=document.createElement("h3");h.textContent=title;card.append(h);
+      const h=document.createElement("h3");h.textContent=title;card.append(h);if(a.author_photo_url){const portrait=document.createElement("img");portrait.src=a.author_photo_url.startsWith("http")?a.author_photo_url:ANRSH_API+a.author_photo_url;portrait.alt=language==="ar"?"صورة الكاتب":language==="fr"?"Photo de l’auteur":"Author portrait";portrait.loading="lazy";portrait.style.cssText="width:76px;height:90px;object-fit:cover;border-radius:8px;margin:6px 0";card.append(portrait);}
       const pics=Array.isArray(a.images)?a.images:[];if(pics.length){pics.forEach(pic=>{if(pic&&pic.url){const img=document.createElement("img");img.src=pic.url.startsWith("http")?pic.url:ANRSH_API+pic.url;img.alt=pic.alt||title;img.loading="lazy";img.style.cssText="width:100%;max-height:230px;object-fit:cover;border-radius:9px;margin:10px 0";card.append(img);}});}else if(a.image_url||a.image){const img=document.createElement("img");img.src=a.image_url||a.image;img.alt=title;img.loading="lazy";img.style.cssText="width:100%;max-height:230px;object-fit:cover;border-radius:9px;margin:10px 0";card.append(img);}
       if(body){const p=document.createElement("p");p.textContent=body;card.append(p);}
       if(date){const small=document.createElement("small");small.textContent=date;card.append(small);}
