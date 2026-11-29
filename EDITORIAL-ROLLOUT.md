@@ -4,7 +4,7 @@ This is a separate project from ANRSH DIGITAL. Never reuse DIGITAL Worker, D1, s
 
 ## Current code
 - `worker.js`: editorial API, one-time admin bootstrap, PBKDF2 password hashing, session cookie, CSRF checks, moderation and public approved feeds.
-- `index.html`: magazine homepage, Arabic/French/English selector, navigation to contribution, membership and editorial pages, PWA registration.
+- `index.html`: ANRSH MAGAZINE homepage, Arabic/French/English selector, official phone/WhatsApp contact, navigation to contribution, membership, editorial portal and first issue, PWA registration.\n- `issue-01.html`: archived first issue, preserved from the magazine archive.\n- `assets/anrsh-logo.jpg`: emblem cropped from the archived official ANRSH invitation and used in the homepage/PWA.
 - `contribute.html`: article/announcement submission, up to four article images, optional author portrait. It checks `/api/health` and disables image inputs if storage is not configured; text-only submissions remain available.
 - `editor.html`: editor-in-chief login, review of submissions with attached images and author portrait, approve/reject, comments, breaking news and weekly cover metadata.
 - `membership.html`: printable application form with retiree/widow/rights-holder classification and the four required documents.
