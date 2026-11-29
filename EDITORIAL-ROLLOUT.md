@@ -29,7 +29,7 @@ Article images and optional author portraits require an R2 bucket binding named 
 The editor uses credentialed requests and a secure session cookie. If the magazine page and Worker are hosted on unrelated sites (for example, GitHub Pages and workers.dev), browser third-party-cookie restrictions can block the session cookie even when CORS is configured. Before release, host the API behind the same site/origin as the magazine (for example, a same-origin proxy) or complete a real browser acceptance test in supported browsers. Do not weaken the session security as a workaround.
 
 ## Cover and editorial policy
-The cover API saves office name, wilaya, image URL and up to six headlines. The cover image is not uploaded by the API; it must be a trusted URL. New articles and comments remain pending until approved. Breaking news is published only through the editor-in-chief account.
+The cover API saves office name, wilaya, image URL and up to six headlines. The editor can upload a cover image to the private media bucket when `MEDIA_BUCKET` is configured, or use an already-hosted trusted image URL. New articles and comments remain pending until approved. Breaking news is published only through the editor-in-chief account.
 
 ## API routes
 Public: `GET /api/health`, `POST /api/visit`, `GET /api/stats`, `GET /api/articles?lang=ar|fr|en`, `GET /api/breaking-news`, `GET /api/comments`, `POST /api/comments`, `GET /api/cover`, `POST /api/submissions`.
