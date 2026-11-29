@@ -1,5 +1,5 @@
-const CACHE_NAME = "anrsh-presse-v4";
-const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
+const CACHE_NAME = "anrsh-presse-v7";
+const APP_SHELL = ["./", "./index.html", "./issue-01.html", "./contribute.html", "./editor.html", "./membership.html", "./manifest.webmanifest", "./assets/anrsh-logo.jpg", "./icon.svg", "./assets/anrsh-background.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -33,11 +33,11 @@ self.addEventListener("fetch", (event) => {
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();
-            event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy)));
+            event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)));
           }
           return response;
         })
-        .catch(async () => (await caches.match("./index.html")) || Response.error())
+        .catch(async () => (await caches.match(request)) || (await caches.match("./index.html")) || Response.error())
     );
     return;
   }

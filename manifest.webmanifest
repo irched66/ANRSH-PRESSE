@@ -1,6 +1,6 @@
 {
-  "name": "ANRSH PRESSE",
-  "short_name": "ANRSH PRESSE",
+  "name": "ANRSH MAGAZINE",
+  "short_name": "ANRSH MAGAZINE",
   "description": "المجلة الإلكترونية للجمعية الوطنية لمتقاعدي سوناطراك",
   "lang": "ar",
   "dir": "rtl",
@@ -11,9 +11,9 @@
   "theme_color": "#10372e",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./assets/anrsh-logo.jpg",
+      "sizes": "256x256",
+      "type": "image/jpeg",
       "purpose": "any maskable"
     }
   ]
