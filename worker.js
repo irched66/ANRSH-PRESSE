@@ -36,6 +36,55 @@ function validEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
 }
 
+
+async function tableColumns(db, table) {
+  const rows = await db.prepare(`PRAGMA table_info("${table}")`).all();
+  return new Set((rows.results || []).map(row => row.name));
+}
+
+function chooseColumn(columns, candidates) {
+  return candidates.find(name => columns.has(name)) || null;
+}
+
+async function publicArticles(db, language) {
+  const columns = await tableColumns(db, "articles");
+  const statusCol = chooseColumn(columns, ["status", "publication_status"]);
+  const orderCol = chooseColumn(columns, ["published_at", "published_on", "created_at", "id"]);
+  if (!columns.size || !statusCol) return [];
+  const order = orderCol ? ` ORDER BY "${orderCol}" DESC` : "";
+  const rows = await db.prepare(
+    `SELECT * FROM articles WHERE "${statusCol}" = 'published'${order} LIMIT 100`
+  ).all();
+  return (rows.results || []).map(row => ({
+    ...row,
+    title: row["title_" + language] || row.title || row.title_ar || row.headline || "",
+    content: row["body_" + language] || row["content_" + language] ||
+      row.content || row.body || row.excerpt || row.summary || "",
+    image_url: row.image_url || row.image || null
+  }));
+}
+
+async function publicBreakingNews(db, language) {
+  const columns = await tableColumns(db, "breaking_news");
+  if (!columns.size) return [];
+  const activeCol = chooseColumn(columns, ["is_active", "active"]);
+  const statusCol = chooseColumn(columns, ["status", "publication_status"]);
+  let where = "";
+  if (activeCol) where = ` WHERE "${activeCol}" = 1`;
+  else if (statusCol) where = ` WHERE "${statusCol}" IN ('published','approved','active')`;
+  else return [];
+  const orderCol = chooseColumn(columns, ["created_at", "id"]);
+  const order = orderCol ? ` ORDER BY "${orderCol}" DESC` : "";
+  const rows = await db.prepare(
+    `SELECT * FROM breaking_news${where}${order} LIMIT 20`
+  ).all();
+  return (rows.results || []).map(row => ({
+    ...row,
+    text: row["text_" + language] || row.text || row.content || row.title || row.text_ar || ""
+  })).filter(row => row.text);
+}
+
+
 export default {
   async fetch(request, env) {
     const origin = allowedOrigin(request, env);
@@ -60,6 +109,20 @@ export default {
     try {
       if (url.pathname === "/api/health" && request.method === "GET") {
         return response({ ok: true, service: "ANRSH PRESSE API" }, 200, origin);
+      }
+
+      if (url.pathname === "/api/articles" && request.method === "GET") {
+        const requested = (url.searchParams.get("lang") || "ar").toLowerCase();
+        const language = ["ar", "fr", "en"].includes(requested) ? requested : "ar";
+        const articles = await publicArticles(env.DB, language);
+        return response({ articles, language }, 200, origin);
+      }
+
+      if (url.pathname === "/api/breaking-news" && request.method === "GET") {
+        const requested = (url.searchParams.get("lang") || "ar").toLowerCase();
+        const language = ["ar", "fr", "en"].includes(requested) ? requested : "ar";
+        const breaking_news = await publicBreakingNews(env.DB, language);
+        return response({ breaking_news, language }, 200, origin);
       }
 
       if (url.pathname === "/api/visit" && request.method === "POST") {
