@@ -1,0 +1,13 @@
+name = "anrsh-presse-api"
+main = "worker.js"
+compatibility_date = "2026-11-30"
+
+# Replace this placeholder with the ID of the dedicated ANRSH PRESSE TEST D1 database.
+[[d1_databases]]
+binding = "DB"
+database_name = "anrsh-presse-test"
+database_id = "REPLACE_WITH_TEST_D1_DATABASE_ID"
+
+[vars]
+# Replace with the exact published website origin(s), comma-separated.
+ALLOWED_ORIGIN = "https://irched66.github.io"
