@@ -37,6 +37,17 @@ function validEmail(value) {
 }
 
 
+
+function constantTimeEqual(a,b){if(typeof a!=="string"||typeof b!=="string"||a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0;}
+function toBase64Url(bytes){let s="";for(const b of bytes)s+=String.fromCharCode(b);return btoa(s).replace(/=/g,"").replace(/\\+/g,"-").replace(/\\//g,"_");}
+function fromBase64Url(s){const b=s.replace(/-/g,"+").replace(/_/g,"/");return Uint8Array.from(atob(b+"=".repeat((4-b.length%4)%4)),c=>c.charCodeAt(0));}
+async function hashPassword(password,saltText){const salt=saltText||toBase64Url(crypto.getRandomValues(new Uint8Array(16)));const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:fromBase64Url(salt),iterations:150000,hash:"SHA-256"},key,256);return "pbkdf2$150000$"+salt+"$"+toBase64Url(new Uint8Array(bits));}
+async function verifyPassword(password,stored){const p=String(stored||"").split("$");if(p.length!==4||p[0]!=="pbkdf2"||p[1]!=="150000")return false;return constantTimeEqual(await hashPassword(password,p[2]),stored);}
+async function createSession(db,editorId){const token=toBase64Url(crypto.getRandomValues(new Uint8Array(32)));const expires=new Date(Date.now()+8*60*60*1000).toISOString();await db.prepare("INSERT INTO editor_sessions (editor_id,token_hash,expires_at) VALUES (?,?,?)").bind(editorId,await sha256(token),expires).run();return {token,expiresAt:expires};}
+async function requireEditor(request,db){const m=(request.headers.get("Authorization")||"").match(/^Bearer ([A-Za-z0-9_-]{40,})$/);if(!m)return null;return await db.prepare("SELECT e.id,e.email,e.role,e.must_change_password FROM editor_sessions s JOIN editors e ON e.id=s.editor_id WHERE s.token_hash=? AND s.expires_at>datetime('now') AND e.is_active=1").bind(await sha256(m[1])).first();}
+function isChief(editor){return !!editor&&editor.role==="editor_in_chief";}
+async function jsonBody(request){try{return await request.json();}catch(_){return null;}}
+
 async function tableColumns(db, table) {
   const rows = await db.prepare(`PRAGMA table_info("${table}")`).all();
   return new Set((rows.results || []).map(row => row.name));
@@ -124,8 +135,8 @@ export default {
         status: 204,
         headers: {
           "access-control-allow-origin": origin,
-          "access-control-allow-methods": "GET, POST, OPTIONS",
-          "access-control-allow-headers": "Content-Type",
+          "access-control-allow-methods": "GET, POST, PATCH, OPTIONS",
+          "access-control-allow-headers": "Content-Type, Authorization",
           "access-control-max-age": "86400",
           "vary": "Origin"
         }
@@ -138,6 +149,78 @@ export default {
     try {
       if (url.pathname === "/api/health" && request.method === "GET") {
         return response({ ok: true, service: "ANRSH PRESSE API" }, 200, origin);
+      }
+
+
+      if(url.pathname==="/api/admin/bootstrap"&&request.method==="POST"){
+        const p=await jsonBody(request),secret=request.headers.get("X-Bootstrap-Token")||"";
+        if(!env.EDITOR_BOOTSTRAP_TOKEN||!constantTimeEqual(secret,env.EDITOR_BOOTSTRAP_TOKEN))return response({error:"غير مصرح."},401,origin);
+        const count=await env.DB.prepare("SELECT COUNT(*) AS n FROM editors").first();
+        if((count?.n||0)>0)return response({error:"تم إنشاء حساب رئيس التحرير مسبقاً."},409,origin);
+        const email=clean(p?.email,254).toLowerCase(),password=typeof p?.password==="string"?p.password:"";
+        if(!validEmail(email)||password.length<12)return response({error:"البريد غير صحيح أو كلمة المرور أقصر من 12 حرفاً."},400,origin);
+        const ins=await env.DB.prepare("INSERT INTO editors(email,password_hash,role,must_change_password,is_active) VALUES(?,?,'editor_in_chief',0,1)").bind(email,await hashPassword(password)).run();
+        const session=await createSession(env.DB,ins.meta.last_row_id);
+        return response({ok:true,token:session.token,expiresAt:session.expiresAt,role:"editor_in_chief"},201,origin);
+      }
+      if(url.pathname==="/api/admin/login"&&request.method==="POST"){
+        const p=await jsonBody(request),email=clean(p?.email,254).toLowerCase(),password=typeof p?.password==="string"?p.password:"";
+        if(!validEmail(email)||!password)return response({error:"بيانات الدخول غير صحيحة."},400,origin);
+        const editor=await env.DB.prepare("SELECT id,email,password_hash,role,must_change_password FROM editors WHERE email=? AND is_active=1").bind(email).first();
+        if(!editor||!(await verifyPassword(password,editor.password_hash)))return response({error:"البريد الإلكتروني أو كلمة المرور غير صحيحة."},401,origin);
+        const session=await createSession(env.DB,editor.id);
+        return response({ok:true,token:session.token,expiresAt:session.expiresAt,role:editor.role,mustChangePassword:!!editor.must_change_password},200,origin);
+      }
+      if(url.pathname==="/api/admin/me"&&request.method==="GET"){
+        const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
+        return response({editor:{id:editor.id,email:editor.email,role:editor.role,mustChangePassword:!!editor.must_change_password}},200,origin);
+      }
+      if(url.pathname==="/api/admin/logout"&&request.method==="POST"){
+        const m=(request.headers.get("Authorization")||"").match(/^Bearer ([A-Za-z0-9_-]{40,})$/);
+        if(m)await env.DB.prepare("DELETE FROM editor_sessions WHERE token_hash=?").bind(await sha256(m[1])).run();
+        return response({ok:true},200,origin);
+      }
+      if(url.pathname==="/api/admin/password"&&request.method==="POST"){
+        const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
+        const p=await jsonBody(request),password=typeof p?.password==="string"?p.password:"";
+        if(password.length<12)return response({error:"كلمة المرور يجب أن تتكون من 12 حرفاً على الأقل."},400,origin);
+        await env.DB.prepare("UPDATE editors SET password_hash=?,must_change_password=0 WHERE id=?").bind(await hashPassword(password),editor.id).run();
+        return response({ok:true},200,origin);
+      }
+      if(url.pathname==="/api/admin/articles"&&request.method==="POST"){
+        const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
+        const p=await jsonBody(request),title=clean(p?.title_ar,240),body=clean(p?.body_ar,20000);
+        if(!title||!body)return response({error:"العنوان والنص العربي مطلوبان."},400,origin);
+        const status=isChief(editor)&&p?.status==="published"?"published":"pending";
+        const ins=await env.DB.prepare("INSERT INTO articles(title_ar,title_fr,title_en,body_ar,body_fr,body_en,category,status,published_at) VALUES(?,?,?,?,?,?,?,?,?)")
+          .bind(title,clean(p?.title_fr,240)||null,clean(p?.title_en,240)||null,body,clean(p?.body_fr,20000)||null,clean(p?.body_en,20000)||null,clean(p?.category,80)||"news",status,status==="published"?new Date().toISOString():null).run();
+        const id=ins.meta.last_row_id,images=Array.isArray(p?.images)?p.images.slice(0,8):[];
+        for(let i=0;i<images.length;i++){const u=clean(images[i]?.url,1500);if(/^https:\/\//i.test(u))await env.DB.prepare("INSERT INTO article_images(article_id,image_url,alt_text,sort_order) VALUES(?,?,?,?)").bind(id,u,clean(images[i]?.alt,240),i).run();}
+        return response({ok:true,id,status},201,origin);
+      }
+      if(/^\\/api\\/admin\\/articles\\/\\d+\\/status$/.test(url.pathname)&&request.method==="PATCH"){
+        const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);if(!isChief(editor))return response({error:"اعتماد النشر من صلاحية رئيس التحرير فقط."},403,origin);
+        const id=Number(url.pathname.split("/")[4]),p=await jsonBody(request),status=["draft","pending","published","rejected"].includes(p?.status)?p.status:null;
+        if(!status)return response({error:"حالة المقال غير صالحة."},400,origin);
+        const result=await env.DB.prepare("UPDATE articles SET status=?,published_at=? WHERE id=?").bind(status,status==="published"?new Date().toISOString():null,id).run();
+        return response({ok:true,changes:result.meta.changes||0},200,origin);
+      }
+      if(url.pathname==="/api/admin/breaking-news"&&request.method==="POST"){
+        const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);if(!isChief(editor))return response({error:"هذه العملية من صلاحية رئيس التحرير فقط."},403,origin);
+        const p=await jsonBody(request),ar=clean(p?.text_ar,500);if(!ar)return response({error:"النص العربي مطلوب."},400,origin);
+        const ins=await env.DB.prepare("INSERT INTO breaking_news(text_ar,text_fr,text_en,is_active,approved_by) VALUES(?,?,?,?,?)").bind(ar,clean(p?.text_fr,500)||null,clean(p?.text_en,500)||null,p?.is_active===false?0:1,editor.email).run();
+        return response({ok:true,id:ins.meta.last_row_id},201,origin);
+      }
+      if(/^\\/api\\/admin\\/breaking-news\\/\\d+\\/active$/.test(url.pathname)&&request.method==="PATCH"){
+        const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);if(!isChief(editor))return response({error:"هذه العملية من صلاحية رئيس التحرير فقط."},403,origin);
+        const id=Number(url.pathname.split("/")[4]),p=await jsonBody(request);
+        await env.DB.prepare("UPDATE breaking_news SET is_active=? WHERE id=?").bind(p?.is_active?1:0,id).run();return response({ok:true},200,origin);
+      }
+      if(/^\\/api\\/admin\\/comments\\/\\d+\\/status$/.test(url.pathname)&&request.method==="PATCH"){
+        const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);if(!isChief(editor))return response({error:"مراجعة التعليقات من صلاحية رئيس التحرير فقط."},403,origin);
+        const id=Number(url.pathname.split("/")[4]),p=await jsonBody(request),status=["approved","rejected"].includes(p?.status)?p.status:null;
+        if(!status)return response({error:"حالة التعليق غير صالحة."},400,origin);
+        await env.DB.prepare("UPDATE comments SET status=?,reviewed_at=datetime('now') WHERE id=?").bind(status,id).run();return response({ok:true},200,origin);
       }
 
       if (url.pathname === "/api/articles" && request.method === "GET") {
