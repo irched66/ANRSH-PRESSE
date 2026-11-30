@@ -55,13 +55,42 @@ async function publicArticles(db, language) {
   const rows = await db.prepare(
     `SELECT * FROM articles WHERE "${statusCol}" = 'published'${order} LIMIT 100`
   ).all();
-  return (rows.results || []).map(row => ({
-    ...row,
-    title: row["title_" + language] || row.title || row.title_ar || row.headline || "",
-    content: row["body_" + language] || row["content_" + language] ||
-      row.content || row.body || row.excerpt || row.summary || "",
-    image_url: row.image_url || row.image || null
-  }));
+  const articles = rows.results || [];
+  const ids = articles.map(row => Number(row.id)).filter(Number.isInteger);
+  let imagesByArticle = {};
+  if (ids.length) {
+    try {
+      const imageColumns = await tableColumns(db, "article_images");
+      if (imageColumns.has("article_id") && imageColumns.has("image_url")) {
+        const orderColImages = chooseColumn(imageColumns, ["sort_order", "id"]);
+        const placeholders = ids.map(() => "?").join(",");
+        const orderImages = orderColImages ? ` ORDER BY "${orderColImages}" ASC` : "";
+        const imageRows = await db.prepare(
+          `SELECT article_id, image_url, alt_text FROM article_images WHERE article_id IN (${placeholders})${orderImages}`
+        ).bind(...ids).all();
+        for (const image of (imageRows.results || [])) {
+          if (!imagesByArticle[image.article_id]) imagesByArticle[image.article_id] = [];
+          imagesByArticle[image.article_id].push({
+            url: image.image_url,
+            alt: image.alt_text || ""
+          });
+        }
+      }
+    } catch (_) {
+      imagesByArticle = {};
+    }
+  }
+  return articles.map(row => {
+    const images = imagesByArticle[row.id] || [];
+    return {
+      ...row,
+      title: row["title_" + language] || row.title || row.title_ar || row.headline || "",
+      content: row["body_" + language] || row["content_" + language] ||
+        row.content || row.body || row.excerpt || row.summary || "",
+      images,
+      image_url: images[0]?.url || row.image_url || row.image || null
+    };
+  });
 }
 
 async function publicBreakingNews(db, language) {
