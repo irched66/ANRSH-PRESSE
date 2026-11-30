@@ -1,0 +1,53 @@
+name: Validate ANRSH PRESSE
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate inline JavaScript and manifest
+        run: |
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>([\\s\\S]*?)</script>", html)
+          if not scripts:
+              raise SystemExit("No inline application script found")
+          Path("/tmp/anrsh-presse-inline.js").write_text(scripts[-1], encoding="utf-8")
+          json.loads(Path("manifest.webmanifest").read_text(encoding="utf-8"))
+          print("Inline JavaScript extracted; web manifest JSON is valid.")
+          PY
+          node --check /tmp/anrsh-presse-inline.js
+      - name: Validate D1 schema
+        run: |
+          python3 - <<'PY'
+          import sqlite3
+          from pathlib import Path
+
+          sql = Path("schema.sql").read_text(encoding="utf-8")
+          db = sqlite3.connect(":memory:")
+          db.executescript(sql)
+          db.executescript(sql)
+          names = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+          required = {"articles", "article_images", "breaking_news", "editors", "editor_sessions", "comments", "visits"}
+          missing = required - names
+          if missing:
+              raise SystemExit("Missing schema tables: " + ", ".join(sorted(missing)))
+          print("D1 schema applies twice without errors; required tables exist.")
+          PY
+      - name: Validate Worker JavaScript
+        run: node --check worker.js
