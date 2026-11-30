@@ -75,3 +75,12 @@ CREATE TABLE IF NOT EXISTS editors (
   is_active INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+CREATE TABLE IF NOT EXISTS editor_sessions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  editor_id INTEGER NOT NULL REFERENCES editors(id) ON DELETE CASCADE,
+  token_hash TEXT NOT NULL UNIQUE,
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_editor_sessions_expiry ON editor_sessions(expires_at);
