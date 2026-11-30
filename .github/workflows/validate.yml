@@ -1,0 +1,24 @@
+name: Validate ANRSH PRESSE
+
+on:
+  pull_request:
+    branches:
+      - magazine-final-safe-2026-11-27
+  push:
+    branches:
+      - test/editorial-repair-2026-11-30
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Worker JavaScript syntax
+        run: node --input-type=module --check < worker.js
+      - name: Check HTML inline JavaScript syntax
+        run: node scripts/check-html.mjs
+      - name: Validate D1 schema with SQLite
+        run: python -c "import sqlite3; db=sqlite3.connect(':memory:'); db.executescript(open('schema.sql', encoding='utf-8').read()); print('D1 schema SQL: OK')"
