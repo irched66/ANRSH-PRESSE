@@ -39,7 +39,7 @@ function validEmail(value) {
 
 
 function constantTimeEqual(a,b){if(typeof a!=="string"||typeof b!=="string"||a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0;}
-function toBase64Url(bytes){let s="";for(const b of bytes)s+=String.fromCharCode(b);return btoa(s).replace(/=/g,"").replace(/\\+/g,"-").replace(/\\//g,"_");}
+function toBase64Url(bytes){let s="";for(const b of bytes)s+=String.fromCharCode(b);return btoa(s).replace(/=/g,"").replace(/\\+/g,"-").replace(/\//g,"_");}
 function fromBase64Url(s){const b=s.replace(/-/g,"+").replace(/_/g,"/");return Uint8Array.from(atob(b+"=".repeat((4-b.length%4)%4)),c=>c.charCodeAt(0));}
 async function hashPassword(password,saltText){const salt=saltText||toBase64Url(crypto.getRandomValues(new Uint8Array(16)));const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:fromBase64Url(salt),iterations:150000,hash:"SHA-256"},key,256);return "pbkdf2$150000$"+salt+"$"+toBase64Url(new Uint8Array(bits));}
 async function verifyPassword(password,stored){const p=String(stored||"").split("$");if(p.length!==4||p[0]!=="pbkdf2"||p[1]!=="150000")return false;return constantTimeEqual(await hashPassword(password,p[2]),stored);}
@@ -198,7 +198,7 @@ export default {
         for(let i=0;i<images.length;i++){const u=clean(images[i]?.url,1500);if(/^https:\/\//i.test(u))await env.DB.prepare("INSERT INTO article_images(article_id,image_url,alt_text,sort_order) VALUES(?,?,?,?)").bind(id,u,clean(images[i]?.alt,240),i).run();}
         return response({ok:true,id,status},201,origin);
       }
-      if(/^\/api\/admin\/articles\\/\\d+\\/status$/.test(url.pathname)&&request.method==="PATCH"){
+      if(/^\/api\/admin\/articles\/\d+\/status$/.test(url.pathname)&&request.method==="PATCH"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);if(!isChief(editor))return response({error:"اعتماد النشر من صلاحية رئيس التحرير فقط."},403,origin);
         const id=Number(url.pathname.split("/")[4]),p=await jsonBody(request),status=["draft","pending","published","rejected"].includes(p?.status)?p.status:null;
         if(!status)return response({error:"حالة المقال غير صالحة."},400,origin);
@@ -211,12 +211,12 @@ export default {
         const ins=await env.DB.prepare("INSERT INTO breaking_news(text_ar,text_fr,text_en,is_active,approved_by) VALUES(?,?,?,?,?)").bind(ar,clean(p?.text_fr,500)||null,clean(p?.text_en,500)||null,p?.is_active===false?0:1,editor.email).run();
         return response({ok:true,id:ins.meta.last_row_id},201,origin);
       }
-      if(/^\/api\/admin\/breaking-news\\/\\d+\\/active$/.test(url.pathname)&&request.method==="PATCH"){
+      if(/^\/api\/admin\/breaking-news\/\d+\/active$/.test(url.pathname)&&request.method==="PATCH"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);if(!isChief(editor))return response({error:"هذه العملية من صلاحية رئيس التحرير فقط."},403,origin);
         const id=Number(url.pathname.split("/")[4]),p=await jsonBody(request);
         await env.DB.prepare("UPDATE breaking_news SET is_active=? WHERE id=?").bind(p?.is_active?1:0,id).run();return response({ok:true},200,origin);
       }
-      if(/^\/api\/admin\/comments\\/\\d+\\/status$/.test(url.pathname)&&request.method==="PATCH"){
+      if(/^\/api\/admin\/comments\/\d+\/status$/.test(url.pathname)&&request.method==="PATCH"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);if(!isChief(editor))return response({error:"مراجعة التعليقات من صلاحية رئيس التحرير فقط."},403,origin);
         const id=Number(url.pathname.split("/")[4]),p=await jsonBody(request),status=["approved","rejected"].includes(p?.status)?p.status:null;
         if(!status)return response({error:"حالة التعليق غير صالحة."},400,origin);
