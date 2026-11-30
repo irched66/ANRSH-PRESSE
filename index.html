@@ -107,7 +107,7 @@ async function loadLiveArticles(){
   }catch(e){target.textContent="تعذر تحميل الأخبار من الخادم حالياً.";}
 }
 async function loadBreakingNews(){
-  try{const res=await fetch(ANRSH_API+"/api/breaking-news",{headers:apiHeaders});if(!res.ok)return;const data=await res.json();const items=Array.isArray(data.breaking_news)?data.breaking_news:[];const lang=document.documentElement.lang||"ar";const lines=items.map(x=>apiText(x,["text_"+lang,"text","content","title"])).filter(Boolean);if(lines.length)document.querySelector(".ticker span").textContent=lines.join("   •   ");}
+  try{const lang=document.documentElement.lang||"ar";const res=await fetch(ANRSH_API+"/api/breaking-news?lang="+encodeURIComponent(lang),{headers:apiHeaders});if(!res.ok)return;const data=await res.json();const items=Array.isArray(data.breaking_news)?data.breaking_news:[];const lang=document.documentElement.lang||"ar";const lines=items.map(x=>apiText(x,["text_"+lang,"text","content","title"])).filter(Boolean);if(lines.length)document.querySelector(".ticker span").textContent=lines.join("   •   ");}
   catch(e){}
 }
 async function registerAndLoadStats(){
