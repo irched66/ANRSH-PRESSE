@@ -18,7 +18,7 @@ function response(data, status = 200, origin = "") {
 function allowedOrigin(request, env) {
   const origin = request.headers.get("Origin");
   if (!origin) return "";
-  const allowed = (env.ALLOWED_ORIGIN || "").split(",").map(x => x.trim()).filter(Boolean);
+  const allowed = (env.ALLOWED_ORIGIN || "https://irched66.github.io").split(",").map(x => x.trim()).filter(Boolean);
   return allowed.includes(origin) ? origin : null;
 }
 
@@ -209,16 +209,16 @@ export default {
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         const p=await jsonBody(request),title=clean(p?.title_ar,240),body=clean(p?.body_ar,20000);
         if(!title||!body)return response({error:"العنوان والنص العربي مطلوبان."},400,origin);
-        const status=isChief(editor)&&p?.status==="published"?"published":"pending";
-        const ins=await env.DB.prepare("INSERT INTO articles(title_ar,title_fr,title_en,body_ar,body_fr,body_en,category,status,published_at) VALUES(?,?,?,?,?,?,?,?,?)")
-          .bind(title,clean(p?.title_fr,240)||null,clean(p?.title_en,240)||null,body,clean(p?.body_fr,20000)||null,clean(p?.body_en,20000)||null,clean(p?.category,80)||"news",status,status==="published"?new Date().toISOString():null).run();
+        const status=isChief(editor)&&p?.status==="published"?"published":"review";
+        const ins=await env.DB.prepare("INSERT INTO articles(title,content,category,title_ar,title_fr,title_en,body_ar,body_fr,body_en,status,published_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)")
+          .bind(title,body,clean(p?.category,80)||"news",title,clean(p?.title_fr,240)||null,clean(p?.title_en,240)||null,body,clean(p?.body_fr,20000)||null,clean(p?.body_en,20000)||null,status,status==="published"?new Date().toISOString():null).run();
         const id=ins.meta.last_row_id,images=Array.isArray(p?.images)?p.images.slice(0,8):[];
         for(let i=0;i<images.length;i++){const u=clean(images[i]?.url,1500);if(/^https:\/\//i.test(u))await env.DB.prepare("INSERT INTO article_images(article_id,image_url,alt_text,sort_order) VALUES(?,?,?,?)").bind(id,u,clean(images[i]?.alt,240),i).run();}
         return response({ok:true,id,status},201,origin);
       }
       if(/^\/api\/admin\/articles\/\d+\/status$/.test(url.pathname)&&request.method==="PATCH"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);if(!isChief(editor))return response({error:"اعتماد النشر من صلاحية رئيس التحرير فقط."},403,origin);
-        const id=Number(url.pathname.split("/")[4]),p=await jsonBody(request),status=["draft","pending","published","rejected"].includes(p?.status)?p.status:null;
+        const id=Number(url.pathname.split("/")[4]),p=await jsonBody(request),status=["draft","review","approved","published","rejected","archived"].includes(p?.status)?p.status:null;
         if(!status)return response({error:"حالة المقال غير صالحة."},400,origin);
         const result=await env.DB.prepare("UPDATE articles SET status=?,published_at=? WHERE id=?").bind(status,status==="published"?new Date().toISOString():null,id).run();
         return response({ok:true,changes:result.meta.changes||0},200,origin);
@@ -226,7 +226,7 @@ export default {
       if(url.pathname==="/api/admin/breaking-news"&&request.method==="POST"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);if(!isChief(editor))return response({error:"هذه العملية من صلاحية رئيس التحرير فقط."},403,origin);
         const p=await jsonBody(request),ar=clean(p?.text_ar,500);if(!ar)return response({error:"النص العربي مطلوب."},400,origin);
-        const ins=await env.DB.prepare("INSERT INTO breaking_news(text_ar,text_fr,text_en,is_active,approved_by) VALUES(?,?,?,?,?)").bind(ar,clean(p?.text_fr,500)||null,clean(p?.text_en,500)||null,p?.is_active===false?0:1,editor.email).run();
+        const ins=await env.DB.prepare("INSERT INTO breaking_news(title,message,language,status,text_ar,text_fr,text_en,is_active,approved_by) VALUES(?,?,?,?,?,?,?,?,?)").bind(ar,ar,"ar",p?.is_active===false?"draft":"approved",ar,clean(p?.text_fr,500)||null,clean(p?.text_en,500)||null,p?.is_active===false?0:1,editor.email).run();
         return response({ok:true,id:ins.meta.last_row_id},201,origin);
       }
       if(/^\/api\/admin\/breaking-news\/\d+\/active$/.test(url.pathname)&&request.method==="PATCH"){
