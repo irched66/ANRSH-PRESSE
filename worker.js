@@ -187,6 +187,24 @@ export default {
         await env.DB.prepare("UPDATE editors SET password_hash=?,must_change_password=0 WHERE id=?").bind(await hashPassword(password),editor.id).run();
         return response({ok:true},200,origin);
       }
+
+      if(url.pathname==="/api/admin/articles"&&request.method==="GET"){
+        const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
+        const rows=await env.DB.prepare("SELECT id,title_ar,title_fr,title_en,category,status,created_at,published_at FROM articles ORDER BY created_at DESC LIMIT 100").all();
+        return response({articles:rows.results||[]},200,origin);
+      }
+      if(url.pathname==="/api/admin/comments"&&request.method==="GET"){
+        const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
+        if(!isChief(editor))return response({error:"هذه القائمة متاحة لرئيس التحرير فقط."},403,origin);
+        const rows=await env.DB.prepare("SELECT id,full_name,email,body,status,created_at FROM comments ORDER BY created_at DESC LIMIT 100").all();
+        return response({comments:rows.results||[]},200,origin);
+      }
+      if(url.pathname==="/api/admin/breaking-news"&&request.method==="GET"){
+        const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
+        if(!isChief(editor))return response({error:"هذه القائمة متاحة لرئيس التحرير فقط."},403,origin);
+        const rows=await env.DB.prepare("SELECT id,text_ar,text_fr,text_en,is_active,created_at FROM breaking_news ORDER BY created_at DESC LIMIT 50").all();
+        return response({breaking_news:rows.results||[]},200,origin);
+      }
       if(url.pathname==="/api/admin/articles"&&request.method==="POST"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         const p=await jsonBody(request),title=clean(p?.title_ar,240),body=clean(p?.body_ar,20000);
