@@ -97,7 +97,7 @@ async function publicArticles(db, language) {
       ...row,
       title: row["title_" + language] || row.title || row.title_ar || row.headline || "",
       content: row["body_" + language] || row["content_" + language] ||
-        row.content || row.body || row.excerpt || row.summary || "",
+        row.content || row.body || row["body_ar"] || row.excerpt || row.summary || "",
       images,
       image_url: images[0]?.url || row.image_url || row.image || null
     };
