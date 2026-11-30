@@ -1,5 +1,5 @@
-const CACHE_NAME = "anrsh-presse-v4";
-const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
+const CACHE_NAME = "anrsh-presse-v5";
+const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./assets/anrsh-logo.svg", "./assets/anrsh-background.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
