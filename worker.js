@@ -148,13 +148,29 @@ export default {
     const url = new URL(request.url);
     try {
       if (url.pathname === "/api/health" && request.method === "GET") {
-        return response({ ok: true, service: "ANRSH PRESSE API" }, 200, origin);
+        const [articles, breaking, editors] = await Promise.all([
+          env.DB.prepare("SELECT COUNT(*) AS n FROM articles").first(),
+          env.DB.prepare("SELECT COUNT(*) AS n FROM breaking_news").first(),
+          env.DB.prepare("SELECT COUNT(*) AS n FROM editors").first()
+        ]);
+        return response({
+          ok: true,
+          service: "ANRSH PRESSE API",
+          database: "connected",
+          counts: {
+            articles: articles?.n || 0,
+            breaking_news: breaking?.n || 0,
+            editors: editors?.n || 0
+          },
+          time: new Date().toISOString()
+        }, 200, origin);
       }
 
 
       if(url.pathname==="/api/admin/bootstrap"&&request.method==="POST"){
         const p=await jsonBody(request),secret=request.headers.get("X-Bootstrap-Token")||"";
-        if(!env.EDITOR_BOOTSTRAP_TOKEN||!constantTimeEqual(secret,env.EDITOR_BOOTSTRAP_TOKEN))return response({error:"غير مصرح."},401,origin);
+        const bootstrapSecret=env.EDITOR_BOOTSTRAP_TOKEN||env.ADMIN_PASSWORD||"";
+        if(!bootstrapSecret||!constantTimeEqual(secret,bootstrapSecret))return response({error:"غير مصرح."},401,origin);
         const count=await env.DB.prepare("SELECT COUNT(*) AS n FROM editors").first();
         if((count?.n||0)>0)return response({error:"تم إنشاء حساب رئيس التحرير مسبقاً."},409,origin);
         const email=clean(p?.email,254).toLowerCase(),password=typeof p?.password==="string"?p.password:"";
