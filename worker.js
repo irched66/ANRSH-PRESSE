@@ -169,7 +169,7 @@ export default {
 
       if(url.pathname==="/api/admin/bootstrap"&&request.method==="POST"){
         const p=await jsonBody(request),secret=request.headers.get("X-Bootstrap-Token")||"";
-        const bootstrapSecret=env.EDITOR_BOOTSTRAP_TOKEN||env.ADMIN_PASSWORD||"";
+        const bootstrapSecret=env.EDITOR_BOOTSTRAP_TOKEN||"";
         if(!bootstrapSecret||!constantTimeEqual(secret,bootstrapSecret))return response({error:"غير مصرح."},401,origin);
         const count=await env.DB.prepare("SELECT COUNT(*) AS n FROM editors").first();
         if((count?.n||0)>0)return response({error:"تم إنشاء حساب رئيس التحرير مسبقاً."},409,origin);
