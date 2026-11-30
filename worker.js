@@ -225,7 +225,7 @@ export default {
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         const p=await jsonBody(request),title=clean(p?.title_ar,240),body=clean(p?.body_ar,20000);
         if(!title||!body)return response({error:"العنوان والنص العربي مطلوبان."},400,origin);
-        const status=isChief(editor)&&p?.status==="published"?"published":"review";
+        const status=isChief(editor)&&p?.status==="published"?"published":"pending";
         const ins=await env.DB.prepare("INSERT INTO articles(title_ar,title_fr,title_en,body_ar,body_fr,body_en,category,status,published_at) VALUES(?,?,?,?,?,?,?,?,?)")
           .bind(title,clean(p?.title_fr,240)||null,clean(p?.title_en,240)||null,body,clean(p?.body_fr,20000)||null,clean(p?.body_en,20000)||null,clean(p?.category,80)||"news",status,status==="published"?new Date().toISOString():null).run();
         const id=ins.meta.last_row_id,images=Array.isArray(p?.images)?p.images.slice(0,8):[];
