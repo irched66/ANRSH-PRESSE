@@ -8,6 +8,7 @@ on:
   pull_request:
     branches:
       - main
+      - daily-magazine-ui-2026-12-03
   workflow_dispatch:
 
 permissions:
