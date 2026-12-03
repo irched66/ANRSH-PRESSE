@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/editorial-completion-v2
+      - anrsh-presse-fix-2026-12-03
   pull_request:
     branches:
       - main
@@ -92,7 +93,7 @@ jobs:
           import sqlite3
           from pathlib import Path
           db = sqlite3.connect(':memory:')
-          for name in ('schema.sql', 'migrations/0002_editorial.sql', 'migrations/0003_author_portrait.sql'):
+          for name in ('schema.sql', 'migrations/0002_editorial.sql', 'migrations/0003_author_portrait.sql', 'migrations/0004_d1_media.sql'):
               db.executescript(Path(name).read_text(encoding='utf-8'))
           expected = {
               'articles': {'title_ar', 'body_ar', 'contributor_name', 'author_photo_url'},
@@ -101,6 +102,7 @@ jobs:
               'editor_sessions': {'token_hash', 'csrf_token', 'expires_at'},
               'magazine_covers': {'office', 'wilaya', 'image_url', 'week_start'},
               'editor_login_attempts': {'ip_hash', 'attempts', 'locked_until'},
+              'media_files': {'media_key', 'content_type', 'data', 'owner_type', 'owner_id'},
           }
           for table, columns in expected.items():
               actual = {row[1] for row in db.execute(f'PRAGMA table_info({table})')}
