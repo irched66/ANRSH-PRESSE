@@ -109,7 +109,7 @@ let coverPhotos=[];let coverPhotoIndex=0;let coverPhotoTimer=null;\nfunction set
   try{
     const res=await fetch(ANRSH_API+"/api/articles?lang="+encodeURIComponent(language),{headers:apiHeaders});
     if(!res.ok)throw new Error("articles "+res.status);
-    const data=await res.json();const rows=Array.isArray(data.articles)?data.articles:[];const coverPool=rows.flatMap(a=>(Array.isArray(a.images)?a.images:[]).map(x=>({url:x?.url,alt:x?.alt||a.title_ar||a.title||"صورة من المجلة"})).filter(x=>x.url));setCoverPhotos(coverPool);
+    const data=await res.json();const rows=Array.isArray(data.articles)?data.articles:[];const coverPool=rows.flatMap(a=>{const list=Array.isArray(a.images)?a.images.filter(x=>x&&x.url):[];if(!list.length&&(a.image_url||a.image))list.push({url:a.image_url||a.image,alt:a.title_ar||a.title||"صورة من المجلة"});return list.map(x=>({url:x.url,alt:x.alt||a.title_ar||a.title||"صورة من المجلة"}));});setCoverPhotos(coverPool);
     target.replaceChildren();
     rows.forEach(a=>{
       const title=apiText(a,["title","title_"+language,"title_ar","headline"])||"خبر من المجلة";
