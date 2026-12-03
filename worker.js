@@ -229,7 +229,7 @@ export default {
         const ins=await env.DB.prepare("INSERT INTO articles(title_ar,title_fr,title_en,body_ar,body_fr,body_en,category,status,published_at) VALUES(?,?,?,?,?,?,?,?,?)")
           .bind(title,clean(p?.title_fr,240)||null,clean(p?.title_en,240)||null,body,clean(p?.body_fr,20000)||null,clean(p?.body_en,20000)||null,clean(p?.category,80)||"news",status,status==="published"?new Date().toISOString():null).run();
         const id=ins.meta.last_row_id,images=Array.isArray(p?.images)?p.images.slice(0,8):[];
-        for(let i=0;i<images.length;i++){const u=clean(images[i]?.url,1500);if(/^https:\/\//i.test(u))await env.DB.prepare("INSERT INTO article_images(article_id,image_url,alt_text,sort_order) VALUES(?,?,?,?)").bind(id,u,clean(images[i]?.alt,240),i).run();}
+        for(let i=0;i<images.length;i++){const u=clean(images[i]?.url,650000);const remote=/^https:\/\//i.test(u);const inline=/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(u)&&u.length<=650000;if(remote||inline)await env.DB.prepare("INSERT INTO article_images(article_id,image_url,alt_text,sort_order) VALUES(?,?,?,?)").bind(id,u,clean(images[i]?.alt,240),i).run();}
         return response({ok:true,id,status},201,origin);
       }
       if(/^\/api\/admin\/articles\/\d+\/status$/.test(url.pathname)&&request.method==="PATCH"){
