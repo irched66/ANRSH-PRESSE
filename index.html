@@ -51,6 +51,7 @@ footer{background:#0b2821;color:#e7eee8;text-align:center;padding:28px 5%;margin
 <textarea name="body_en" maxlength="20000" rows="3" placeholder="English article (optional)" style="width:100%;padding:10px;margin:5px 0;font:inherit"></textarea>
 <input name="category" maxlength="80" value="news" placeholder="التصنيف" style="width:100%;padding:10px;margin:5px 0">
 <textarea name="image_urls" rows="3" placeholder="روابط الصور HTTPS — رابط واحد في كل سطر (حتى 8 صور)" style="width:100%;padding:10px;margin:5px 0;font:inherit"></textarea>
+<label class="hint" style="display:block;margin:8px 0">أو اختر صوراً مباشرة من الهاتف (حتى 6 صور؛ تُضغط تلقائياً لتقليل الحجم).<input name="image_files" type="file" accept="image/jpeg,image/png,image/webp" multiple style="display:block;width:100%;padding:10px;margin-top:6px"></label>
 <button class="btn" type="submit">إرسال المقال للمراجعة</button>
 </form>
 <div class="section"><div class="head"><h2>المقالات وحالة النشر</h2><button class="toolbtn" id="refreshEditorial">تحديث</button></div><div id="editorArticles" class="grid"></div></div>
@@ -227,11 +228,27 @@ document.getElementById("loginOpen").addEventListener("click",()=>document.getEl
 document.getElementById("loginClose").addEventListener("click",()=>document.getElementById("loginModal").classList.remove("show"));
 document.getElementById("refreshEditorial").addEventListener("click",()=>loadEditorialLists().catch(e=>editorialMessage(e.message)));
 document.getElementById("editorLogout").addEventListener("click",async()=>{try{await editorApi("/api/admin/logout",{method:"POST"})}catch(_){}sessionStorage.removeItem(EDITOR_TOKEN_KEY);document.getElementById("editorPanel").style.display="none";editorialMessage("تم تسجيل الخروج.");});
+async function compressEditorialImage(file){
+ if(!/^image\/(jpeg|png|webp)$/i.test(file.type))throw new Error("صيغة الصورة غير مدعومة. استخدم JPG أو PNG أو WebP.");
+ const bitmap=await createImageBitmap(file);const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));
+ const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ const ctx=canvas.getContext("2d");ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+ let blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.78));
+ if(!blob)throw new Error("تعذر ضغط الصورة.");
+ if(blob.size>470000)blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.58));
+ if(!blob||blob.size>500000)throw new Error("الصورة كبيرة جداً بعد الضغط. اختر صورة أصغر.");
+ return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("تعذرت قراءة الصورة."));reader.readAsDataURL(blob);});
+}
 document.getElementById("articleEditorForm").addEventListener("submit",async e=>{
- e.preventDefault();const f=new FormData(e.currentTarget),images=String(f.get("image_urls")||"").split(/\r?\n/).map(x=>x.trim()).filter(x=>/^https:\/\//i.test(x)).slice(0,8).map(url=>({url,alt:f.get("title_ar")}));
- const payload={title_ar:f.get("title_ar"),body_ar:f.get("body_ar"),title_fr:f.get("title_fr"),body_fr:f.get("body_fr"),title_en:f.get("title_en"),body_en:f.get("body_en"),category:f.get("category"),images};
- try{const result=await editorApi("/api/admin/articles",{method:"POST",body:JSON.stringify(payload)});e.currentTarget.reset();editorialMessage("تم استلام المقال. الحالة: "+result.status);await loadEditorialLists();}
- catch(err){editorialMessage(err.message);}
+ e.preventDefault();const form=e.currentTarget,f=new FormData(form);editorialMessage("جارٍ تجهيز المقال والصور...");
+ try{
+  const remote=String(f.get("image_urls")||"").split(/\r?\n/).map(x=>x.trim()).filter(x=>/^https:\/\//i.test(x)).slice(0,8).map(url=>({url,alt:f.get("title_ar")}));
+  const files=Array.from(f.getAll("image_files")).filter(file=>file&&file.size>0).slice(0,6);
+  const uploaded=await Promise.all(files.map(async file=>({url:await compressEditorialImage(file),alt:f.get("title_ar")})));
+  const images=[...remote,...uploaded].slice(0,8);
+  const payload={title_ar:f.get("title_ar"),body_ar:f.get("body_ar"),title_fr:f.get("title_fr"),body_fr:f.get("body_fr"),title_en:f.get("title_en"),body_en:f.get("body_en"),category:f.get("category"),images};
+  const result=await editorApi("/api/admin/articles",{method:"POST",body:JSON.stringify(payload)});form.reset();editorialMessage("تم استلام المقال والصور. الحالة: "+result.status);await loadEditorialLists();
+ }catch(err){editorialMessage(err.message||"تعذر إرسال المقال.");}
 });
 document.getElementById("breakingEditorForm").addEventListener("submit",async e=>{
  e.preventDefault();const f=new FormData(e.currentTarget);
