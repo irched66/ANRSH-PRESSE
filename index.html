@@ -86,7 +86,8 @@ document.getElementById("siteSearch").addEventListener("input",e=>{const q=e.tar
 document.getElementById("nightToggle").addEventListener("click",()=>{document.body.classList.toggle("night");localStorage.setItem("anrsh_presse_night",document.body.classList.contains("night")?"1":"0");});try{if(localStorage.getItem("anrsh_presse_night")==="1")document.body.classList.add("night");}catch(e){}
 let fontSize=16;document.getElementById("fontUp").addEventListener("click",()=>{fontSize=Math.min(22,fontSize+1);document.querySelector(".wrap").style.fontSize=fontSize+"px";});document.getElementById("fontDown").addEventListener("click",()=>{fontSize=Math.max(13,fontSize-1);document.querySelector(".wrap").style.fontSize=fontSize+"px";});
 document.getElementById("speakPage").addEventListener("click",()=>{if(!("speechSynthesis" in window)){alert("ميزة القراءة الصوتية غير مدعومة في هذا المتصفح.");return;}speechSynthesis.cancel();const textToRead=document.querySelector("main").innerText.slice(0,4500);const utterance=new SpeechSynthesisUtterance(textToRead);utterance.lang=document.documentElement.lang==="ar"?"ar-SA":document.documentElement.lang==="fr"?"fr-FR":"en-US";utterance.rate=.92;speechSynthesis.speak(utterance);});
-updateClock();countLocalVisit();setInterval(updateClock,1000);\n
+updateClock();countLocalVisit();setInterval(updateClock,1000);
+
 /* ANRSH PRESSE — ربط الواجهة بخدمة Cloudflare API */
 const ANRSH_API = "https://anrsh-presse-api.irched2521.workers.dev";
 const apiHeaders = {"Content-Type":"application/json"};
