@@ -1,10 +1,29 @@
 // Same-origin proxy for the ANRSH PRESSE API.
-// Browser requests stay on the Pages origin, so the editor session cookie is
-// first-party. The proxy calls the Worker server-to-server; do not forge a
-// browser Origin header here. Worker CORS is irrelevant on this private hop,
-// and the Pages response below strips CORS headers before returning to browser.
+// The Worker origin MUST be configured per Pages environment. Never fall back
+// to the production Worker: a preview deployment must not touch production D1.
 export async function onRequest({ request, env }) {
-  const workerOrigin = (env.ANRSH_WORKER_ORIGIN || "https://anrsh-presse-api.irched2521.workers.dev").replace(/\/$/, "");
+  const configuredOrigin = (env.ANRSH_WORKER_ORIGIN || "").trim();
+  if (!configuredOrigin) {
+    return Response.json(
+      { error: "ANRSH PRESSE API is not configured for this deployment. Set ANRSH_WORKER_ORIGIN to the dedicated test Worker for preview deployments." },
+      { status: 503, headers: { "cache-control": "no-store" } }
+    );
+  }
+
+  let workerOrigin;
+  try {
+    const parsed = new URL(configuredOrigin);
+    if (parsed.protocol !== "https:" || parsed.pathname !== "/" || parsed.search || parsed.hash) {
+      throw new Error("Invalid Worker origin");
+    }
+    workerOrigin = parsed.origin;
+  } catch {
+    return Response.json(
+      { error: "Invalid ANRSH_WORKER_ORIGIN. Use an HTTPS Worker origin without a path." },
+      { status: 500, headers: { "cache-control": "no-store" } }
+    );
+  }
+
   const incoming = new URL(request.url);
   const target = workerOrigin + incoming.pathname + incoming.search;
   const headers = new Headers(request.headers);
