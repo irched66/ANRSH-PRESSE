@@ -1,5 +1,5 @@
 const H={"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"};
-const EMAIL="anrsh1994@gmail.com",TTL=28800,MAX=24*1024*1024,MAXIMG=3*1024*1024;
+const EMAIL="anrsh1994@gmail.com",TTL=28800,MAX=12*1024*1024,MAXIMG=850*1024;
 const clean=(v,n)=>typeof v==="string"?v.trim().slice(0,n):"";
 const json=(d,s=200,o="")=>new Response(JSON.stringify(d),{status:s,headers:{...H,"access-control-allow-origin":o,"access-control-allow-credentials":"true","vary":"Origin"}});
 const validEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
@@ -23,17 +23,17 @@ function decodeImage(x,maxBytes=MAXIMG){
 }
 async function storeImages(images,env,id){
  if(!Array.isArray(images)||images.length>4)throw Error("الحد الأقصى أربع صور للمقال");
- if(images.length&&!env.MEDIA_BUCKET)throw Error("رفع الصور غير متاح حالياً: لم يتم تهيئة مساحة التخزين.");
  const prepared=images.map(x=>decodeImage(x)),saved=[];
  try{
   for(const x of prepared){
    const key="articles/"+id+"/"+crypto.randomUUID();
-   await env.MEDIA_BUCKET.put(key,Uint8Array.from(x.raw,z=>z.charCodeAt(0)),{httpMetadata:{contentType:x.type}});
+   const bytes=Uint8Array.from(x.raw,z=>z.charCodeAt(0));
+   await env.DB.prepare("INSERT INTO media_files(media_key,content_type,data,owner_type,owner_id,alt_text) VALUES(?,?,?,'article',?,?)").bind(key,x.type,bytes,id,x.alt).run();
    saved.push({key,alt:x.alt});
   }
   return saved;
  }catch(err){
-  if(env.MEDIA_BUCKET)await Promise.all(saved.map(x=>env.MEDIA_BUCKET.delete(x.key).catch(()=>{})));
+  await Promise.all(saved.map(x=>env.DB.prepare("DELETE FROM media_files WHERE media_key=?").bind(x.key).run().catch(()=>{})));
   throw err;
  }
 }
@@ -43,7 +43,7 @@ export default {async fetch(req,env){
  if(!env.DB)return json({error:"D1 binding DB is missing"},503,o);
  const u=new URL(req.url),p=u.pathname;
  try{
- if(p==="/api/health"&&req.method==="GET"){const dbCheck=await env.DB.prepare("SELECT 1 AS ok").first();if(!dbCheck?.ok)return json({ok:false,service:"ANRSH PRESSE",database:"unavailable",media:!!env.MEDIA_BUCKET},503,o);return json({ok:true,service:"ANRSH PRESSE",database:"connected",media:!!env.MEDIA_BUCKET},200,o);}
+ if(p==="/api/health"&&req.method==="GET"){const dbCheck=await env.DB.prepare("SELECT 1 AS ok").first();if(!dbCheck?.ok)return json({ok:false,service:"ANRSH PRESSE",database:"unavailable",media:!!env.MEDIA_BUCKET},503,o);await env.DB.prepare("SELECT 1 FROM media_files LIMIT 1").first();return json({ok:true,service:"ANRSH PRESSE",database:"connected",media:true,media_storage:"D1"},200,o);}
  if(p==="/api/visit"&&req.method==="POST"){const x=await read(req),v=clean(x.visitorId,100);if(!/^[A-Za-z0-9_-]{16,100}$/.test(v))return json({error:"معرف زائر غير صالح"},400,o);const day=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Algiers",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());await env.DB.prepare("INSERT OR IGNORE INTO visits(visit_date,visitor_hash) VALUES(?,?)").bind(day,await digest(v+(env.VISITOR_PEPPER||""))).run();return json({ok:true},200,o);}
  if(p==="/api/stats"&&req.method==="GET"){const day=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Algiers",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());const [a,b]=await Promise.all([env.DB.prepare("SELECT COUNT(*) n FROM visits").first(),env.DB.prepare("SELECT COUNT(*) n FROM visits WHERE visit_date=?").bind(day).first()]);return json({total:a?.n||0,today:b?.n||0},200,o);}
  if(p==="/api/admin/setup"&&req.method==="POST"){const x=await read(req);if(!env.EDITOR_BOOTSTRAP_TOKEN||x.bootstrapToken!==env.EDITOR_BOOTSTRAP_TOKEN)return json({error:"رمز التهيئة غير صحيح"},403,o);const count=await env.DB.prepare("SELECT COUNT(*) n FROM editors").first();if(count?.n)return json({error:"الحساب مهيأ مسبقاً"},409,o);const email=clean(x.email,254).toLowerCase(),pass=typeof x.password==="string"?x.password:"";if(email!==EMAIL||pass.length<14||pass.length>128)return json({error:"البريد المعتمد وكلمة مرور من 14 محرفاً على الأقل مطلوبان"},400,o);const salt=b64(crypto.getRandomValues(new Uint8Array(16)));await env.DB.prepare("INSERT INTO editors(email,password_hash,role,must_change_password,is_active) VALUES(?,?,'editor_in_chief',0,1)").bind(email,"pbkdf2$"+salt+"$"+await pwHash(pass,salt)).run();return json({ok:true,message:"تم إنشاء حساب رئيس التحرير. احذف EDITOR_BOOTSTRAP_TOKEN بعد التهيئة."},201,o);}
@@ -62,21 +62,32 @@ export default {async fetch(req,env){
    const imgs=await storeImages(images,env,id);saved.push(...imgs.map(x=>x.key));
    for(let i=0;i<imgs.length;i++){await env.DB.prepare("INSERT INTO article_images(article_id,image_url,alt_text,sort_order) VALUES(?,?,?,?)").bind(id,"/api/media/"+imgs[i].key,imgs[i].alt,i).run();}
    if(portrait){
-    const pic=decodeImage(portrait,1024*1024),key="authors/"+id+"/"+crypto.randomUUID();
-    await env.MEDIA_BUCKET.put(key,Uint8Array.from(pic.raw,z=>z.charCodeAt(0)),{httpMetadata:{contentType:pic.type}});
+    const pic=decodeImage(portrait,MAXIMG),key="authors/"+id+"/"+crypto.randomUUID();
+    await env.DB.prepare("INSERT INTO media_files(media_key,content_type,data,owner_type,owner_id,alt_text) VALUES(?,?,?,'author',?,?)").bind(key,pic.type,Uint8Array.from(pic.raw,z=>z.charCodeAt(0)),id,pic.alt).run();
     saved.push(key);
     await env.DB.prepare("UPDATE articles SET author_photo_url=? WHERE id=?").bind("/api/media/"+key,id).run();
     await env.DB.prepare("INSERT INTO article_images(article_id,image_url,alt_text,sort_order) VALUES(?,?,?,-1)").bind(id,"/api/media/"+key,"صورة الكاتب").run();
    }
   }catch(err){
-   if(env.MEDIA_BUCKET)await Promise.all(saved.map(key=>env.MEDIA_BUCKET.delete(key).catch(()=>{})));
+   await Promise.all(saved.map(key=>env.DB.prepare("DELETE FROM media_files WHERE media_key=?").bind(key).run().catch(()=>{})));
    await env.DB.prepare("DELETE FROM articles WHERE id=?").bind(id).run();
    throw err;
   }
   if(env.RESEND_API_KEY&&env.RESEND_FROM)fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:env.RESEND_FROM,to:[EMAIL],subject:"مساهمة جديدة: "+title,text:"الكاتب: "+name+"\nالبريد: "+email+"\nرقم المساهمة: "+id})}).catch(()=>{});
   return json({ok:true,id,message:"وصلت مساهمتك وهي قيد المراجعة ولن تنشر قبل الاعتماد."},201,o);
  }
- if(p.startsWith("/api/media/")&&req.method==="GET"){if(!env.MEDIA_BUCKET)return json({error:"التخزين غير مهيأ"},503,o);const key=p.slice(11);if(!/^[A-Za-z0-9/_-]+$/.test(key))return json({error:"غير موجود"},404,o);const row=await env.DB.prepare("SELECT a.status FROM article_images i JOIN articles a ON a.id=i.article_id WHERE i.image_url=?").bind(p).first(),cover=await env.DB.prepare("SELECT 1 ok FROM magazine_covers WHERE image_url=? LIMIT 1").bind(p).first();if((!row||row.status!=="published")&&!cover){const s=await session(req,env);if(!s)return json({error:"غير موجود"},404,o);}const obj=await env.MEDIA_BUCKET.get(key);if(!obj)return json({error:"غير موجود"},404,o);const h=new Headers();obj.writeHttpMetadata(h);h.set("x-content-type-options","nosniff");return new Response(obj.body,{headers:h});}
+ if(p.startsWith("/api/media/")&&req.method==="GET"){
+  const key=p.slice(11);
+  if(!/^[A-Za-z0-9/_-]+$/.test(key))return json({error:"غير موجود"},404,o);
+  const row=await env.DB.prepare("SELECT m.content_type,m.data,m.owner_type,a.status FROM media_files m LEFT JOIN articles a ON a.id=m.owner_id WHERE m.media_key=?").bind(key).first();
+  if(!row)return json({error:"غير موجود"},404,o);
+  if(row.owner_type!=="cover"&&row.status!=="published"){
+   const s=await session(req,env);
+   if(!s)return json({error:"غير موجود"},404,o);
+  }
+  const h=new Headers({"content-type":row.content_type,"x-content-type-options":"nosniff","cache-control":row.status==="published"||row.owner_type==="cover"?"public, max-age=86400":"private, no-store"});
+  return new Response(row.data,{headers:h});
+ }
  if(p==="/api/articles"&&req.method==="GET"){const l=["ar","fr","en"].includes(u.searchParams.get("lang"))?u.searchParams.get("lang"):"ar",r=await env.DB.prepare("SELECT a.*,(SELECT json_group_array(json_object('url',image_url,'alt',alt_text)) FROM article_images i WHERE i.article_id=a.id AND i.sort_order>=0) imgs FROM articles a WHERE a.status='published' ORDER BY COALESCE(a.published_at,a.created_at) DESC LIMIT 60").all();return json({articles:(r.results||[]).map(a=>({id:a.id,title:a["title_"+l]||a.title_ar,content:a["body_"+l]||a.body_ar,category:a.category,author:a.contributor_name||"",author_photo_url:a.author_photo_url||"",office:a.contributor_office||"",published_at:a.published_at||a.created_at,images:JSON.parse(a.imgs||"[]")}))},200,o);}
  if(p==="/api/breaking-news"&&req.method==="GET"){const r=await env.DB.prepare("SELECT text_ar,text_fr,text_en,created_at FROM breaking_news WHERE is_active=1 ORDER BY created_at DESC LIMIT 5").all();return json({items:r.results||[]},200,o);}
  if(p==="/api/comments"&&req.method==="GET"){const r=await env.DB.prepare("SELECT id,full_name,body,created_at FROM comments WHERE status='approved' ORDER BY created_at DESC LIMIT 100").all();return json({comments:r.results||[]},200,o);}
@@ -92,15 +103,17 @@ export default {async fetch(req,env){
   if(!office||!wilaya)return json({error:"اسم المكتب والولاية مطلوبان"},400,o);
   let imageUrl=clean(x.imageUrl,500),storedKey="";
   if(x.coverImage){
-   if(!env.MEDIA_BUCKET)return json({error:"رفع صورة الغلاف يحتاج تهيئة مساحة التخزين MEDIA_BUCKET."},503,o);
    let pic;try{pic=decodeImage(x.coverImage,MAXIMG);}catch(err){return json({error:clean(err.message,200)},400,o);}
    storedKey="covers/"+crypto.randomUUID();
-   await env.MEDIA_BUCKET.put(storedKey,Uint8Array.from(pic.raw,z=>z.charCodeAt(0)),{httpMetadata:{contentType:pic.type}});
+   await env.DB.prepare("INSERT INTO media_files(media_key,content_type,data,owner_type,owner_id,alt_text) VALUES(?,?,?,'cover',NULL,?)").bind(storedKey,pic.type,Uint8Array.from(pic.raw,z=>z.charCodeAt(0)),pic.alt).run();
    imageUrl="/api/media/"+storedKey;
   }
   try{
    await env.DB.prepare("INSERT INTO magazine_covers(office,wilaya,image_url,headlines_json,week_start,approved_by) VALUES(?,?,?,?,date('now','weekday 1','-7 days'),?)").bind(office,wilaya,imageUrl,JSON.stringify(heads),s.email).run();
-  }catch(err){if(storedKey)await env.MEDIA_BUCKET.delete(storedKey).catch(()=>{});throw err;}
+  }catch(err){
+   if(storedKey)await env.DB.prepare("DELETE FROM media_files WHERE media_key=?").bind(storedKey).run().catch(()=>{});
+   throw err;
+  }
   return json({ok:true},201,o);
  }
  if(p==="/api/cover"&&req.method==="GET"){const c=await env.DB.prepare("SELECT office,wilaya,image_url,headlines_json,week_start FROM magazine_covers ORDER BY id DESC LIMIT 1").first();return json({cover:c?{...c,headlines:JSON.parse(c.headlines_json||"[]")}:null},200,o);}
