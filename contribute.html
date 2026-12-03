@@ -9,7 +9,22 @@ function setLang(lang){currentLang=translations[lang]?lang:"ar";document.documen
 document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.lang)));
 function updateStorageNote(){note.textContent=mediaReady?translations[currentLang].ready:translations[currentLang].disabled;}
 const API="";let imgs=[],authorPhoto=null,mediaReady=false;const fi=document.querySelector("#images"),pv=document.querySelector("#preview"),af=document.querySelector("#authorPhoto"),ap=document.querySelector("#authorPreview"),note=document.querySelector("#storageNote");
-async function readImage(f,max){if(f.size>max)throw Error("حجم الملف أكبر من الحد المسموح");if(!["image/jpeg","image/png","image/webp"].includes(f.type))throw Error("الصيغ المدعومة JPG وPNG وWebP فقط");return await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok({type:f.type,data:r.result,alt:f.name});r.onerror=no;r.readAsDataURL(f)});}
+async function readImage(f,max){
+ if(f.size>max)throw Error("حجم الملف الأصلي أكبر من الحد المسموح");
+ if(!["image/jpeg","image/png","image/webp"].includes(f.type))throw Error("الصيغ المدعومة JPG وPNG وWebP فقط");
+ const bitmap=await createImageBitmap(f);let width=bitmap.width,height=bitmap.height;
+ const scale=Math.min(1,1440/Math.max(width,height));width=Math.round(width*scale);height=Math.round(height*scale);
+ const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
+ const ctx=canvas.getContext("2d");ctx.drawImage(bitmap,0,0,width,height);bitmap.close();
+ let blob=null;
+ for(const quality of [.82,.72,.62,.52]){
+  blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",quality));
+  if(blob&&blob.size<=850*1024)break;
+ }
+ if(!blob||blob.size>850*1024)throw Error("تعذر ضغط الصورة إلى الحجم الآمن (850 كيلوبايت). اختر صورة أصغر.");
+ const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(blob)});
+ return {type:blob.type,data,alt:f.name};
+}
 async function checkStorage(){try{const r=await fetch(API+"/api/health"),d=await r.json();mediaReady=!!(r.ok&&d.media);updateStorageNote();fi.disabled=!mediaReady;af.disabled=!mediaReady;}catch{mediaReady=false;fi.disabled=true;af.disabled=true;note.textContent=translations[currentLang].offline}}
 fi.onchange=async()=>{imgs=[];pv.replaceChildren();for(const f of [...fi.files].slice(0,4)){try{const item=await readImage(f,3*1024*1024);imgs.push(item);const im=document.createElement("img");im.src=item.data;im.alt="معاينة صورة المقال";pv.append(im);}catch(e){alert(f.name+": "+e.message);}}if(fi.files.length>4)alert("تم اختيار أول أربع صور فقط.");};
 af.onchange=async()=>{authorPhoto=null;ap.replaceChildren();if(!af.files[0])return;try{authorPhoto=await readImage(af.files[0],1024*1024);const im=document.createElement("img");im.src=authorPhoto.data;im.alt="معاينة صورة الكاتب";ap.append(im);}catch(e){af.value="";alert(e.message);}};
