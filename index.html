@@ -143,8 +143,13 @@ let activeGallery=[];let activeGalleryIndex=0;let galleryTimer=null;let galleryT
 function normalizeGalleryImages(value){
  let source=value;
  if(typeof source==="string"){try{source=JSON.parse(source)}catch(_){source=source.replaceAll(String.fromCharCode(10),",").split(",").map(url=>url.trim()).filter(Boolean)}}
+ if(source&&typeof source==="object"&&!Array.isArray(source)){source=source.images||source.photos||source.items||source.url||source.src||source.image_url||source.image||source.href||[source];}
  if(!Array.isArray(source))source=source?[source]:[];
- return source.map(item=>{if(typeof item==="string")return {url:item.trim(),alt:""};if(!item||typeof item!=="object")return null;return {url:item.url||item.src||item.image_url||item.image||item.href||"",alt:item.alt||item.caption||""};}).filter(item=>item&&(item.url.startsWith("https://")||item.url.startsWith("http://")));
+ return source.map(item=>{
+  const raw=typeof item==="string"?item.trim():item&&typeof item==="object"?(item.url||item.src||item.image_url||item.image||item.href||item.path||item.file_url||""):"";
+  if(!raw)return null;
+  try{const url=new URL(String(raw).trim(),document.baseURI);if(url.protocol!=="https:"&&url.protocol!=="http:")return null;return {url:url.href,alt:typeof item==="object"?(item.alt||item.caption||item.title||""):""};}catch(_){return null;}
+ }).filter(Boolean);
 }
 function stopGalleryAuto(){if(galleryTimer){clearInterval(galleryTimer);galleryTimer=null;}}
 function closeGallery(){
