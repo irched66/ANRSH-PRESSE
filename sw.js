@@ -1,4 +1,4 @@
-const CACHE_NAME = "anrsh-presse-v13";
+const CACHE_NAME = "anrsh-presse-v14";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./assets/anrsh-logo.svg", "./assets/anrsh-background.svg", "./assets/issue-01-cover.svg", "./assets/president-portrait.svg"];
 
 self.addEventListener("install", (event) => {
