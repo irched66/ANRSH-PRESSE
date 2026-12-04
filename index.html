@@ -561,6 +561,7 @@ lang=function(language){
  document.documentElement.dir=selected==="ar"?"rtl":"ltr";
  /* Load the approved breaking-news text in the selected interface language. */
  if(typeof loadBreakingNews==="function")loadBreakingNews();
+ if(typeof loadANRSHVideos==="function")loadANRSHVideos();
 };
 const savedLanguage=(()=>{try{return localStorage.getItem("anrsh_presse_language")||"ar"}catch(e){return "ar"}})();
 lang(savedLanguage);
