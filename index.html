@@ -147,13 +147,43 @@ function normalizeGalleryImages(value){
  return source.map(item=>{if(typeof item==="string")return {url:item.trim(),alt:""};if(!item||typeof item!=="object")return null;return {url:item.url||item.src||item.image_url||item.image||item.href||"",alt:item.alt||item.caption||""};}).filter(item=>item&&(item.url.startsWith("https://")||item.url.startsWith("http://")));
 }
 function stopGalleryAuto(){if(galleryTimer){clearInterval(galleryTimer);galleryTimer=null;}}
-function closeGallery(){const modal=document.getElementById("galleryModal");if(modal){modal.classList.remove("show");modal.style.display="none";modal.setAttribute("aria-hidden","true");}stopGalleryAuto();}
-function showGallery(images,title){const modal=document.getElementById("galleryModal");if(!modal)return;activeGallery=normalizeGalleryImages(images);if(!activeGallery.length)return;activeGalleryIndex=0;const heading=document.getElementById("galleryTitle");if(heading)heading.textContent=title||"معرض الصور";renderGalleryImage();modal.style.display="grid";modal.style.visibility="visible";modal.style.opacity="1";modal.style.zIndex="99999";modal.classList.add("show");modal.setAttribute("aria-hidden","false");stopGalleryAuto();if(activeGallery.length>1)galleryTimer=setInterval(()=>moveGallery(1),5000);}
-function renderGalleryImage(){const item=activeGallery[activeGalleryIndex];if(!item)return;const img=document.getElementById("galleryImage");img.onerror=()=>{img.alt="تعذر تحميل هذه الصورة";document.getElementById("galleryCount").textContent="الصورة غير متاحة · "+(activeGalleryIndex+1)+" / "+activeGallery.length;};img.src=item.url;img.alt=item.alt||"صورة من المجلة";document.getElementById("galleryCount").textContent=(activeGalleryIndex+1)+" / "+activeGallery.length;}
-function moveGallery(step){if(!activeGallery.length)return;activeGalleryIndex=(activeGalleryIndex+step+activeGallery.length)%activeGallery.length;renderGalleryImage();}
-document.getElementById("galleryClose").addEventListener("click",closeGallery);document.getElementById("galleryModal").addEventListener("click",e=>{if(e.target.id==="galleryModal")closeGallery()});document.getElementById("galleryPrev").addEventListener("click",()=>moveGallery(-1));document.getElementById("galleryNext").addEventListener("click",()=>moveGallery(1));
-document.getElementById("galleryImage").addEventListener("touchstart",e=>{galleryTouchStartX=e.changedTouches[0].screenX;},{passive:true});document.getElementById("galleryImage").addEventListener("touchend",e=>{const dx=e.changedTouches[0].screenX-galleryTouchStartX;if(Math.abs(dx)>45)moveGallery(dx<0?1:-1);},{passive:true});
-document.addEventListener("keydown",e=>{if(!document.getElementById("galleryModal").classList.contains("show"))return;if(e.key==="Escape")closeGallery();if(e.key==="ArrowRight")moveGallery(1);if(e.key==="ArrowLeft")moveGallery(-1);});
+function closeGallery(){
+ stopGalleryAuto();
+ const overlay=document.getElementById("anrshGalleryEmergency");
+ if(overlay)overlay.remove();
+ const old=document.getElementById("galleryModal");
+ if(old){old.classList.remove("show");old.style.display="none";old.setAttribute("aria-hidden","true");}
+}
+function renderEmergencyGallery(){
+ const overlay=document.getElementById("anrshGalleryEmergency");if(!overlay||!activeGallery.length)return;
+ const item=activeGallery[activeGalleryIndex];const img=overlay.querySelector(".anrsh-gallery-photo");
+ img.onerror=()=>{img.alt="تعذر تحميل الصورة";};
+ img.src=item.url;img.alt=item.alt||"صورة من المجلة";
+ overlay.querySelector(".anrsh-gallery-count").textContent=(activeGalleryIndex+1)+" / "+activeGallery.length;
+ overlay.querySelector(".anrsh-gallery-title").textContent=item.alt||"معرض الصور";
+}
+function moveGallery(step){if(!activeGallery.length)return;activeGalleryIndex=(activeGalleryIndex+step+activeGallery.length)%activeGallery.length;renderEmergencyGallery();}
+function showGallery(images,title){
+ activeGallery=normalizeGalleryImages(images);
+ if(!activeGallery.length){alert("لا توجد صورة صالحة للعرض.");return;}
+ activeGalleryIndex=0;closeGallery();
+ const overlay=document.createElement("div");overlay.id="anrshGalleryEmergency";
+ overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label",title||"معرض الصور");
+ Object.assign(overlay.style,{position:"fixed",inset:"0",zIndex:"2147483647",display:"flex",alignItems:"center",justifyContent:"center",padding:"12px",background:"rgba(0,0,0,.94)",visibility:"visible",opacity:"1",pointerEvents:"auto"});
+ const panel=document.createElement("div");Object.assign(panel.style,{width:"min(960px,100%)",maxHeight:"96dvh",display:"flex",flexDirection:"column",gap:"10px",alignItems:"center",justifyContent:"center",color:"#fff",fontFamily:"Tahoma,Arial,sans-serif"});
+ const top=document.createElement("div");Object.assign(top.style,{width:"100%",display:"flex",alignItems:"center",justifyContent:"space-between",gap:"10px"});
+ const heading=document.createElement("strong");heading.className="anrsh-gallery-title";heading.textContent=title||"معرض الصور";
+ const close=document.createElement("button");close.type="button";close.textContent="إغلاق ✕";Object.assign(close.style,{padding:"10px 16px",border:0,borderRadius:"8px",background:"#d5b66f",color:"#17251f",fontWeight:"bold",fontSize:"16px"});close.addEventListener("click",closeGallery);top.append(heading,close);
+ const img=document.createElement("img");img.className="anrsh-gallery-photo";Object.assign(img.style,{display:"block",width:"100%",height:"min(72dvh,720px)",objectFit:"contain",background:"#071b16",borderRadius:"8px"});
+ const controls=document.createElement("div");Object.assign(controls.style,{width:"100%",display:"flex",alignItems:"center",justifyContent:"space-between",gap:"8px"});
+ const makeButton=(label,step)=>{const b=document.createElement("button");b.type="button";b.textContent=label;Object.assign(b.style,{padding:"10px 16px",border:0,borderRadius:"8px",background:"#d5b66f",color:"#17251f",fontWeight:"bold",fontSize:"16px"});b.addEventListener("click",()=>moveGallery(step));return b;};
+ const prev=makeButton("السابق", -1),next=makeButton("التالي",1),count=document.createElement("span");count.className="anrsh-gallery-count";controls.append(prev,count,next);
+ panel.append(top,img,controls);overlay.append(panel);
+ overlay.addEventListener("click",e=>{if(e.target===overlay)closeGallery();});
+ document.body.append(overlay);renderEmergencyGallery();
+ if(activeGallery.length>1)galleryTimer=setInterval(()=>moveGallery(1),5000);
+}
+document.addEventListener("keydown",e=>{if(!document.getElementById("anrshGalleryEmergency"))return;if(e.key==="Escape")closeGallery();if(e.key==="ArrowRight")moveGallery(1);if(e.key==="ArrowLeft")moveGallery(-1);});
 function ensureLiveAreas(){
   const news=document.querySelector("#news .grid");
   if(news && !document.getElementById("liveArticles")){const box=document.createElement("div");box.id="liveArticles";box.className="grid";box.style.marginTop="16px";news.after(box);}
