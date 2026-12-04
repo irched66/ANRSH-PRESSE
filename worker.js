@@ -207,7 +207,8 @@ export default {
       if(url.pathname==="/api/admin/articles"&&request.method==="GET"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         const rows=await env.DB.prepare("SELECT id,title_ar,title_fr,title_en,category,status,created_at,published_at FROM articles ORDER BY created_at DESC LIMIT 100").all();
-        return response({articles:rows.results||[]},200,origin);
+        const articles=(rows.results||[]).map(row=>({...row,status:row.status==="review"?"pending":row.status}));
+        return response({articles},200,origin);
       }
       if(url.pathname==="/api/admin/comments"&&request.method==="GET"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
@@ -229,15 +230,16 @@ export default {
         const titleFr=clean(p?.title_fr,240)||null,titleEn=clean(p?.title_en,240)||null;
         const bodyFr=clean(p?.body_fr,20000)||null,bodyEn=clean(p?.body_en,20000)||null,category=clean(p?.category,80)||"news";
         const ins=await env.DB.prepare("INSERT INTO articles(title,content,category,title_ar,title_fr,title_en,body_ar,body_fr,body_en,status,published_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)")
-          .bind(title,body,category,title,titleFr,titleEn,body,bodyFr,bodyEn,status,status==="published"?new Date().toISOString():null).run();
+          .bind(title,body,category,title,titleFr,titleEn,body,bodyFr,bodyEn,status==="pending"?"review":status,status==="published"?new Date().toISOString():null).run();
         const id=ins.meta.last_row_id,images=Array.isArray(p?.images)?p.images.slice(0,8):[];
         for(let i=0;i<images.length;i++){const u=clean(images[i]?.url,650000);const remote=/^https:\/\//i.test(u);const inline=/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(u)&&u.length<=650000;if(remote||inline)await env.DB.prepare("INSERT INTO article_images(article_id,image_url,alt_text,sort_order) VALUES(?,?,?,?)").bind(id,u,clean(images[i]?.alt,240),i).run();}
         return response({ok:true,id,status},201,origin);
       }
       if(/^\/api\/admin\/articles\/\d+\/status$/.test(url.pathname)&&request.method==="PATCH"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);if(!isChief(editor))return response({error:"اعتماد النشر من صلاحية رئيس التحرير فقط."},403,origin);
-        const id=Number(url.pathname.split("/")[4]),p=await jsonBody(request),status=["draft","pending","published","rejected"].includes(p?.status)?p.status:null;
-        if(!status)return response({error:"حالة المقال غير صالحة."},400,origin);
+        const id=Number(url.pathname.split("/")[4]),p=await jsonBody(request),requestedStatus=["draft","pending","published","rejected"].includes(p?.status)?p.status:null;
+        if(!requestedStatus)return response({error:"حالة المقال غير صالحة."},400,origin);
+        const status=requestedStatus==="pending"?"review":requestedStatus;
         const result=await env.DB.prepare("UPDATE articles SET status=?,published_at=? WHERE id=?").bind(status,status==="published"?new Date().toISOString():null,id).run();
         return response({ok:true,changes:result.meta.changes||0},200,origin);
       }
