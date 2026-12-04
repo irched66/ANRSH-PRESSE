@@ -324,6 +324,7 @@ export default {
 
       return response({ error: "المسار غير موجود" }, 404, origin);
     } catch (error) {
+      console.error("ANRSH_PRESSE_API_ERROR", error?.stack || error?.message || String(error));
       return response({ error: "حدث خطأ داخلي في الخدمة" }, 500, origin);
     }
   }
