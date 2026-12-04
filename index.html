@@ -187,9 +187,16 @@ async function loadBreakingNews(){
     if(!res.ok)return;
     const data=await res.json();
     const items=Array.isArray(data.breaking_news)?data.breaking_news:[];
-    const lines=items.map(x=>apiText(x,["text_"+lang,"text","content","title"])).filter(Boolean);
+    const lines=items.map(x=>apiText(x,lang==="ar"?["text_ar","text","content","title"]:["text_"+lang])).filter(Boolean);
     const track=document.querySelector(".ticker span");
-    if(track&&lines.length){track.textContent=lines.join("   •   ");track.setAttribute("lang",lang);track.dir=lang==="ar"?"rtl":"ltr";track.style.animation="none";void track.offsetWidth;track.style.animation="";}
+    if(track){
+      /* Never show Arabic alert text inside the French or English interface. */
+      const fallback=(tr[lang]&&tr[lang].ticker)||tr.ar.ticker;
+      track.textContent=lines.length?lines.join("   •   "):fallback;
+      track.setAttribute("lang",lang);
+      track.dir=lang==="ar"?"rtl":"ltr";
+      track.style.animation="none";void track.offsetWidth;track.style.animation="";
+    }
   }catch(e){}
 }
 async function registerAndLoadStats(){
