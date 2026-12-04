@@ -301,4 +301,8 @@ lang=function(language){
 const savedLanguage=(()=>{try{return localStorage.getItem("anrsh_presse_language")||"ar"}catch(e){return "ar"}})();
 lang(savedLanguage);
 
+// Actualiser automatiquement la date et l’heure d’Alger, même sans changer de langue.
+updateClock();
+setInterval(updateClock, 1000);
+
 </script></body></html>
