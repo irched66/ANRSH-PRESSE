@@ -135,7 +135,7 @@ export default {
         status: 204,
         headers: {
           "access-control-allow-origin": origin,
-          "access-control-allow-methods": "GET, POST, PATCH, OPTIONS",
+          "access-control-allow-methods": "GET, POST, PATCH, DELETE, OPTIONS",
           "access-control-allow-headers": "Content-Type, Authorization, X-Bootstrap-Token",
           "access-control-max-age": "86400",
           "vary": "Origin"
