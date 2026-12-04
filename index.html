@@ -267,4 +267,38 @@ document.getElementById("breakingEditorForm").addEventListener("submit",async e=
 if(editorToken())showEditorialDashboard().catch(()=>sessionStorage.removeItem(EDITOR_TOKEN_KEY));
 
 let installPrompt;const installBtn=document.getElementById("installBtn");window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;installBtn.style.display="block"});installBtn.addEventListener("click",async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null}else{alert(document.documentElement.lang==="ar"?"من قائمة Chrome ⋮ اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».":"Open Chrome menu ⋮ and choose Install app or Add to Home screen.")}});if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("Service worker registration failed:",err)));
+
+/* ANRSH PRESSE — complete language switch for editorial tools */
+const editorialI18n={
+ ar:{editorPanel:"لوحة التحرير",editorSetup:"إعداد مقال جديد",articleTitle:"عنوان المقال بالعربية",articleBody:"نص المقال بالعربية",frTitle:"عنوان المقال بالفرنسية (اختياري)",frBody:"نص المقال بالفرنسية (اختياري)",enTitle:"عنوان المقال بالإنجليزية (اختياري)",enBody:"نص المقال بالإنجليزية (اختياري)",category:"التصنيف",imageUrls:"روابط الصور HTTPS — رابط واحد في كل سطر (حتى 8 صور)",imageFiles:"أو اختر صوراً مباشرة من الهاتف (حتى 6 صور؛ تُضغط تلقائياً لتقليل الحجم).",submitArticle:"إرسال المقال للمراجعة",articleList:"المقالات وحالة النشر",refresh:"تحديث",breaking:"الأخبار العاجلة",breakingAr:"نص الخبر العاجل بالعربية",breakingFr:"نص الخبر العاجل بالفرنسية (اختياري)",breakingEn:"نص الخبر العاجل بالإنجليزية (اختياري)",publishBreaking:"نشر الخبر العاجل",comments:"مراجعة تعليقات القراء",loginTitle:"دخول رئيس التحرير",email:"البريد الإلكتروني",password:"كلمة المرور",login:"تسجيل الدخول",logout:"تسجيل الخروج",close:"إغلاق",gallery:"معرض الصور",previous:"السابق",next:"التالي",draft:"مسودة",pending:"بانتظار المراجعة",published:"منشور",rejected:"مرفوض",approve:"اعتماد ونشر",reject:"رفض",active:"نشط",inactive:"غير نشط",enable:"تفعيل",disable:"إيقاف",search:"ابحث في محتوى المجلة…"},
+ fr:{editorPanel:"Espace rédaction",editorSetup:"Créer un nouvel article",articleTitle:"Titre de l’article en arabe",articleBody:"Texte de l’article en arabe",frTitle:"Titre en français (facultatif)",frBody:"Texte en français (facultatif)",enTitle:"Titre en anglais (facultatif)",enBody:"Texte en anglais (facultatif)",category:"Catégorie",imageUrls:"Liens des images HTTPS — un lien par ligne (8 maximum)",imageFiles:"Ou choisir des images depuis le téléphone (6 maximum ; compression automatique).",submitArticle:"Envoyer l’article pour révision",articleList:"Articles et état de publication",refresh:"Actualiser",breaking:"Dernières urgentes",breakingAr:"Texte urgent en arabe",breakingFr:"Texte urgent en français (facultatif)",breakingEn:"Texte urgent en anglais (facultatif)",publishBreaking:"Publier l’alerte",comments:"Modération des commentaires",loginTitle:"Connexion de la rédaction",email:"Adresse e-mail",password:"Mot de passe",login:"Se connecter",logout:"Déconnexion",close:"Fermer",gallery:"Galerie photos",previous:"Précédent",next:"Suivant",draft:"Brouillon",pending:"En attente de révision",published:"Publié",rejected:"Refusé",approve:"Valider et publier",reject:"Refuser",active:"Actif",inactive:"Inactif",enable:"Activer",disable:"Désactiver",search:"Rechercher dans le magazine…"},
+ en:{editorPanel:"Editorial dashboard",editorSetup:"Create a new article",articleTitle:"Article title in Arabic",articleBody:"Article text in Arabic",frTitle:"French title (optional)",frBody:"French article text (optional)",enTitle:"English title (optional)",enBody:"English article text (optional)",category:"Category",imageUrls:"HTTPS image links — one URL per line (up to 8)",imageFiles:"Or choose images from your phone (up to 6; compressed automatically).",submitArticle:"Submit article for review",articleList:"Articles and publication status",refresh:"Refresh",breaking:"Breaking news",breakingAr:"Breaking news text in Arabic",breakingFr:"Breaking news text in French (optional)",breakingEn:"Breaking news text in English (optional)",publishBreaking:"Publish breaking news",comments:"Review reader comments",loginTitle:"Editor-in-chief login",email:"Email address",password:"Password",login:"Sign in",logout:"Sign out",close:"Close",gallery:"Photo gallery",previous:"Previous",next:"Next",draft:"Draft",pending:"Pending review",published:"Published",rejected:"Rejected",approve:"Approve and publish",reject:"Reject",active:"Active",inactive:"Inactive",enable:"Enable",disable:"Disable",search:"Search the magazine…"}
+};
+function applyEditorialLanguage(language){
+ const t=editorialI18n[language]||editorialI18n.ar;
+ const set=(selector,value)=>{const el=document.querySelector(selector);if(el&&value)el.textContent=value;};
+ const ph=(name,value)=>{const el=document.querySelector('[name="'+name+'"]');if(el&&value)el.placeholder=value;};
+ set("#editorPanel > div h3",t.editorPanel);set("#articleEditorForm > h3",t.editorSetup);
+ ph("title_ar",t.articleTitle);ph("body_ar",t.articleBody);ph("title_fr",t.frTitle);ph("body_fr",t.frBody);ph("title_en",t.enTitle);ph("body_en",t.enBody);ph("category",t.category);ph("image_urls",t.imageUrls);
+ ph("text_ar",t.breakingAr);ph("text_fr",t.breakingFr);ph("text_en",t.breakingEn);
+ const submit=document.querySelector('#articleEditorForm button[type="submit"]');if(submit)submit.textContent=t.submitArticle;
+ const breakSubmit=document.querySelector('#breakingEditorForm button[type="submit"]');if(breakSubmit)breakSubmit.textContent=t.publishBreaking;
+ set("#editorPanel .section .head h2",t.articleList);set("#refreshEditorial",t.refresh);set("#chiefTools .head h2",t.breaking);set("#chiefTools .head[style] h2",t.comments);
+ set("#editorLogout",t.logout);set("#loginClose",t.close);set("#editorLoginForm button[type=submit]",t.login);
+ const search=document.getElementById("siteSearch");if(search)search.placeholder=t.search;
+ const g=document.getElementById("galleryTitle");if(g&&g.textContent)g.textContent=t.gallery;
+ set("#galleryClose",t.close+" ✕");set("#galleryPrev",t.previous);set("#galleryNext",t.next);
+}
+const previousLanguageSetter=lang;
+lang=function(language){
+ const selected=["ar","fr","en"].includes(language)?language:"ar";
+ previousLanguageSetter(selected);
+ try{localStorage.setItem("anrsh_presse_language",selected)}catch(e){}
+ applyEditorialLanguage(selected);
+ document.documentElement.lang=selected;
+ document.documentElement.dir=selected==="ar"?"rtl":"ltr";
+};
+const savedLanguage=(()=>{try{return localStorage.getItem("anrsh_presse_language")||"ar"}catch(e){return "ar"}})();
+lang(savedLanguage);
+
 </script></body></html>
