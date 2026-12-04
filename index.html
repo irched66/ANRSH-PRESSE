@@ -471,7 +471,7 @@ async function loadEditorialLists(){
   const actions=[];
   if(window.editorRole==="editor_in_chief"&&a.status!=="published")actions.push({label:"اعتماد ونشر",run:async()=>{try{await editorApi("/api/admin/articles/"+a.id+"/status",{method:"PATCH",body:JSON.stringify({status:"published"})});await loadEditorialLists();editorialMessage("تم اعتماد المقال ونشره.");}catch(e){editorialMessage(e.message);}}});
   if(window.editorRole==="editor_in_chief"&&a.status!=="rejected")actions.push({label:"رفض",run:async()=>{try{await editorApi("/api/admin/articles/"+a.id+"/status",{method:"PATCH",body:JSON.stringify({status:"rejected"})});await loadEditorialLists();}catch(e){editorialMessage(e.message);}}});
-  addEditorialCard(articlesBox,a.title_ar||("مقال رقم "+a.id),(labels[a.status]||a.status)+" · "+(a.category||"news")+" · "+safeDate(a.created_at),actions);
+  addEditorialCard(articlesBox,a.title_ar||("مقال رقم "+a.id),(labels[a.status]||a.status)+" · "+categoryLabel(a.category||"other",document.documentElement.lang||"ar")+" · "+safeDate(a.created_at),actions);
  });if(!d.articles?.length){const p=document.createElement("p");p.className="hint";p.textContent="لا توجد مقالات في لوحة التحرير.";articlesBox.append(p);}}
  if(window.editorRole==="editor_in_chief"){
   const [breaking,comments]=await Promise.all([editorApi("/api/admin/breaking-news"),editorApi("/api/admin/comments")]);
