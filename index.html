@@ -148,7 +148,7 @@ function normalizeGalleryImages(value){
  return source.map(item=>{
   const raw=typeof item==="string"?item.trim():item&&typeof item==="object"?(item.url||item.src||item.image_url||item.image||item.href||item.path||item.file_url||""):"";
   if(!raw)return null;
-  try{const url=new URL(String(raw).trim(),document.baseURI);if(url.protocol!=="https:"&&url.protocol!=="http:")return null;return {url:url.href,alt:typeof item==="object"?(item.alt||item.caption||item.title||""):""};}catch(_){return null;}
+  try{const value=String(raw).trim();const alt=typeof item==="object"?(item.alt||item.caption||item.title||""):"";if(/^data:image\/(?:webp|png|jpe?g|gif);base64,[a-z0-9+/=\s]+$/i.test(value))return {url:value,alt};const url=new URL(value,document.baseURI);if(url.protocol!=="https:"&&url.protocol!=="http:")return null;return {url:url.href,alt};}catch(_){return null;}
  }).filter(Boolean);
 }
 function stopGalleryAuto(){if(galleryTimer){clearInterval(galleryTimer);galleryTimer=null;}}
@@ -228,7 +228,7 @@ function openMagazinePhoto(item,items,index){
  const list=(items||[]).map(photo=>{
   const raw=photo&&photo.url?String(photo.url):"";
   if(!raw)return null;
-  try{const u=new URL(raw,document.baseURI);return (u.protocol==="http:"||u.protocol==="https:")?{url:u.href,alt:photo.alt||photo.title||""}:null;}catch(_){return null;}
+  try{if(/^data:image\/(?:webp|png|jpe?g|gif);base64,[a-z0-9+/=\s]+$/i.test(raw))return {url:raw,alt:photo.alt||photo.title||""};const u=new URL(raw,document.baseURI);return (u.protocol==="http:"||u.protocol==="https:")?{url:u.href,alt:photo.alt||photo.title||""}:null;}catch(_){return null;}
  }).filter(Boolean);
  if(!list.length){console.warn("ANRSH gallery: no usable photo URLs",item);return;}
  activeGallery=list;activeGalleryIndex=Math.max(0,Math.min(index||0,list.length-1));closeGallery();
