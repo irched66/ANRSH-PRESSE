@@ -328,8 +328,16 @@ const ARTICLE_CATEGORY_LABELS={
  announcements:{ar:"إعلانات ومستجدات",fr:"Annonces et nouveautés",en:"Announcements and Updates"},
  other:{ar:"مواضيع أخرى",fr:"Autres sujets",en:"Other Topics"}
 };
+const LEGACY_CATEGORY_ALIASES={
+ news:"association_news",
+ "الخدمات الاجتماعية":"social_services",
+ "حقوق المتقاعدين":"retirement_rights",
+ "الثقافة والذاكرة المهنية":"culture_memory",
+ "التضامن":"solidarity"
+};
 function categoryLabel(value,language){
- const key=String(value||"other").trim();
+ const raw=String(value||"other").trim();
+ const key=ARTICLE_CATEGORY_LABELS[raw]?raw:(LEGACY_CATEGORY_ALIASES[raw]||"other");
  return ARTICLE_CATEGORY_LABELS[key]?.[language]||ARTICLE_CATEGORY_LABELS.other[language]||ARTICLE_CATEGORY_LABELS.other.ar;
 }
 async function loadLiveArticles(){
