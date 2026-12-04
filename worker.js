@@ -204,6 +204,39 @@ export default {
         return response({ok:true},200,origin);
       }
 
+      if(url.pathname==="/api/admin/videos"&&request.method==="GET"){
+        const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
+        if(!isChief(editor))return response({error:"إدارة الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
+        const rows=await env.DB.prepare("SELECT id,youtube_id,title_ar,title_fr,title_en,status,created_at FROM videos ORDER BY created_at DESC LIMIT 100").all();
+        return response({videos:rows.results||[]},200,origin);
+      }
+      if(url.pathname==="/api/admin/videos"&&request.method==="POST"){
+        const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
+        if(!isChief(editor))return response({error:"إضافة الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
+        const p=await jsonBody(request),raw=clean(p?.youtube_url,500),title=clean(p?.title_ar,240);
+        let videoId="";
+        try{
+          const u=new URL(raw);
+          if(u.protocol!=="https:"&&u.protocol!=="http:")throw new Error("bad");
+          if(u.hostname==="youtu.be")videoId=u.pathname.split("/").filter(Boolean)[0]||"";
+          else if(["youtube.com","www.youtube.com","m.youtube.com","youtube-nocookie.com","www.youtube-nocookie.com"].includes(u.hostname)){
+            if(u.pathname==="/watch")videoId=u.searchParams.get("v")||"";
+            else if(/^\/(embed|shorts)\//.test(u.pathname))videoId=u.pathname.split("/")[2]||"";
+          }
+        }catch(_){}
+        if(!/^[A-Za-z0-9_-]{11}$/.test(videoId))return response({error:"رابط YouTube غير صالح. أدخل رابط فيديو عادي أو Shorts."},400,origin);
+        if(!title)return response({error:"عنوان الفيديو بالعربية مطلوب."},400,origin);
+        const ins=await env.DB.prepare("INSERT INTO videos(youtube_id,title_ar,title_fr,title_en,description_ar,description_fr,description_en,status,published_at) VALUES(?,?,?,?,?,?,?,'published',?)")
+          .bind(videoId,title,clean(p?.title_fr,240)||null,clean(p?.title_en,240)||null,clean(p?.description_ar,1000)||null,clean(p?.description_fr,1000)||null,clean(p?.description_en,1000)||null,new Date().toISOString()).run();
+        return response({ok:true,id:ins.meta.last_row_id,status:"published"},201,origin);
+      }
+      if(/^\/api\/admin\/videos\/\d+$/.test(url.pathname)&&request.method==="DELETE"){
+        const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
+        if(!isChief(editor))return response({error:"حذف الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
+        const id=Number(url.pathname.split("/")[4]);
+        await env.DB.prepare("DELETE FROM videos WHERE id=?").bind(id).run();
+        return response({ok:true},200,origin);
+      }
       if(url.pathname==="/api/admin/articles"&&request.method==="GET"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         const rows=await env.DB.prepare("SELECT id,title_ar,title_fr,title_en,category,status,created_at,published_at FROM articles ORDER BY created_at DESC LIMIT 100").all();
@@ -261,6 +294,13 @@ export default {
         const id=Number(url.pathname.split("/")[4]),p=await jsonBody(request),status=["approved","rejected"].includes(p?.status)?p.status:null;
         if(!status)return response({error:"حالة التعليق غير صالحة."},400,origin);
         await env.DB.prepare("UPDATE comments SET status=?,reviewed_at=datetime('now') WHERE id=?").bind(status,id).run();return response({ok:true},200,origin);
+      }
+
+      if (url.pathname === "/api/videos" && request.method === "GET") {
+        const requested=(url.searchParams.get("lang")||"ar").toLowerCase();
+        const language=["ar","fr","en"].includes(requested)?requested:"ar";
+        const rows=await env.DB.prepare("SELECT id,youtube_id,title_ar,title_fr,title_en,description_ar,description_fr,description_en,created_at FROM videos WHERE status='published' ORDER BY created_at DESC LIMIT 100").all();
+        return response({videos:(rows.results||[]).map(v=>({...v,title:v["title_"+language]||v.title_ar,description:v["description_"+language]||v.description_ar||""})),language},200,origin);
       }
 
       if (url.pathname === "/api/articles" && request.method === "GET") {
