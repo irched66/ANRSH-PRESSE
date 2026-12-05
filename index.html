@@ -847,118 +847,99 @@ setInterval(updateClock, 1000);
 </script>
 
 
-<script id="ANRSH_WILAYA_BACKGROUND_ROTATOR">
-/* ANRSH PRESSE — تبديل مضمون كل 10 دقائق مع تعويض تأخر الهاتف */
+<script id="ANRSH_SACRED_PLACES_BACKGROUND_ROTATOR">
+/* ANRSH PRESSE — خلفيات روحانية متجددة كل 10 دقائق */
 (function(){
-  const wilayas = [
-    ["قسنطينة","Constantine"],["أدرار","Adrar"],["الشلف","Chlef"],["الأغواط","Laghouat"],
-    ["أم البواقي","Oum El Bouaghi"],["باتنة","Batna"],["بجاية","Bejaia"],["بسكرة","Biskra"],
-    ["بشار","Bechar"],["البليدة","Blida"],["البويرة","Bouira"],["تمنراست","Tamanrasset"],
-    ["تبسة","Tebessa"],["تلمسان","Tlemcen"],["تيارت","Tiaret"],["تيزي وزو","Tizi Ouzou"],
-    ["الجزائر","Algiers"],["الجلفة","Djelfa"],["جيجل","Jijel"],["سطيف","Setif"],
-    ["سعيدة","Saida"],["سكيكدة","Skikda"],["سيدي بلعباس","Sidi Bel Abbes"],["عنابة","Annaba"],
-    ["قالمة","Guelma"],["المدية","Medea"],["مستغانم","Mostaganem"],["المسيلة","M'Sila"],
-    ["معسكر","Mascara"],["ورقلة","Ouargla"],["وهران","Oran"],["البيض","El Bayadh"],
-    ["إليزي","Illizi"],["برج بوعريريج","Bordj Bou Arreridj"],["بومرداس","Boumerdes"],
-    ["الطارف","El Tarf"],["تندوف","Tindouf"],["تيسمسيلت","Tissemsilt"],["الوادي","El Oued"],
-    ["خنشلة","Khenchela"],["سوق أهراس","Souk Ahras"],["تيبازة","Tipaza"],["ميلة","Mila"],
-    ["عين الدفلى","Ain Defla"],["النعامة","Naama"],["عين تموشنت","Ain Temouchent"],
-    ["غرداية","Ghardaia"],["غليزان","Relizane"],["تيميمون","Timimoun"],
-    ["برج باجي مختار","Bordj Badji Mokhtar"],["أولاد جلال","Ouled Djellal"],
-    ["بني عباس","Beni Abbes"],["عين صالح","In Salah"],["عين قزام","In Guezzam"],
-    ["تقرت","Touggourt"],["جانت","Djanet"],["المغير","El Mghair"],["المنيعة","El Menia"],
-    ["أفلو","Aflou"],["بريكة","Barika"],["القنطرة","El Kantara"],["بئر العاتر","Bir El Ater"],
-    ["العريشة","El Aricha"],["قصر الشلالة","Ksar Chellala"],["عين وسارة","Ain Oussara"],
-    ["مسعد","Messaad"],["قصر البخاري","Ksar El Boukhari"],["بوسعادة","Bou Saada"],
-    ["الأبيض سيدي الشيخ","El Abiodh Sidi Cheikh"]
+  const scenes = [
+    {ar:"المسجد الحرام والكعبة المشرفة",en:"Masjid al-Haram Kaaba Mecca"},
+    {ar:"المسجد النبوي الشريف",en:"Al-Masjid an-Nabawi Medina"},
+    {ar:"الكعبة المشرفة في الحرم المكي",en:"Kaaba Grand Mosque Mecca"},
+    {ar:"المسجد النبوي وقبته الخضراء",en:"Prophet Mosque green dome Medina"},
+    {ar:"مشاهد الحج في مكة المكرمة",en:"Hajj pilgrims Mecca holy mosque"},
+    {ar:"المسعى بين الصفا والمروة",en:"Safa Marwa Masjid al-Haram"},
+    {ar:"المسجد الحرام وقت الغروب",en:"Masjid al-Haram sunset"},
+    {ar:"المسجد النبوي ليلاً",en:"Prophet Mosque Medina night"},
+    {ar:"مساجد إسلامية تاريخية",en:"historic Islamic mosque architecture"}
   ];
   const ROTATION_MS=10*60*1000;
-  let index=0,busy=false,timer=null,nextChangeAt=0;
-  const overlay="linear-gradient(rgba(244,242,235,.48),rgba(244,242,235,.48)),";
-  function setBackground(url,label){
+  let index=-1,busy=false,timer=null,nextChangeAt=0;
+  const overlay="linear-gradient(rgba(244,242,235,.55),rgba(244,242,235,.55)),";
+  function commonsSearch(term){
+    const endpoint="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(term)+"&gsrnamespace=6&gsrlimit=30&prop=imageinfo&iiprop=url&iiurlwidth=1800&format=json&formatversion=2&origin=*";
+    return fetch(endpoint,{mode:"cors",credentials:"omit",cache:"no-store"}).then(r=>{
+      if(!r.ok)throw new Error("Commons HTTP "+r.status);
+      return r.json();
+    }).then(data=>{
+      const pages=Array.isArray(data.query&&data.query.pages)?data.query.pages:Object.values((data.query&&data.query.pages)||{});
+      return pages.filter(p=>!/(logo|map|flag|calligraphy specimen)/i.test(p.title||""))
+        .map(p=>p.imageinfo&&p.imageinfo[0]&&(p.imageinfo[0].thumburl||p.imageinfo[0].url))
+        .filter(url=>url&&/^https:\/\//i.test(url));
+    });
+  }
+  function loadImage(url,label){
     return new Promise((resolve,reject)=>{
       const image=new Image();
-      const timeout=window.setTimeout(()=>{image.src="";reject(new Error("Image load timeout"));},15000);
+      const timeout=setTimeout(()=>{image.src="";reject(new Error("Image timeout"));},15000);
       image.onload=()=>{
-        window.clearTimeout(timeout);
+        clearTimeout(timeout);
         document.body.style.setProperty("background-image",overlay+'url("'+url.replace(/"/g,"%22")+'")',"important");
         document.body.style.setProperty("background-size","cover","important");
         document.body.style.setProperty("background-position","center center","important");
         document.body.style.setProperty("background-attachment","fixed","important");
-        document.body.dataset.wilayaBackground=label;
+        document.body.dataset.sacredBackground=label;
         document.documentElement.dataset.anrshBackgroundReady="1";
         resolve(true);
       };
-      image.onerror=()=>{window.clearTimeout(timeout);reject(new Error("Image load failed"));};
+      image.onerror=()=>{clearTimeout(timeout);reject(new Error("Image load failed"));};
       image.src=url;
     });
   }
-  async function searchCommons(term){
-    const endpoint="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(term)+"&gsrnamespace=6&gsrlimit=40&prop=imageinfo&iiprop=url&iiurlwidth=1600&format=json&formatversion=2&origin=*";
-    const response=await fetch(endpoint,{mode:"cors",credentials:"omit",cache:"no-store"});
-    if(!response.ok)throw new Error("Commons HTTP "+response.status);
-    const data=await response.json();
-    const pages=Array.isArray(data.query&&data.query.pages)?data.query.pages:Object.values((data.query&&data.query.pages)||{});
-    return pages.filter(p=>!/(logo|map|flag|coat of arms|locator|carte)/i.test(p.title||""))
-      .map(p=>p.imageinfo&&p.imageinfo[0]&&(p.imageinfo[0].thumburl||p.imageinfo[0].url))
-      .filter(url=>url&&/^https:\/\//i.test(url));
-  }
-  async function imageCandidates(city){
-    const found=[];
-    for(const term of [city+" Algeria city landscape",city+" Algeria panorama",city+" Algeria"]){
-      try{found.push(...await searchCommons(term));if(found.length>=8)break;}
-      catch(error){console.warn("ANRSH background search retry:",term,error);}
+  async function applyScene(i){
+    const scene=scenes[i];
+    let urls=[];
+    for(const query of [scene.en,scene.en+" panoramic photograph"]){
+      try{urls=await commonsSearch(query);if(urls.length)break;}catch(e){console.warn("ANRSH sacred background search:",e);}
     }
-    return [...new Set(found)];
-  }
-  async function applyWilaya(candidateIndex){
-    const [arabic,english]=wilayas[candidateIndex];
-    const urls=await imageCandidates(english);
-    if(!urls.length)throw new Error("No photos found for "+english);
-    const current=document.body.dataset.wilayaImageUrl||"";
-    const choices=urls.filter(url=>url!==current);
-    const candidates=choices.length?choices:urls;
-    const offset=Math.floor(Math.random()*candidates.length);
-    for(let n=0;n<candidates.length;n++){
-      const url=candidates[(offset+n)%candidates.length];
+    const current=document.body.dataset.sacredImageUrl||"";
+    const choices=urls.filter(u=>u!==current);
+    if(!choices.length)throw new Error("No suitable photo for "+scene.en);
+    const first=Math.floor(Math.random()*choices.length);
+    for(let n=0;n<choices.length;n++){
+      const url=choices[(first+n)%choices.length];
       try{
-        await setBackground(url,arabic);
-        document.body.dataset.wilayaImageUrl=url;
-        index=candidateIndex;
+        await loadImage(url,scene.ar);
+        document.body.dataset.sacredImageUrl=url;
+        index=i;
         return true;
-      }catch(error){console.warn("ANRSH background image retry:",arabic,error);}
+      }catch(e){console.warn("ANRSH sacred background image retry:",e);}
     }
-    throw new Error("No image could be loaded for "+english);
+    throw new Error("Could not load image for "+scene.en);
   }
-  function scheduleNext(){
+  function schedule(){
     if(timer)clearTimeout(timer);
     nextChangeAt=Date.now()+ROTATION_MS;
-    timer=setTimeout(advanceWilaya,ROTATION_MS);
+    timer=setTimeout(advance,ROTATION_MS);
   }
-  async function advanceWilaya(){
+  async function advance(){
     if(busy)return;
     busy=true;
     try{
-      // جرّب الولايات التالية بالتتابع حتى تنجح صورة، ولا تبقَ عالقاً على صورة واحدة
-      for(let step=1;step<=wilayas.length;step++){
-        const candidate=(index+step)%wilayas.length;
-        try{await applyWilaya(candidate);break;}
-        catch(error){console.warn("ANRSH: تخطي ولاية تعذر تحميل صورتها",wilayas[candidate][0],error);}
+      for(let step=1;step<=scenes.length;step++){
+        const candidate=(index+step)%scenes.length;
+        try{await applyScene(candidate);break;}
+        catch(e){console.warn("ANRSH: skip sacred scene",scenes[candidate].ar,e);}
       }
-    }finally{
-      busy=false;
-      scheduleNext();
-    }
+    }finally{busy=false;schedule();}
   }
   async function initialize(){
-    try{await applyWilaya(0);}
-    catch(error){console.warn("ANRSH: تعذر تحميل خلفية قسنطينة الأولية",error);}
-    scheduleNext();
+    try{await applyScene(0);}
+    catch(e){console.warn("ANRSH: initial Mecca background unavailable",e);}
+    schedule();
   }
   document.addEventListener("visibilitychange",()=>{
-    if(document.visibilityState==="visible" && nextChangeAt && Date.now()>=nextChangeAt){
+    if(document.visibilityState==="visible"&&nextChangeAt&&Date.now()>=nextChangeAt){
       if(timer)clearTimeout(timer);
-      advanceWilaya();
+      advance();
     }
   });
   initialize();
