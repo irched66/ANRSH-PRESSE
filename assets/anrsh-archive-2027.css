@@ -42,3 +42,29 @@ body.night .anrsh-archive-select{background:#1b3029;border-color:#40564b;color:#
 .akh-footer a{font-size:10px;font-weight:800;color:#f0d596;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:760px){.akh-columns{grid-template-columns:1fr}.akh-search{align-items:stretch;flex-direction:column}.akh-period{max-width:none;width:100%}.akh-seal{width:42px;height:42px;flex-basis:42px;font-size:21px}.akh-panel{padding:11px}.akh-timeline,.akh-stories{max-height:420px}}
 body.night .anrsh-knowledge-hub{border-color:rgba(220,192,130,.3)}
+
+/* Official digital document vault */
+.akh-vault{position:relative;z-index:1;margin-top:16px;padding:16px;border:1px solid rgba(235,220,181,.22);border-radius:16px;background:rgba(255,255,255,.045)}
+.akh-vault-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.akh-vault-tag{font-size:9px;letter-spacing:.12em;color:#e6c982;font-weight:900}
+.akh-vault-title{font-size:16px;color:#fff;margin:5px 0}
+.akh-vault-sub{font-size:11px;line-height:1.7;color:#d2ded7;margin:0}
+.akh-vault-icon{font-size:26px;color:#e6c982;border:1px solid rgba(230,201,130,.4);border-radius:12px;padding:8px 12px}
+.akh-vault-metrics{margin-top:15px;padding:13px;border-radius:13px;background:rgba(0,0,0,.15)}
+.akh-vault-metric-title{margin:0 0 10px;color:#f0d596;font-size:12px}
+.akh-vault-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.akh-vault-stat-grid>div{padding:10px;border:1px solid rgba(235,220,181,.16);border-radius:10px;display:grid;gap:3px}
+.akh-vault-stat-grid strong{font-size:19px;color:#fff;font-variant-numeric:tabular-nums}
+.akh-vault-stat-grid span{font-size:9px;color:#f0d596}
+.akh-vault-stat-grid small{font-size:9px;line-height:1.5;color:#cbd9d1}
+.akh-vault-source{font-size:9px;color:#cbd9d1;margin:10px 0 0}
+.akh-vault-toolbar{display:flex;align-items:center;gap:12px;margin:14px 0 10px}
+.akh-vault-search{flex:1;min-width:0;padding:11px 13px;border:1px solid rgba(236,221,184,.3);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font:12px Tahoma,Arial,sans-serif}
+.akh-vault-count{font-size:10px;color:#d4c08c}
+.akh-vault-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.akh-doc-card{display:flex;flex-direction:column;gap:7px;padding:12px;border:1px solid rgba(235,220,181,.17);border-radius:12px;background:rgba(0,0,0,.12);min-width:0}
+.akh-doc-meta{font-size:9px;color:#e6c982;font-weight:900}
+.akh-doc-card h5{font-size:12px;line-height:1.55;color:#fff;margin:0}
+.akh-doc-card p{font-size:10px;line-height:1.7;color:#cbd9d1;margin:0;flex:1}
+.akh-doc-card a{align-self:flex-start;color:#f0d596;font-size:10px;font-weight:800;text-underline-offset:3px}
+@media(max-width:760px){.akh-vault-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.akh-vault-grid{grid-template-columns:1fr}.akh-vault{padding:12px}}
