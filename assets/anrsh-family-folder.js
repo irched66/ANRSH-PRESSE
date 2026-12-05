@@ -109,6 +109,9 @@
       .mip-directory-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px}
       .mip-directory-head h3{margin:0;color:#17324d;font-size:clamp(17px,3vw,23px)}
       .mip-back{border:1px solid #e5a52d;border-radius:8px;background:#fff3d8;color:#68430c;padding:9px 12px;font-weight:700;cursor:pointer}
+      .mip-office-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+      .mip-small-note{font-size:12px;color:#8a6b3c;background:#fff8e9;padding:8px;border-radius:7px}
+      @media(max-width:650px){.mip-office-list{grid-template-columns:1fr}}
       .mip-office-card{background:#fff;border:1px solid #ead9bd;border-inline-start:5px solid #f28c28;border-radius:12px;padding:16px;line-height:1.9;color:#263c4b}
       .mip-office-card h4{margin:8px 0;color:#17324d;font-size:18px}
       .mip-office-card p{margin:5px 0}
@@ -135,7 +138,7 @@
     mipEntry.innerHTML = `
       <button type="button" class="mip-entry-button" aria-expanded="false">
         <span class="mip-logo"><img src="https://mip.dz/wp-content/uploads/2020/12/LOGO-MIP-104x95.png" alt="شعار تعاضدية صناعة البترول M.I.P." loading="lazy"></span>
-        <span class="mip-entry-copy"><strong data-mip-title>التعاضدية العامة لعمال المحروقات</strong><small data-mip-sub>عناوين ومعلومات التواصل عبر ربوع الوطن</small><em data-mip-open>فتح دليل التعاضدية</em></span>
+        <span class="mip-entry-copy"><strong data-mip-title>تعاضدية صناعة البترول (M.I.P.)</strong><small data-mip-sub>عناوين ومعلومات التواصل عبر ربوع الوطن</small><em data-mip-open>فتح دليل التعاضدية</em></span>
         <span class="mip-folder" aria-hidden="true">📁</span>
       </button>
       <div class="mip-directory" hidden>
@@ -149,28 +152,32 @@
           <p><b data-mip-fax>الفاكس</b>: 023 38 53 41</p>
           <a href="https://mip.dz/siege-social/" target="_blank" rel="noopener noreferrer" class="mip-source">المصدر الرسمي – MIP</a>
         </article>
-        <h4 class="mip-regions-title">النواحي الجهوية للتعاضدية</h4>
-        <div class="mip-regions-grid">
-          <div class="mip-region"><b>ناحية الجزائر العاصمة</b><small>Alger</small></div>
-          <div class="mip-region"><b>ناحية حاسي مسعود</b><small>Hassi Messaoud</small></div>
-          <div class="mip-region"><b>ناحية وهران</b><small>Oran</small></div>
-          <div class="mip-region"><b>ناحية سكيكدة</b><small>Skikda</small></div>
-          <div class="mip-region"><b>ناحية بجاية</b><small>Béjaïa</small></div>
-          <div class="mip-region"><b>ناحية الأغواط</b><small>Laghouat</small></div>
+        <h4 class="mip-regions-title">المقرات المركزية – الجزائر العاصمة</h4>
+        <div class="mip-office-list">
+          <article class="mip-office-card"><span class="mip-tag">المقر الاجتماعي والمديرية العامة</span><h4>الأبيار – الجزائر العاصمة</h4><p>43 شارع لويس روجي، فري فالون، الأبيار، الجزائر العاصمة.</p><p><b>الهاتف / الفاكس:</b> <a href="tel:+21323385341">023 38 53 41</a></p><p><b>البريد الإلكتروني:</b> <a href="mailto:contact@mip.dz">contact@mip.dz</a></p><a href="https://mip.dz/siege-social/" target="_blank" rel="noopener noreferrer" class="mip-source">صفحة المقر الرسمية</a></article>
+          <article class="mip-office-card"><span class="mip-tag">مديرية الشؤون الاجتماعية – ناحية العاصمة</span><h4>ساحة أول ماي – الجزائر العاصمة</h4><p>06 شارع أحمد غرمول، قرب قاعة حرشة، الجزائر العاصمة.</p><p><b>فرع المحمدية:</b> رقم 02، حلوسي عمار، المحمدية، الجزائر العاصمة.</p><p class="mip-small-note">العنوانان واردان في المعلومات المرفقة، ويُنصح بتأكيدهما هاتفياً قبل التنقل.</p></article>
+          <article class="mip-office-card"><span class="mip-tag">مديرية النظام التكميلي للمعاشات</span><h4>الشراقة – الجزائر العاصمة</h4><p>قطعة أرض رقم 45، قاوش-2، الشراقة، الجزائر العاصمة.</p><p class="mip-small-note">العنوان وارد في المعلومات المرفقة ويحتاج إلى تأكيد مباشر من التعاضدية.</p></article>
         </div>
-        <h4 class="mip-regions-title">المراكز والهياكل التابعة المذكورة رسمياً</h4>
+        <h4 class="mip-regions-title">النواحي الجهوية الست عبر ربوع الوطن</h4>
+        <div class="mip-office-list">
+          <article class="mip-office-card"><span class="mip-tag">ناحية حاسي مسعود – ورقلة</span><h4>حاسي مسعود</h4><p>تعاونية الوفاق، حي 442 مسكن، حاسي مسعود، ورقلة.</p><p><b>هاتف / فاكس:</b> <a href="tel:+21329782025">029 78 20 25</a> / <a href="tel:+21329782026">029 78 20 26</a></p><p><b>البريد:</b> <a href="mailto:miphmd@gmail.com">miphmd@gmail.com</a></p></article>
+          <article class="mip-office-card"><span class="mip-tag">ناحية الأغواط</span><h4>الأغواط</h4><p>حي 100 مسكن الوئام، محافير، ص.ب 5379، الأغواط.</p><p><b>الهاتف:</b> <a href="tel:+21329113171">029 11 31 71</a></p><p><b>البريد:</b> <a href="mailto:mipregionlaghouat@hotmail.fr">mipregionlaghouat@hotmail.fr</a></p></article>
+          <article class="mip-office-card"><span class="mip-tag">ناحية وهران – بطيوة</span><h4>بطيوة، ولاية وهران</h4><p>منطقة المقرات رقم 03، فيلا مستقلة COGIZ، بطيوة، وهران.</p><p><b>هاتف / فاكس:</b> <a href="tel:+21341693012">041 69 30 12</a> / <a href="tel:+21341693139">041 69 31 39</a></p><p><b>البريد:</b> <a href="mailto:miporan31@gmail.com">miporan31@gmail.com</a></p></article>
+          <article class="mip-office-card"><span class="mip-tag">ناحية سكيكدة</span><h4>سكيكدة</h4><p>حي بني مالك، مقابل قوس قزح، سكيكدة.</p><p><b>الهاتف:</b> <a href="tel:+21338763972">038 76 39 72</a></p><p><b>البريد:</b> <a href="mailto:mipskikda@yahoo.fr">mipskikda@yahoo.fr</a></p></article>
+          <article class="mip-office-card"><span class="mip-tag">ناحية بجاية</span><h4>بجاية</h4><p>حي 300 مسكن إحدادن، عمارة 11، رقم 281، ص.ب 60 ص، بجاية.</p><p><b>هاتف / فاكس:</b> <a href="tel:+21334119082">034 11 90 82</a> / <a href="tel:+21334119202">034 11 92 02</a></p><p><b>البريد:</b> <a href="mailto:bejaiamip@yahoo.fr">bejaiamip@yahoo.fr</a></p></article>
+          <article class="mip-office-card"><span class="mip-tag">ناحية الجزائر العاصمة</span><h4>المحمدية – الجزائر العاصمة</h4><p>رقم 02، حلوسي عمار، المحمدية، الجزائر العاصمة.</p><p><b>الهاتف والبريد:</b> غير منشورين في البيانات المتاحة.</p></article>
+        </div>
+        <h4 class="mip-regions-title">المراكز الطبية والاجتماعية ومراكز التشخيص</h4>
         <ul class="mip-facilities">
-          <li>مركز تشخيص طبي – ورقلة.</li>
-          <li>مركز تشخيص طبي – الجزائر العاصمة.</li>
-          <li>مركز تشخيص طبي – وهران.</li>
-          <li>مركز صحي اجتماعي – بطيوة، وهران.</li>
-          <li>مركز صحي اجتماعي – سكيكدة.</li>
-          <li>مركز استقبال – الجزائر العاصمة.</li>
-          <li>مركز الأطفال – الجزائر العاصمة.</li>
-          <li>مركز الراحة «المنتزه» – مستغانم.</li>
+          <li>المركز الطبي الاجتماعي ومركز طب العمل – المحمدية، الجزائر العاصمة.</li>
+          <li>المركز الطبي الاجتماعي – بطيوة، ولاية وهران.</li>
+          <li>مركز التشخيص الطبي المتخصص – وهران.</li>
+          <li>المركز الطبي الاجتماعي – ولاية سكيكدة.</li>
+          <li>مراكز طبية – ورقلة وحاسي مسعود.</li>
+          <li>مراكز تشخيص طبي – الجزائر العاصمة وورقلة ووهران.</li>
         </ul>
-        <p class="mip-disclaimer">تنبيه: الموقع الرسمي يذكر النواحي الست والهياكل أعلاه، لكنه لا يعرض في الصفحة العامة عناوين الشوارع وأرقام هواتف كل ناحية. لذلك نعرض المدن والهياكل دون اختلاق عناوين تفصيلية. يرجى الاتصال بالمقر المركزي لتأكيد أقرب نقطة استقبال قبل التنقل.</p>
-        <a class="mip-source" href="https://mip.dz/les-06-regions-de-proximite-les-centres-medicaux-sociaux/" target="_blank" rel="noopener noreferrer">دليل النواحي الجهوية الرسمي</a>
+        <p class="mip-disclaimer">ملاحظة تحريرية: عناوين النواحي الجهوية الست مأخوذة من دليل M.I.P. الرسمي. أرقام الهواتف والبريد الإلكتروني الإضافية أعلاه من المعلومات المرفقة وتحتاج إلى تأكيد من التعاضدية قبل اعتمادها نهائياً. قد يتغير التقسيم الجغرافي حسب مكان إقامة المنخرط؛ يرجى الاتصال قبل التنقل.</p>
+        <a class="mip-source" href="https://mip.dz/les-06-regions-de-proximite-les-centres-medicaux-sociaux/" target="_blank" rel="noopener noreferrer">المصدر الرسمي – النواحي الجهوية والمراكز الطبية والاجتماعية</a>
         <a class="mip-site" href="https://mip.dz/" target="_blank" rel="noopener noreferrer">الموقع الرسمي للتعاضدية: mip.dz</a>
       </div>`;
     content.appendChild(mipEntry);
