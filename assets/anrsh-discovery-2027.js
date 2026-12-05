@@ -92,7 +92,7 @@
  }
  function init(){
   setupSearch();setupTopTools();buildFilters();
-  const target=live();if(target)new MutationObserver(()=>buildFilters()).observe(target,{childList:true,subtree:true});
+  const target=live();if(target)new MutationObserver(()=>{buildFilters();apply();}).observe(target,{childList:true,subtree:true});
   new MutationObserver(()=>{
    lastLabels="";buildFilters();const button=document.querySelector(".anrsh-top-button");if(button)button.setAttribute("aria-label",(words[lang()]||words.ar).top);apply();
   }).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
