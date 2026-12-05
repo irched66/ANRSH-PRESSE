@@ -90,12 +90,20 @@
       .mip-entry{margin:0 0 18px}
       .mip-entry-button{width:100%;display:flex;align-items:center;gap:15px;padding:14px 17px;border:1px solid #e5a52d;border-radius:14px;background:linear-gradient(115deg,#fff8e6,#fff);color:#24384a;text-align:start;cursor:pointer;box-shadow:0 5px 18px #0000000d}
       .mip-logo{width:70px;height:70px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff7a6 0,#ffc42b 35%,#ff7b00 68%,#d9270b 100%);border:3px solid #d9a52b;box-shadow:inset 0 0 0 3px #ffe27a,0 2px 6px #0002}
-      .mip-logo b{font:bold 20px Georgia,serif;color:#101820;text-shadow:1px 1px 1px #fff8}
+      .mip-logo img{width:100%;height:100%;object-fit:contain;border-radius:50%}
       .mip-entry-copy{display:flex;flex:1;flex-direction:column;gap:5px}
       .mip-entry-copy strong{font-size:clamp(16px,2.7vw,21px);color:#24384a}
       .mip-entry-copy small{font-size:12px;color:#647483}
       .mip-entry-copy em{font-style:normal;color:#b56a08;font-weight:700;font-size:12px}
       .mip-folder{font-size:30px}
+      .mip-regions-title{margin:18px 0 10px;color:#17324d;font-size:17px}
+      .mip-regions-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+      .mip-region{background:#fff;border:1px solid #ead9bd;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:5px}
+      .mip-region b{color:#24384a;font-size:14px}.mip-region small{color:#7b8790;font-size:11px}
+      .mip-facilities{background:#fff;border:1px solid #ead9bd;border-radius:10px;padding:14px 30px;line-height:2;color:#34495a}
+      @media(max-width:600px){.mip-regions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+      body.night .mip-region,body.night .mip-facilities{background:#1b2b3b;color:#e7eee8}
+      body.night .mip-region b,body.night .mip-regions-title{color:#f1f4f6}
       .mip-directory{padding:12px 0 18px}
       .mip-directory[hidden]{display:none}
       .mip-directory-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px}
@@ -126,7 +134,7 @@
     mipEntry.className = "mip-entry";
     mipEntry.innerHTML = `
       <button type="button" class="mip-entry-button" aria-expanded="false">
-        <span class="mip-logo" role="img" aria-label="M.I.P."><b>M.I.P.</b></span>
+        <span class="mip-logo"><img src="https://mip.dz/wp-content/uploads/2020/12/LOGO-MIP-104x95.png" alt="شعار تعاضدية صناعة البترول M.I.P." loading="lazy"></span>
         <span class="mip-entry-copy"><strong data-mip-title>التعاضدية العامة لعمال المحروقات</strong><small data-mip-sub>عناوين ومعلومات التواصل عبر ربوع الوطن</small><em data-mip-open>فتح دليل التعاضدية</em></span>
         <span class="mip-folder" aria-hidden="true">📁</span>
       </button>
@@ -141,7 +149,28 @@
           <p><b data-mip-fax>الفاكس</b>: 023 38 53 41</p>
           <a href="https://mip.dz/siege-social/" target="_blank" rel="noopener noreferrer" class="mip-source">المصدر الرسمي – MIP</a>
         </article>
-        <p class="mip-disclaimer" data-mip-disclaimer>لم نعثر في الدليل الرسمي المنشور على قائمة مكتملة ومحيّنة بعناوين جميع الفروع الجهوية. لذلك لم ندرج عناوين غير مؤكدة. يمكن طلب قائمة الوكالات ومكاتب الاستقبال مباشرة من المديرية العامة عبر بيانات الاتصال أعلاه.</p>
+        <h4 class="mip-regions-title">النواحي الجهوية للتعاضدية</h4>
+        <div class="mip-regions-grid">
+          <div class="mip-region"><b>ناحية الجزائر العاصمة</b><small>Alger</small></div>
+          <div class="mip-region"><b>ناحية حاسي مسعود</b><small>Hassi Messaoud</small></div>
+          <div class="mip-region"><b>ناحية وهران</b><small>Oran</small></div>
+          <div class="mip-region"><b>ناحية سكيكدة</b><small>Skikda</small></div>
+          <div class="mip-region"><b>ناحية بجاية</b><small>Béjaïa</small></div>
+          <div class="mip-region"><b>ناحية الأغواط</b><small>Laghouat</small></div>
+        </div>
+        <h4 class="mip-regions-title">المراكز والهياكل التابعة المذكورة رسمياً</h4>
+        <ul class="mip-facilities">
+          <li>مركز تشخيص طبي – ورقلة.</li>
+          <li>مركز تشخيص طبي – الجزائر العاصمة.</li>
+          <li>مركز تشخيص طبي – وهران.</li>
+          <li>مركز صحي اجتماعي – بطيوة، وهران.</li>
+          <li>مركز صحي اجتماعي – سكيكدة.</li>
+          <li>مركز استقبال – الجزائر العاصمة.</li>
+          <li>مركز الأطفال – الجزائر العاصمة.</li>
+          <li>مركز الراحة «المنتزه» – مستغانم.</li>
+        </ul>
+        <p class="mip-disclaimer">تنبيه: الموقع الرسمي يذكر النواحي الست والهياكل أعلاه، لكنه لا يعرض في الصفحة العامة عناوين الشوارع وأرقام هواتف كل ناحية. لذلك نعرض المدن والهياكل دون اختلاق عناوين تفصيلية. يرجى الاتصال بالمقر المركزي لتأكيد أقرب نقطة استقبال قبل التنقل.</p>
+        <a class="mip-source" href="https://mip.dz/les-06-regions-de-proximite-les-centres-medicaux-sociaux/" target="_blank" rel="noopener noreferrer">دليل النواحي الجهوية الرسمي</a>
         <a class="mip-site" href="https://mip.dz/" target="_blank" rel="noopener noreferrer">الموقع الرسمي للتعاضدية: mip.dz</a>
       </div>`;
     content.appendChild(mipEntry);
