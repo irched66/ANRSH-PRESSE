@@ -587,7 +587,7 @@ async function loadMagazineAds(){
    if(!photos.length&&ad.image_url){
     try{const parsed=JSON.parse(ad.image_url);photos=Array.isArray(parsed)?parsed:[];}catch(_){photos=[ad.image_url];}
    }
-   return photos.map(item=>typeof item==="string"?item:(item&&item.url)||"").filter(url=>/^https:\/\//i.test(url));
+   return photos.map(item=>typeof item==="string"?item:(item&&item.url)||"").filter(url=>/^https:\/\//i.test(url)||/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(url));
   }
   function showAd(index){
    if(!ads.length)return;
@@ -623,7 +623,7 @@ async function loadMagazineAds(){
   ads.forEach((ad,index)=>{
    const card=document.createElement("article");card.className="card ad-card";card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label",(ad.title||"إعلان")+" — "+(language==="fr"?"Ouvrir l’annonce":language==="en"?"Open advertisement":"افتح الإعلان"));
    const photos=getPhotos(ad),gallery=document.createElement("div");gallery.className="ad-photo-grid";
-   photos.slice(0,4).forEach((url,n)=>{const img=document.createElement("img");img.src=url;img.alt=(ad.title||"إعلان")+" — "+(n+1);img.loading="lazy";img.className="ad-image";gallery.append(img);});
+   photos.slice(0,4).forEach((url,n)=>{const img=document.createElement("img");img.src=url;img.alt=(ad.title||"إعلان")+" — "+(n+1);img.loading=n===0?"eager":"lazy";img.decoding="async";img.className="ad-image";gallery.append(img);});
    if(gallery.childElementCount)card.append(gallery);
    const title=document.createElement("h3");title.textContent=ad.title||"إعلان";
    const body=document.createElement("p");body.textContent=ad.body||"";
