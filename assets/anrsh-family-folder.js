@@ -1,8 +1,8 @@
-/* ANRSH PRESSE — Sonatrach family guidance folder */
+/* ANRSH PRESSE — Sonatrach regional offices directory folder */
 (() => {
   "use strict";
   const init = () => {
-    const section = document.getElementById("sonatrach-retirees");
+    const section = document.getElementById("social-offices");
     if (!section || document.getElementById("anrsh-family-folder")) return;
     const copy = {
       ar: {
@@ -87,9 +87,9 @@
       .aff-intro{margin:18px 20px 8px;padding:14px 16px;background:#fff;border-right:4px solid #f28c28;border-radius:8px;color:#263c4b;line-height:1.9}
       .aff-note{margin:0 20px 18px;color:#526575;font-size:13px}
       .aff-content{padding:0 20px 20px}
-      .aff-content #sonatrach-retirees{margin:0}
-      .aff-content #sonatrach-retirees>.head{display:none}
-      .aff-content #sonatrach-retirees .feature-grid{margin-top:0}
+      .aff-content #social-offices{margin:0}
+      .aff-content #social-offices>.head{display:none}
+      .aff-content #social-offices .feature-grid{margin-top:0}
       body.aff-dialog-open{overflow:hidden}
       @media(max-width:600px){.aff-tile{padding:14px;gap:11px}.aff-logo-wrap{width:60px;height:60px}.aff-folder-icon{font-size:27px}.aff-dialog{padding:6px}.aff-dialog-head{padding:12px}.aff-dialog-brand img{width:45px;height:45px}.aff-intro{margin:12px;padding:12px}.aff-note{margin:0 12px 12px}.aff-content{padding:0 10px 12px}}
       body.night .aff-dialog-shell{background:#142534}
@@ -127,7 +127,7 @@
     dialog.querySelector("[data-aff-close]").addEventListener("click", close);
     dialog.addEventListener("click", e => { if(e.target === dialog) close(); });
     document.addEventListener("keydown", e => { if(e.key === "Escape" && !dialog.hidden) close(); });
-    document.querySelectorAll('a[href="#sonatrach-retirees"]').forEach(a => a.addEventListener("click", e => {e.preventDefault();open();}));
+    document.querySelectorAll('a[href="#social-offices"]').forEach(a => a.addEventListener("click", e => {e.preventDefault();open();}));
     const observer = new MutationObserver(setLanguage);
     observer.observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
     setLanguage();
