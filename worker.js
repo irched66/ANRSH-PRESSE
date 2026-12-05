@@ -220,7 +220,7 @@ export default {
         if(!Number.isFinite(size)||size<=0||size>52428800)return response({error:"حجم الفيديو يجب ألا يتجاوز 50 ميغابايت."},400,origin);
         const ext=({"video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov","video/x-msvideo":"avi","video/ogg":"ogv"})[type];
         const objectKey="uploads/"+crypto.randomUUID()+"."+ext,base=env.SUPABASE_URL.replace(/\/$/,"");
-        const signed=await fetch(base+"/storage/v1/object/upload/sign/anrsh-presse-videos/"+objectKey,{method:"POST",headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY}});
+        const signed=await fetch(base+"/storage/v1/object/upload/sign/anrsh-presse-videos/"+objectKey,{method:"POST",headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY}});
         const signedData=await signed.json().catch(()=>({}));
         if(!signed.ok||!signedData.token)return response({error:"تعذر تجهيز رابط رفع الفيديو إلى مساحة التخزين."},502,origin);
         const uploadUrl=base+"/storage/v1/object/upload/sign/anrsh-presse-videos/"+objectKey+"?token="+encodeURIComponent(signedData.token);
@@ -242,7 +242,7 @@ export default {
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         if(!isChief(editor))return response({error:"حذف الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
         const id=Number(url.pathname.split("/")[4]),row=await env.DB.prepare("SELECT object_key FROM uploaded_videos WHERE id=?").bind(id).first();
-        if(row?.object_key&&env.SUPABASE_URL&&env.SUPABASE_SERVICE_ROLE_KEY)await fetch(env.SUPABASE_URL.replace(/\/$/,"")+"/storage/v1/object/anrsh-presse-videos/"+row.object_key,{method:"DELETE",headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY}}).catch(()=>{});
+        if(row?.object_key&&env.SUPABASE_URL&&env.SUPABASE_SERVICE_ROLE_KEY)await fetch(env.SUPABASE_URL.replace(/\/$/,"")+"/storage/v1/object/anrsh-presse-videos/"+row.object_key,{method:"DELETE",headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY}}).catch(()=>{});
         await env.DB.prepare("DELETE FROM uploaded_videos WHERE id=?").bind(id).run();
         return response({ok:true},200,origin);
       }
