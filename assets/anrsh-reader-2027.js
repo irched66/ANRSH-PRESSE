@@ -4,9 +4,9 @@
  "use strict";
  const KEY="anrsh_presse_saved_reading_v1";
  const words={
-  ar:{focus:"◎ وضع القراءة المركّزة",exit:"↗ إنهاء التركيز",save:"☆ حفظ للقراءة",saved:"★ محفوظ",smaller:"A−",larger:"A+",print:"طباعة المقال",time:"دقيقة قراءة تقريباً",savedToast:"حُفظ المقال في قائمة قراءتك",removedToast:"أزيل المقال من قائمة القراءة"},
-  fr:{focus:"◎ Lecture concentrée",exit:"↗ Quitter la concentration",save:"☆ Enregistrer",saved:"★ Enregistré",smaller:"A−",larger:"A+",print:"Imprimer l’article",time:"min de lecture",savedToast:"Article ajouté à votre liste",removedToast:"Article retiré de votre liste"},
-  en:{focus:"◎ Focus reading",exit:"↗ Exit focus",save:"☆ Save article",saved:"★ Saved",smaller:"A−",larger:"A+",print:"Print article",time:"min read",savedToast:"Article saved to your reading list",removedToast:"Article removed from your reading list"}
+  ar:{focus:"◎ وضع القراءة المركّزة",exit:"↗ إنهاء التركيز",save:"☆ حفظ للقراءة",saved:"★ محفوظ",smaller:"A−",larger:"A+",print:"طباعة المقال",share:"مشاركة المقال",time:"دقيقة قراءة تقريباً",savedToast:"حُفظ المقال في قائمة قراءتك",removedToast:"أزيل المقال من قائمة القراءة",saveError:"تعذر الحفظ على هذا الجهاز"},
+  fr:{focus:"◎ Lecture concentrée",exit:"↗ Quitter la concentration",save:"☆ Enregistrer",saved:"★ Enregistré",smaller:"A−",larger:"A+",print:"Imprimer l’article",share:"Partager l’article",time:"min de lecture",savedToast:"Article ajouté à votre liste",removedToast:"Article retiré de votre liste",saveError:"Enregistrement impossible sur cet appareil"},
+  en:{focus:"◎ Focus reading",exit:"↗ Exit focus",save:"☆ Save article",saved:"★ Saved",smaller:"A−",larger:"A+",print:"Print article",share:"Share article",time:"min read",savedToast:"Article saved to your reading list",removedToast:"Article removed from your reading list",saveError:"Could not save on this device"}
  };
  const lang=()=>["ar","fr","en"].includes(document.documentElement.lang)?document.documentElement.lang:"ar";
  const t=()=>words[lang()];
@@ -33,8 +33,9 @@
    const larger=document.createElement("button");larger.type="button";larger.dataset.action="larger";
    const save=document.createElement("button");save.type="button";save.dataset.action="save";
    const print=document.createElement("button");print.type="button";print.dataset.action="print";
+   const share=document.createElement("button");share.type="button";share.dataset.action="share";
    const time=document.createElement("span");time.className="anrsh-reading-time";
-   tools.append(focus,smaller,larger,save,print,time);
+   tools.append(focus,smaller,larger,save,print,share,time);
    content.insertBefore(tools,body);
    tools.addEventListener("click",event=>{
     const button=event.target.closest("button[data-action]");if(!button)return;
@@ -43,11 +44,18 @@
     if(action==="smaller"||action==="larger"){const current=parseFloat(getComputedStyle(body).fontSize)||16;body.style.setProperty("--anrsh-reader-size",Math.max(14,Math.min(25,current+(action==="larger"?2:-2)))+"px")}
     if(action==="save"){
      const list=readSaved(),index=list.findIndex(item=>item.id===id);
-     if(index>=0){list.splice(index,1);writeSaved(list);notify(t().removedToast)}
-     else{list.unshift({id,title,date,url:location.href,savedAt:new Date().toISOString()});writeSaved(list);notify(t().savedToast)}
+     if(index>=0){list.splice(index,1);if(writeSaved(list)){window.dispatchEvent(new Event("anrsh:saved-updated"));notify(t().removedToast)}else notify(t().saveError)}
+     else{list.unshift({id,title,date,url:location.origin+location.pathname+"#news",savedAt:new Date().toISOString()});if(writeSaved(list)){window.dispatchEvent(new Event("anrsh:saved-updated"));notify(t().savedToast)}else notify(t().saveError)}
      setText(button,readSaved().some(item=>item.id===id)?t().saved:t().save);button.setAttribute("aria-pressed",String(readSaved().some(item=>item.id===id)));
     }
     if(action==="print")window.print();
+    if(action==="share"){
+     const summary=(body.textContent||"").trim().replace(/\s+/g," ").slice(0,260);
+     const payload={title,text:title+(summary?" — "+summary:""),url:location.origin+location.pathname+"#news"};
+     if(navigator.share){navigator.share(payload).catch(error=>{if(error?.name!=="AbortError")notify(t().share);});}
+     else if(navigator.clipboard?.writeText){navigator.clipboard.writeText(payload.text+" "+payload.url).then(()=>notify(lang()==="ar"?"تم نسخ رابط المشاركة":lang()==="fr"?"Lien copié":"Share link copied")).catch(()=>notify(t().share));}
+     else notify(t().share);
+    }
    });
   }
   const count=(body.textContent||"").trim().split(/\s+/).filter(Boolean).length;
@@ -61,6 +69,7 @@
   setText(tools.querySelector('[data-action="smaller"]'),t().smaller);
   setText(tools.querySelector('[data-action="larger"]'),t().larger);
   setText(tools.querySelector('[data-action="print"]'),"⎙ "+t().print);
+  setText(tools.querySelector('[data-action="share"]'),"↗ "+t().share);
   if(activePage!==page){activePage=page;page.scrollTop=0}
  }
  function init(){
