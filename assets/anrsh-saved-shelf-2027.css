@@ -1,0 +1,20 @@
+/* ANRSH PRESSE 2027 — personal reading shelf */
+.anrsh-saved-trigger{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:8px 13px;border:1px solid #c8a85e;border-radius:999px;background:#123b31;color:#fff;font:700 12px Tahoma,Arial,sans-serif;cursor:pointer}
+.anrsh-saved-trigger span{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#d9bd7a;color:#17362d;font-size:11px}
+#anrsh-saved-shelf{position:fixed;inset:0;z-index:12020;display:grid;place-items:center;padding:14px;background:#071b18cc;backdrop-filter:blur(8px)}
+#anrsh-saved-shelf[hidden]{display:none!important}
+.anrsh-saved-panel{width:min(100%,620px);max-height:min(82vh,760px);overflow:auto;border:1px solid #c8a85e;border-radius:18px;background:#f8f6ef;box-shadow:0 24px 80px #0006}
+.anrsh-saved-head{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;background:#10372e;color:#fff}
+.anrsh-saved-head h2{margin:0;font-size:19px}
+.anrsh-saved-close{width:36px;height:36px;border:1px solid #d5b66f;border-radius:50%;background:transparent;color:#fff;font-size:20px;cursor:pointer}
+.anrsh-saved-list{display:grid;gap:9px;padding:14px}
+.anrsh-saved-row{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #e2ddcf;border-radius:12px;background:#fff}
+.anrsh-saved-open{flex:1;min-width:0;border:0;background:transparent;text-align:start;color:#173b31;font:800 14px/1.6 Tahoma,Arial,sans-serif;cursor:pointer}
+.anrsh-saved-open small{display:block;color:#7b867e;font-size:11px;font-weight:500}
+.anrsh-saved-remove{flex:none;border:1px solid #e3d4cb;border-radius:9px;padding:7px 9px;background:#fff7f3;color:#8c392e;font:700 11px Tahoma,Arial,sans-serif;cursor:pointer}
+.anrsh-saved-empty{padding:26px 12px;text-align:center;color:#738078;line-height:1.9}
+body.night .anrsh-saved-panel{background:#182a27}
+body.night .anrsh-saved-row{background:#1b3029;border-color:#40564b}
+body.night .anrsh-saved-open{color:#e7d7ae}
+body.night .anrsh-saved-open small{color:#b7c4bc}
+@media(max-width:560px){.anrsh-saved-trigger{font-size:11px;padding:7px 10px}.anrsh-saved-panel{max-height:88vh}.anrsh-saved-row{align-items:flex-start}}
