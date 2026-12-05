@@ -27,7 +27,7 @@
   root.querySelector(".anrsh-showcase-sub").textContent=w.sub;
   const lead=root.querySelector(".anrsh-showcase-lead"),list=root.querySelector(".anrsh-showcase-list");
   lead.replaceChildren();list.replaceChildren();
-  if(!cards.length){const empty=document.createElement("div");empty.className="anrsh-showcase-empty";empty.textContent=w.sub;lead.replaceWith(empty);root.querySelector(".anrsh-showcase-grid").replaceChildren(empty);return;}
+  if(!cards.length){const empty=document.createElement("div");empty.className="anrsh-showcase-empty";empty.textContent=w.sub;lead.replaceChildren(empty);list.replaceChildren();return;}
   const makeOpen=card=>()=>card.querySelector(".article-title-button")?.click();
   const first=cards[0],firstTitle=first.querySelector(".article-title-button")?.textContent||"";
   const firstImg=first.querySelector(".article-card-image img")?.src;
