@@ -783,7 +783,7 @@ setInterval(updateClock, 1000);
 
 
 <script id="ANRSH_WILAYA_BACKGROUND_ROTATOR">
-/* ANRSH PRESSE — تدوير خلفيات الولايات كل 10 دقائق مع إعادة المحاولة */
+/* ANRSH PRESSE — تبديل مضمون كل 10 دقائق مع تعويض تأخر الهاتف */
 (function(){
   const wilayas = [
     ["قسنطينة","Constantine"],["أدرار","Adrar"],["الشلف","Chlef"],["الأغواط","Laghouat"],
@@ -807,31 +807,31 @@ setInterval(updateClock, 1000);
     ["مسعد","Messaad"],["قصر البخاري","Ksar El Boukhari"],["بوسعادة","Bou Saada"],
     ["الأبيض سيدي الشيخ","El Abiodh Sidi Cheikh"]
   ];
-  let index = 0, busy = false, timer = null;
-  const overlay = "linear-gradient(rgba(244,242,235,.48),rgba(244,242,235,.48)),";
+  const ROTATION_MS=10*60*1000;
+  let index=0,busy=false,timer=null,nextChangeAt=0;
+  const overlay="linear-gradient(rgba(244,242,235,.48),rgba(244,242,235,.48)),";
   function setBackground(url,label){
     return new Promise((resolve,reject)=>{
-      const image = new Image();
-      const timeout = window.setTimeout(()=>{image.src="";reject(new Error("Image load timeout"));},18000);
-      image.onload = function(){
+      const image=new Image();
+      const timeout=window.setTimeout(()=>{image.src="";reject(new Error("Image load timeout"));},15000);
+      image.onload=()=>{
         window.clearTimeout(timeout);
         document.body.style.setProperty("background-image",overlay+'url("'+url.replace(/"/g,"%22")+'")',"important");
         document.body.style.setProperty("background-size","cover","important");
         document.body.style.setProperty("background-position","center center","important");
         document.body.style.setProperty("background-attachment","fixed","important");
-        document.body.dataset.wilayaBackground = label;
-        document.documentElement.dataset.anrshBackgroundReady = "1";
+        document.body.dataset.wilayaBackground=label;
+        document.documentElement.dataset.anrshBackgroundReady="1";
         resolve(true);
       };
-      image.onerror = function(){window.clearTimeout(timeout);reject(new Error("Image load failed"));};
-      image.src = url;
+      image.onerror=()=>{window.clearTimeout(timeout);reject(new Error("Image load failed"));};
+      image.src=url;
     });
   }
   async function searchCommons(term){
-    const endpoint="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+
-      encodeURIComponent(term)+"&gsrnamespace=6&gsrlimit=40&prop=imageinfo&iiprop=url&iiurlwidth=1600&format=json&formatversion=2&origin=*";
+    const endpoint="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(term)+"&gsrnamespace=6&gsrlimit=40&prop=imageinfo&iiprop=url&iiurlwidth=1600&format=json&formatversion=2&origin=*";
     const response=await fetch(endpoint,{mode:"cors",credentials:"omit",cache:"no-store"});
-    if(!response.ok) throw new Error("Commons HTTP "+response.status);
+    if(!response.ok)throw new Error("Commons HTTP "+response.status);
     const data=await response.json();
     const pages=Array.isArray(data.query&&data.query.pages)?data.query.pages:Object.values((data.query&&data.query.pages)||{});
     return pages.filter(p=>!/(logo|map|flag|coat of arms|locator|carte)/i.test(p.title||""))
@@ -839,50 +839,64 @@ setInterval(updateClock, 1000);
       .filter(url=>url&&/^https:\/\//i.test(url));
   }
   async function imageCandidates(city){
-    const searches=[city+" Algeria city landscape",city+" Algeria panorama",city+" Algeria"];
     const found=[];
-    for(const term of searches){
-      try{const urls=await searchCommons(term);found.push(...urls);if(found.length>=8)break;}catch(error){console.warn("ANRSH Commons retry:",term,error);}
+    for(const term of [city+" Algeria city landscape",city+" Algeria panorama",city+" Algeria"]){
+      try{found.push(...await searchCommons(term));if(found.length>=8)break;}
+      catch(error){console.warn("ANRSH background search retry:",term,error);}
     }
     return [...new Set(found)];
   }
-  async function showCurrentWilaya(){
-    if(busy)return false;
-    busy=true;
-    const [arabic,english]=wilayas[index];
-    try{
-      const urls=await imageCandidates(english);
-      if(!urls.length)throw new Error("No suitable Commons photo for "+english);
-      const offset=Math.floor(Math.random()*urls.length);
-      for(let n=0;n<Math.min(urls.length,12);n++){
-        try{await setBackground(urls[(offset+n)%urls.length],arabic);return true;}catch(error){console.warn("ANRSH image retry:",arabic,error);}
-      }
-      throw new Error("All images failed for "+english);
-    }catch(error){
-      console.warn("ANRSH: could not change background to "+arabic,error);
-      return false;
-    }finally{busy=false;}
+  async function applyWilaya(candidateIndex){
+    const [arabic,english]=wilayas[candidateIndex];
+    const urls=await imageCandidates(english);
+    if(!urls.length)throw new Error("No photos found for "+english);
+    const current=document.body.dataset.wilayaImageUrl||"";
+    const choices=urls.filter(url=>url!==current);
+    const candidates=choices.length?choices:urls;
+    const offset=Math.floor(Math.random()*candidates.length);
+    for(let n=0;n<candidates.length;n++){
+      const url=candidates[(offset+n)%candidates.length];
+      try{
+        await setBackground(url,arabic);
+        document.body.dataset.wilayaImageUrl=url;
+        index=candidateIndex;
+        return true;
+      }catch(error){console.warn("ANRSH background image retry:",arabic,error);}
+    }
+    throw new Error("No image could be loaded for "+english);
+  }
+  function scheduleNext(){
+    if(timer)clearTimeout(timer);
+    nextChangeAt=Date.now()+ROTATION_MS;
+    timer=setTimeout(advanceWilaya,ROTATION_MS);
   }
   async function advanceWilaya(){
     if(busy)return;
-    const previous=index;
-    index=(index+1)%wilayas.length;
-    const changed=await showCurrentWilaya();
-    if(!changed)index=previous;
+    busy=true;
+    try{
+      // جرّب الولايات التالية بالتتابع حتى تنجح صورة، ولا تبقَ عالقاً على صورة واحدة
+      for(let step=1;step<=wilayas.length;step++){
+        const candidate=(index+step)%wilayas.length;
+        try{await applyWilaya(candidate);break;}
+        catch(error){console.warn("ANRSH: تخطي ولاية تعذر تحميل صورتها",wilayas[candidate][0],error);}
+      }
+    }finally{
+      busy=false;
+      scheduleNext();
+    }
   }
-  function startRotation(){
-    if(timer)window.clearInterval(timer);
-    timer=window.setInterval(advanceWilaya,600000);
+  async function initialize(){
+    try{await applyWilaya(0);}
+    catch(error){console.warn("ANRSH: تعذر تحميل خلفية قسنطينة الأولية",error);}
+    scheduleNext();
   }
-  /* البدء بقسنطينة، ثم الانتقال بعد 10 دقائق بالضبط */
-  setBackground("https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Constantine_Sidi_m%27sid.jpg/960px-Constantine_Sidi_m%27sid.jpg","قسنطينة")
-    .catch(()=>{document.body.dataset.wilayaBackground="قسنطينة";});
-  startRotation();
-  document.addEventListener("visibilitychange",function(){
-    if(document.visibilityState==="visible" && !document.body.dataset.wilayaBackground) {
-      setBackground("https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Constantine_Sidi_m%27sid.jpg/960px-Constantine_Sidi_m%27sid.jpg","قسنطينة").catch(()=>{});
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState==="visible" && nextChangeAt && Date.now()>=nextChangeAt){
+      if(timer)clearTimeout(timer);
+      advanceWilaya();
     }
   });
+  initialize();
 })();
 </script>
 
