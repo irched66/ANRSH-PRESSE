@@ -138,11 +138,11 @@
     mipEntry.innerHTML = `
       <button type="button" class="mip-entry-button" aria-expanded="false">
         <span class="mip-logo"><img src="https://mip.dz/wp-content/uploads/2020/12/LOGO-MIP-104x95.png" alt="شعار تعاضدية صناعة البترول M.I.P." loading="lazy"></span>
-        <span class="mip-entry-copy"><strong data-mip-title>تعاضدية صناعة البترول (M.I.P.)</strong><small data-mip-sub>عناوين ومعلومات التواصل عبر ربوع الوطن</small><em data-mip-open>فتح دليل التعاضدية</em></span>
+        <span class="mip-entry-copy"><strong data-mip-title>التعاضدية عمال المحروقات MIP</strong><small data-mip-sub>عناوين تهمك عبر ربوع الوطن</small><em data-mip-open>اضغط لفتح المجلد</em></span>
         <span class="mip-folder" aria-hidden="true">📁</span>
       </button>
       <div class="mip-directory" hidden>
-        <div class="mip-directory-head"><h3 data-mip-heading>دليل التعاضدية العامة لعمال المحروقات عبر ربوع الوطن</h3><button type="button" class="mip-back" data-mip-back>العودة إلى الأدلة</button></div>
+        <div class="mip-directory-head"><h3 data-mip-heading>دليل التعاضدية عمال المحروقات MIP — عناوين تهمك</h3><button type="button" class="mip-back" data-mip-back>العودة إلى الأدلة</button></div>
         <article class="mip-office-card">
           <span class="mip-tag" data-mip-central>المقر الاجتماعي المركزي</span>
           <h4>المديرية العامة – الأبيار، الجزائر العاصمة</h4>
