@@ -10,6 +10,7 @@
  };
  const lang=()=>["ar","fr","en"].includes(document.documentElement.lang)?document.documentElement.lang:"ar";
  const t=()=>words[lang()];
+ const setText=(node,value)=>{if(node&&node.textContent!==value)node.textContent=value;};
  const readSaved=()=>{try{const x=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(x)?x:[]}catch(_){return[]}};
  const writeSaved=x=>{try{localStorage.setItem(KEY,JSON.stringify(x));return true}catch(_){return false}};
  const notify=message=>{let box=document.getElementById("anrsh-reader-toast");if(!box){box=document.createElement("div");box.id="anrsh-reader-toast";box.setAttribute("role","status");box.style.cssText="position:fixed;z-index:12000;bottom:22px;left:50%;transform:translateX(-50%);max-width:90vw;padding:11px 18px;border-radius:30px;background:#102f28;color:white;box-shadow:0 8px 28px #0003;font:700 13px Tahoma,Arial,sans-serif;opacity:0;transition:opacity .2s;pointer-events:none";document.body.append(box)}box.textContent=message;box.style.opacity="1";clearTimeout(notify.timer);notify.timer=setTimeout(()=>box.style.opacity="0",2200)};
@@ -44,22 +45,22 @@
      const list=readSaved(),index=list.findIndex(item=>item.id===id);
      if(index>=0){list.splice(index,1);writeSaved(list);notify(t().removedToast)}
      else{list.unshift({id,title,date,url:location.href,savedAt:new Date().toISOString()});writeSaved(list);notify(t().savedToast)}
-     button.textContent=readSaved().some(item=>item.id===id)?t().saved:t().save;button.setAttribute("aria-pressed",String(readSaved().some(item=>item.id===id)));
+     setText(button,readSaved().some(item=>item.id===id)?t().saved:t().save);button.setAttribute("aria-pressed",String(readSaved().some(item=>item.id===id)));
     }
     if(action==="print")window.print();
    });
   }
   const count=(body.textContent||"").trim().split(/\s+/).filter(Boolean).length;
   const minutes=Math.max(1,Math.ceil(count/200));
-  tools.querySelector(".anrsh-reading-time").textContent="◷ "+minutes+" "+t().time;
+  setText(tools.querySelector(".anrsh-reading-time"),"◷ "+minutes+" "+t().time);
   const saved=readSaved().some(item=>item.id===id);
   const save=tools.querySelector('[data-action="save"]');
-  save.textContent=saved?t().saved:t().save;save.setAttribute("aria-pressed",String(saved));
-  tools.querySelector('[data-action="focus"]').textContent=page.classList.contains("anrsh-focus-mode")?t().exit:t().focus;
+  setText(save,saved?t().saved:t().save);save.setAttribute("aria-pressed",String(saved));
+  setText(tools.querySelector('[data-action="focus"]'),page.classList.contains("anrsh-focus-mode")?t().exit:t().focus);
   tools.querySelector('[data-action="focus"]').setAttribute("aria-pressed",String(page.classList.contains("anrsh-focus-mode")));
-  tools.querySelector('[data-action="smaller"]').textContent=t().smaller;
-  tools.querySelector('[data-action="larger"]').textContent=t().larger;
-  tools.querySelector('[data-action="print"]').textContent="⎙ "+t().print;
+  setText(tools.querySelector('[data-action="smaller"]'),t().smaller);
+  setText(tools.querySelector('[data-action="larger"]'),t().larger);
+  setText(tools.querySelector('[data-action="print"]'),"⎙ "+t().print);
   if(activePage!==page){activePage=page;page.scrollTop=0}
  }
  function init(){
