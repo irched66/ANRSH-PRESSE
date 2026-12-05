@@ -54,6 +54,7 @@
   ensure();
   new MutationObserver(()=>{if(!trigger||!trigger.isConnected){trigger=null;ensure()}else refresh()}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
   window.addEventListener("storage",refresh);
+  window.addEventListener("anrsh:saved-updated",refresh);
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
