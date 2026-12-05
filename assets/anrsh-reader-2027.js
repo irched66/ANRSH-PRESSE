@@ -44,7 +44,7 @@
      const list=readSaved(),index=list.findIndex(item=>item.id===id);
      if(index>=0){list.splice(index,1);writeSaved(list);notify(t().removedToast)}
      else{list.unshift({id,title,date,url:location.href,savedAt:new Date().toISOString()});writeSaved(list);notify(t().savedToast)}
-     update();
+     button.textContent=readSaved().some(item=>item.id===id)?t().saved:t().save;button.setAttribute("aria-pressed",String(readSaved().some(item=>item.id===id)));
     }
     if(action==="print")window.print();
    });
