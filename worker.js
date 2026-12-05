@@ -207,28 +207,44 @@ export default {
       if(url.pathname==="/api/admin/videos"&&request.method==="GET"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         if(!isChief(editor))return response({error:"إدارة الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
-        const rows=await env.DB.prepare("SELECT id,youtube_id,title_ar,title_fr,title_en,status,created_at FROM videos ORDER BY created_at DESC LIMIT 100").all();
+        const rows=await env.DB.prepare("SELECT id,file_name,content_type,file_size,title_ar,title_fr,title_en,description_ar,description_fr,description_en,status,created_at FROM uploaded_videos ORDER BY created_at DESC LIMIT 100").all();
         return response({videos:rows.results||[]},200,origin);
       }
-      if(url.pathname==="/api/admin/videos"&&request.method==="POST"){
+      if(url.pathname==="/api/admin/videos/upload-url"&&request.method==="POST"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
-        if(!isChief(editor))return response({error:"إضافة الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
-        const p=await jsonBody(request),raw=clean(p?.youtube_url,500),title=clean(p?.title_ar,240);
-        let videoId="";
-        try{
-          const u=new URL(raw);
-          if(u.protocol!=="https:"&&u.protocol!=="http:")throw new Error("bad");
-          if(u.hostname==="youtu.be")videoId=u.pathname.split("/").filter(Boolean)[0]||"";
-          else if(["youtube.com","www.youtube.com","m.youtube.com","youtube-nocookie.com","www.youtube-nocookie.com"].includes(u.hostname)){
-            if(u.pathname==="/watch")videoId=u.searchParams.get("v")||"";
-            else if(/^\/(embed|shorts)\//.test(u.pathname))videoId=u.pathname.split("/")[2]||"";
-          }
-        }catch(_){}
-        if(!/^[A-Za-z0-9_-]{11}$/.test(videoId))return response({error:"رابط YouTube غير صالح. أدخل رابط فيديو عادي أو Shorts."},400,origin);
-        if(!title)return response({error:"عنوان الفيديو بالعربية مطلوب."},400,origin);
-        const ins=await env.DB.prepare("INSERT INTO videos(youtube_id,title_ar,title_fr,title_en,description_ar,description_fr,description_en,status,published_at) VALUES(?,?,?,?,?,?,?,'published',?)")
-          .bind(videoId,title,clean(p?.title_fr,240)||null,clean(p?.title_en,240)||null,clean(p?.description_ar,1000)||null,clean(p?.description_fr,1000)||null,clean(p?.description_en,1000)||null,new Date().toISOString()).run();
+        if(!isChief(editor))return response({error:"رفع الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
+        if(!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY)return response({error:"إعدادات تخزين الفيديو غير مكتملة في الخادم."},503,origin);
+        const p=await jsonBody(request),type=clean(p?.content_type,100).toLowerCase(),size=Number(p?.file_size||0);
+        const allowed=["video/mp4","video/webm","video/quicktime","video/x-msvideo","video/ogg"];
+        if(!allowed.includes(type))return response({error:"صيغة الفيديو غير مدعومة. استعمل MP4 أو WebM أو MOV أو AVI أو OGG."},400,origin);
+        if(!Number.isFinite(size)||size<=0||size>52428800)return response({error:"حجم الفيديو يجب ألا يتجاوز 50 ميغابايت."},400,origin);
+        const ext=({"video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov","video/x-msvideo":"avi","video/ogg":"ogv"})[type];
+        const objectKey="uploads/"+crypto.randomUUID()+"."+ext,base=env.SUPABASE_URL.replace(/\/$/,"");
+        const signed=await fetch(base+"/storage/v1/object/upload/sign/anrsh-presse-videos/"+objectKey,{method:"POST",headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY}});
+        const signedData=await signed.json().catch(()=>({}));
+        if(!signed.ok||!signedData.token)return response({error:"تعذر تجهيز رابط رفع الفيديو إلى مساحة التخزين."},502,origin);
+        const uploadUrl=base+"/storage/v1/object/upload/sign/anrsh-presse-videos/"+objectKey+"?token="+encodeURIComponent(signedData.token);
+        return response({ok:true,object_key:objectKey,token:signedData.token,upload_url:uploadUrl,expires_in:7200},200,origin);
+      }
+      if(url.pathname==="/api/admin/videos/complete"&&request.method==="POST"){
+        const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
+        if(!isChief(editor))return response({error:"نشر الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
+        const p=await jsonBody(request),key=clean(p?.object_key,300),fileName=clean(p?.file_name,255),type=clean(p?.content_type,100).toLowerCase(),size=Number(p?.file_size||0),title=clean(p?.title_ar,240);
+        if(!/^uploads\/[A-Za-z0-9._-]+$/.test(key)||!fileName||!title||!Number.isFinite(size)||size<=0||size>52428800)return response({error:"بيانات الفيديو غير مكتملة أو غير صالحة."},400,origin);
+        if(!["video/mp4","video/webm","video/quicktime","video/x-msvideo","video/ogg"].includes(type))return response({error:"صيغة الفيديو غير مدعومة."},400,origin);
+        const base=env.SUPABASE_URL.replace(/\/$/,""),check=await fetch(base+"/storage/v1/object/public/anrsh-presse-videos/"+key,{method:"HEAD",headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY}});
+        if(!check.ok)return response({error:"لم يكتمل رفع الفيديو إلى التخزين. أعد المحاولة."},400,origin);
+        const ins=await env.DB.prepare("INSERT INTO uploaded_videos(object_key,file_name,content_type,file_size,title_ar,title_fr,title_en,description_ar,description_fr,description_en,status,created_by,published_at) VALUES(?,?,?,?,?,?,?,?,?,?,'published',?,?)")
+          .bind(key,fileName,type,size,title,clean(p?.title_fr,240)||null,clean(p?.title_en,240)||null,clean(p?.description_ar,1000)||null,clean(p?.description_fr,1000)||null,clean(p?.description_en,1000)||null,editor.id,new Date().toISOString()).run();
         return response({ok:true,id:ins.meta.last_row_id,status:"published"},201,origin);
+      }
+      if(/^\/api\/admin\/uploaded-videos\/\d+$/.test(url.pathname)&&request.method==="DELETE"){
+        const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
+        if(!isChief(editor))return response({error:"حذف الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
+        const id=Number(url.pathname.split("/")[4]),row=await env.DB.prepare("SELECT object_key FROM uploaded_videos WHERE id=?").bind(id).first();
+        if(row?.object_key&&env.SUPABASE_URL&&env.SUPABASE_SERVICE_ROLE_KEY)await fetch(env.SUPABASE_URL.replace(/\/$/,"")+"/storage/v1/object/anrsh-presse-videos/"+row.object_key,{method:"DELETE",headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY}}).catch(()=>{});
+        await env.DB.prepare("DELETE FROM uploaded_videos WHERE id=?").bind(id).run();
+        return response({ok:true},200,origin);
       }
       if(/^\/api\/admin\/videos\/\d+$/.test(url.pathname)&&request.method==="DELETE"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
@@ -297,10 +313,10 @@ export default {
       }
 
       if (url.pathname === "/api/videos" && request.method === "GET") {
-        const requested=(url.searchParams.get("lang")||"ar").toLowerCase();
-        const language=["ar","fr","en"].includes(requested)?requested:"ar";
-        const rows=await env.DB.prepare("SELECT id,youtube_id,title_ar,title_fr,title_en,description_ar,description_fr,description_en,created_at FROM videos WHERE status='published' ORDER BY created_at DESC LIMIT 100").all();
-        return response({videos:(rows.results||[]).map(v=>({...v,title:v["title_"+language]||v.title_ar,description:v["description_"+language]||v.description_ar||""})),language},200,origin);
+        const requested=(url.searchParams.get("lang")||"ar").toLowerCase(),language=["ar","fr","en"].includes(requested)?requested:"ar";
+        const rows=await env.DB.prepare("SELECT id,object_key,content_type,title_ar,title_fr,title_en,description_ar,description_fr,description_en,created_at FROM uploaded_videos WHERE status='published' ORDER BY created_at DESC LIMIT 100").all();
+        const base=(env.SUPABASE_URL||"").replace(/\/$/,"");
+        return response({videos:(rows.results||[]).map(v=>({...v,video_url:base+"/storage/v1/object/public/anrsh-presse-videos/"+v.object_key,title:v["title_"+language]||v.title_ar,description:v["description_"+language]||v.description_ar||""})),language},200,origin);
       }
 
       if (url.pathname === "/api/articles" && request.method === "GET") {
