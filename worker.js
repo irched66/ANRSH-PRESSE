@@ -91,7 +91,24 @@ async function publicArticles(db, language) {
       imagesByArticle = {};
     }
   }
-  return articles.map(row => {
+  // Hide duplicate cards without deleting or changing any stored article or media.
+  const seenIds = new Set();
+  const seenTitles = new Set();
+  const unique = [];
+  for (const row of articles) {
+    const id = String(row.id ?? "");
+    const titleKey = [row.title_ar, row.title_fr, row.title_en, row.title, row.headline]
+      .map(value => String(value || "").normalize("NFKC").toLocaleLowerCase()
+        .replace(/[\\s\\p{P}\\p{S}]+/gu, " ").trim())
+      .filter(Boolean)
+      .sort()
+      .join("|");
+    if ((id && seenIds.has(id)) || (titleKey && seenTitles.has(titleKey))) continue;
+    if (id) seenIds.add(id);
+    if (titleKey) seenTitles.add(titleKey);
+    unique.push(row);
+  }
+  return unique.map(row => {
     const images = imagesByArticle[row.id] || [];
     return {
       ...row,
