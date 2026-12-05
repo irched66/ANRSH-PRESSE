@@ -8,7 +8,7 @@
   "scope": "./",
   "display": "standalone",
   "background_color": "#f4f2eb",
-  "theme_color": "#10372e",
+  "theme_color": "#17324d",
   "icons": [
     {
       "src": "./assets/anrsh-logo.svg",
