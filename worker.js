@@ -220,11 +220,22 @@ export default {
         if(!Number.isFinite(size)||size<=0||size>52428800)return response({error:"حجم الفيديو يجب ألا يتجاوز 50 ميغابايت."},400,origin);
         const ext=({"video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov","video/x-msvideo":"avi","video/ogg":"ogv"})[type];
         const objectKey="uploads/"+crypto.randomUUID()+"."+ext,base=env.SUPABASE_URL.replace(/\/$/,"");
-        const signed=await fetch(base+"/storage/v1/object/upload/sign/anrsh-presse-videos/"+objectKey,{method:"POST",headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY}});
+        const signPath="/storage/v1/object/upload/sign/anrsh-presse-videos/"+objectKey;
+        const signHeaders={apikey:env.SUPABASE_SERVICE_ROLE_KEY,"content-type":"application/json"};
+        if(!env.SUPABASE_SERVICE_ROLE_KEY.startsWith("sb_secret_"))signHeaders.Authorization="Bearer "+env.SUPABASE_SERVICE_ROLE_KEY;
+        const signed=await fetch(base+signPath,{method:"POST",headers:signHeaders,body:"{}"});
         const signedData=await signed.json().catch(()=>({}));
-        if(!signed.ok||!signedData.token)return response({error:"تعذر تجهيز رابط رفع الفيديو إلى مساحة التخزين."},502,origin);
-        const uploadUrl=base+"/storage/v1/object/upload/sign/anrsh-presse-videos/"+objectKey+"?token="+encodeURIComponent(signedData.token);
-        return response({ok:true,object_key:objectKey,token:signedData.token,upload_url:uploadUrl,expires_in:7200},200,origin);
+        let signedToken=typeof signedData.token==="string"?signedData.token:"";
+        if(!signedToken&&typeof signedData.url==="string"){
+          try{signedToken=new URL(signedData.url,base).searchParams.get("token")||"";}catch(_){}
+        }
+        if(!signed.ok||!signedToken){
+          const detail=clean(signedData.message||signedData.error||signedData.msg||"",240);
+          console.error("SUPABASE_SIGNED_UPLOAD_ERROR",signed.status,detail||JSON.stringify(signedData).slice(0,400));
+          return response({error:"تعذر تجهيز رابط رفع الفيديو (Supabase "+signed.status+"). "+(detail||"تحقق من إعدادات مفتاح التخزين وصلاحياته.")},502,origin);
+        }
+        const uploadUrl=base+signPath+"?token="+encodeURIComponent(signedToken);
+        return response({ok:true,object_key:objectKey,token:signedToken,upload_url:uploadUrl,expires_in:7200},200,origin);
       }
       if(url.pathname==="/api/admin/videos/complete"&&request.method==="POST"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
