@@ -51,8 +51,8 @@
  }
  function init(){
   refresh();
-  const target=document.getElementById("liveArticles");
-  if(target)new MutationObserver(()=>refresh()).observe(target,{childList:true,subtree:true});
+  const observer=new MutationObserver(()=>refresh());
+  observer.observe(document.body,{childList:true,subtree:true});
   new MutationObserver(()=>{lastSignature="";refresh()}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
