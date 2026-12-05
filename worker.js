@@ -273,9 +273,9 @@ export default {
       if(url.pathname==="/api/admin/ads"&&request.method==="POST"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         if(!isChief(editor))return response({error:"إضافة الإعلانات من صلاحية رئيس التحرير فقط."},403,origin);
-        const p=await jsonBody(request),title=clean(p?.title_ar,240),body=clean(p?.body_ar,2000),image=clean(p?.image_url,650000);
+        const p=await jsonBody(request),title=clean(p?.title_ar,240),body=clean(p?.body_ar,2000),image=clean(p?.image_url,700000);
         const phone=clean(p?.phone,60)||null,link=clean(p?.link,1000)||null;
-        const remote=/^https:\/\//i.test(image),inline=/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(image)&&image.length<=650000;
+        const remote=/^https:\/\//i.test(image),inline=/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(image)&&image.length<=700000;
         if(!title||!body||(!remote&&!inline))return response({error:"العنوان والوصف وصورة صالحة مطلوبة."},400,origin);
         if(link&&!/^https:\/\//i.test(link))return response({error:"يجب أن يبدأ رابط الإعلان بـ HTTPS."},400,origin);
         const ins=await env.DB.prepare("INSERT INTO advertisements(title_ar,title_fr,title_en,body_ar,body_fr,body_en,image_url,phone,link,starts_at,ends_at,is_active,created_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,0,?)")
@@ -364,7 +364,7 @@ export default {
 
       if(url.pathname==="/api/ads"&&request.method==="GET"){
         const requested=(url.searchParams.get("lang")||"ar").toLowerCase(),language=["ar","fr","en"].includes(requested)?requested:"ar";
-        const rows=await env.DB.prepare("SELECT id,title_ar,title_fr,title_en,body_ar,body_fr,body_en,image_url,phone,link,starts_at,ends_at,created_at FROM advertisements WHERE is_active=1 AND (starts_at IS NULL OR starts_at='' OR datetime(starts_at)<=datetime('now')) AND (ends_at IS NULL OR ends_at='' OR datetime(ends_at)>=datetime('now')) ORDER BY created_at DESC LIMIT 30").all();
+        const rows=await env.DB.prepare("SELECT id,title_ar,title_fr,title_en,body_ar,body_fr,body_en,image_url,phone,link,starts_at,ends_at,created_at FROM advertisements WHERE is_active=1 AND (starts_at IS NULL OR starts_at='' OR date(starts_at)<=date('now')) AND (ends_at IS NULL OR ends_at='' OR date(ends_at)>=date('now')) ORDER BY created_at DESC LIMIT 30").all();
         const ads=(rows.results||[]).map(a=>({...a,title:a["title_"+language]||a.title_ar,body:a["body_"+language]||a.body_ar}));
         return response({ads,language},200,origin);
       }
