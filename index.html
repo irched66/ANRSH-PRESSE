@@ -152,16 +152,18 @@ body.night .article-card{background:#1b2b24;border-color:#34483d}body.night .art
 <div class="section"><div class="head"><h2>المقالات وحالة النشر</h2><button class="toolbtn" id="refreshEditorial">تحديث</button></div><div id="editorArticles" class="grid"></div></div>
 <div class="section" id="chiefTools" style="display:none">
 <div class="head"><h2>الأخبار العاجلة</h2></div>
-<div class="head" style="margin-top:24px"><h2>إدارة فيديوهات ANRSH TV</h2><small>إضافة رابط YouTube ونشره داخل المجلة</small></div>
+<div class="head" style="margin-top:24px"><h2>إدارة فيديوهات ANRSH TV</h2><small>اختيار الفيديو مباشرة من الهاتف ونشره داخل المجلة دون روابط خارجية</small></div>
 <form id="videoEditorForm" class="card">
-<input name="youtube_url" type="url" required maxlength="500" placeholder="رابط فيديو YouTube (youtube.com أو youtu.be أو Shorts)" style="width:100%;padding:10px;margin:5px 0">
+<label style="display:block;margin:8px 0">اختر ملف الفيديو من هاتفك (الحد الأقصى 50 ميغابايت)
+<input name="video_file" type="file" accept="video/mp4,video/webm,video/quicktime,video/x-msvideo,video/ogg" required style="display:block;width:100%;padding:10px;margin-top:6px"></label>
 <input name="video_title_ar" required maxlength="240" placeholder="عنوان الفيديو بالعربية" style="width:100%;padding:10px;margin:5px 0">
 <input name="video_title_fr" maxlength="240" placeholder="Titre de la vidéo en français (facultatif)" style="width:100%;padding:10px;margin:5px 0">
 <input name="video_title_en" maxlength="240" placeholder="Video title in English (optional)" style="width:100%;padding:10px;margin:5px 0">
 <textarea name="video_desc_ar" rows="2" maxlength="1000" placeholder="وصف مختصر بالعربية (اختياري)" style="width:100%;padding:10px;margin:5px 0;font:inherit"></textarea>
 <textarea name="video_desc_fr" rows="2" maxlength="1000" placeholder="Description en français (facultatif)" style="width:100%;padding:10px;margin:5px 0;font:inherit"></textarea>
 <textarea name="video_desc_en" rows="2" maxlength="1000" placeholder="Short description in English (optional)" style="width:100%;padding:10px;margin:5px 0;font:inherit"></textarea>
-<button class="btn" type="submit">حفظ الفيديو ونشره في ANRSH TV</button>
+<progress id="videoUploadProgress" value="0" max="100" style="width:100%;height:12px;display:none"></progress><p id="videoUploadStatus" class="hint" aria-live="polite"></p>
+<button class="btn" type="submit">رفع الفيديو ونشره في ANRSH TV</button>
 </form><div id="editorVideos" class="grid" style="margin-top:12px"></div>
 <form id="breakingEditorForm" class="card">
 <input name="text_ar" required maxlength="500" placeholder="نص الخبر العاجل بالعربية" style="width:100%;padding:10px;margin:5px 0">
@@ -358,18 +360,15 @@ async function loadANRSHVideos(){
   const lang=document.documentElement.lang||"ar";
   const res=await fetch(ANRSH_API+"/api/videos?lang="+encodeURIComponent(lang),{headers:apiHeaders});
   if(!res.ok)return;const data=await res.json();const rows=Array.isArray(data.videos)?data.videos:[];
-  if(!rows.length)return;
   target.replaceChildren();
+  if(!rows.length){const empty=document.createElement("article");empty.className="card";empty.textContent=lang==="ar"?"لا توجد فيديوهات منشورة حالياً.":lang==="fr"?"Aucune vidéo publiée pour le moment.":"No videos published yet.";target.append(empty);return;}
   rows.forEach(v=>{
    const card=document.createElement("article");card.className="card";
-   const frame=document.createElement("iframe");frame.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(v.youtube_id);
-   frame.title=v["title_"+lang]||v.title_ar||"ANRSH TV";frame.loading="lazy";frame.referrerPolicy="strict-origin-when-cross-origin";
-   frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";frame.allowFullscreen=true;
-   frame.style.cssText="width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000";
-   const title=document.createElement("h3");title.textContent=v["title_"+lang]||v.title_ar||"ANRSH TV";
-   card.append(frame,title);
-   const desc=v["description_"+lang]||v.description_ar||"";
-   if(desc){const p=document.createElement("p");p.textContent=desc;card.append(p);}
+   const player=document.createElement("video");player.controls=true;player.playsInline=true;player.preload="metadata";player.src=v.video_url;player.style.cssText="width:100%;aspect-ratio:16/9;border-radius:12px;background:#000";
+   player.setAttribute("aria-label",v.title||"ANRSH TV");
+   const title=document.createElement("h3");title.textContent=v.title||"ANRSH TV";
+   card.append(player,title);
+   if(v.description){const p=document.createElement("p");p.textContent=v.description;card.append(p);}
    target.append(card);
   });
  }catch(e){console.warn("ANRSH TV load failed",e);}
@@ -467,7 +466,7 @@ async function loadEditorialVideos(){
  const box=document.getElementById("editorVideos");if(!box)return;
  const data=await editorApi("/api/admin/videos");box.replaceChildren();
  (data.videos||[]).forEach(v=>{
-  const actions=[{label:"حذف الفيديو",run:async()=>{if(!confirm("هل تريد حذف هذا الفيديو من المجلة؟"))return;try{await editorApi("/api/admin/videos/"+v.id,{method:"DELETE"});await loadEditorialVideos();await loadANRSHVideos();editorialMessage("تم حذف الفيديو.");}catch(e){editorialMessage(e.message);}}}];
+  const actions=[{label:"حذف الفيديو",run:async()=>{if(!confirm("هل تريد حذف هذا الفيديو من المجلة؟"))return;try{await editorApi("/api/admin/uploaded-videos/"+v.id,{method:"DELETE"});await loadEditorialVideos();await loadANRSHVideos();editorialMessage("تم حذف الفيديو.");}catch(e){editorialMessage(e.message);}}}];
   addEditorialCard(box,v.title_ar||"فيديو ANRSH TV",(v.status==="published"?"منشور":"مسودة")+" · "+safeDate(v.created_at),actions);
  });
  if(!(data.videos||[]).length){const p=document.createElement("p");p.className="hint";p.textContent="لم تتم إضافة فيديوهات بعد.";box.append(p);}
@@ -536,14 +535,28 @@ document.getElementById("articleEditorForm").addEventListener("submit",async e=>
  }catch(err){editorialMessage(err.message||"تعذر إرسال المقال.");}
 });
 document.getElementById("videoEditorForm").addEventListener("submit",async e=>{
- e.preventDefault();const form=e.currentTarget,data=new FormData(form);
+ e.preventDefault();const form=e.currentTarget,data=new FormData(form),file=data.get("video_file"),progress=document.getElementById("videoUploadProgress"),status=document.getElementById("videoUploadStatus");
+ const allowed=["video/mp4","video/webm","video/quicktime","video/x-msvideo","video/ogg"];
  try{
-  await editorApi("/api/admin/videos",{method:"POST",body:JSON.stringify({
-   youtube_url:data.get("youtube_url"),title_ar:data.get("video_title_ar"),title_fr:data.get("video_title_fr"),title_en:data.get("video_title_en"),
+  if(!file||!file.size)throw new Error("اختر ملف فيديو من هاتفك أولاً.");
+  if(!allowed.includes(file.type))throw new Error("صيغة الفيديو غير مدعومة. اختر MP4 أو WebM أو MOV أو AVI أو OGG.");
+  if(file.size>52428800)throw new Error("حجم الفيديو يتجاوز 50 ميغابايت. اختر ملفاً أصغر.");
+  const sign=await editorApi("/api/admin/videos/upload-url",{method:"POST",body:JSON.stringify({file_name:file.name,content_type:file.type,file_size:file.size})});
+  progress.style.display="block";progress.value=0;status.textContent="جارٍ رفع الفيديو...";
+  await new Promise((resolve,reject)=>{
+   const xhr=new XMLHttpRequest();xhr.open("PUT",sign.upload_url);xhr.setRequestHeader("Content-Type",file.type);xhr.setRequestHeader("x-upsert","false");
+   xhr.upload.onprogress=ev=>{if(ev.lengthComputable){progress.value=Math.round(ev.loaded/ev.total*100);status.textContent="تم رفع "+progress.value+"٪";}};
+   xhr.onload=()=>xhr.status>=200&&xhr.status<300?resolve():reject(new Error("فشل رفع الملف إلى التخزين ("+xhr.status+")."));
+   xhr.onerror=()=>reject(new Error("انقطع الاتصال أثناء رفع الفيديو. حاول مجدداً."));
+   xhr.send(file);
+  });
+  await editorApi("/api/admin/videos/complete",{method:"POST",body:JSON.stringify({
+   object_key:sign.object_key,file_name:file.name,content_type:file.type,file_size:file.size,
+   title_ar:data.get("video_title_ar"),title_fr:data.get("video_title_fr"),title_en:data.get("video_title_en"),
    description_ar:data.get("video_desc_ar"),description_fr:data.get("video_desc_fr"),description_en:data.get("video_desc_en")
   })});
-  form.reset();editorialMessage("تم حفظ الفيديو ونشره في ANRSH TV.");await loadEditorialVideos();await loadANRSHVideos();
- }catch(err){editorialMessage(err.message);}
+  form.reset();progress.value=100;status.textContent="تم رفع الفيديو ونشره بنجاح.";editorialMessage("تم نشر الفيديو داخل ANRSH MAGAZINE.");await loadEditorialVideos();await loadANRSHVideos();
+ }catch(err){editorialMessage(err.message||"تعذر رفع الفيديو.");status.textContent=err.message||"تعذر رفع الفيديو.";}
 });
 document.getElementById("breakingEditorForm").addEventListener("submit",async e=>{
  e.preventDefault();const f=new FormData(e.currentTarget);
