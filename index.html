@@ -671,21 +671,11 @@ setInterval(updateClock, 1000);
 <script id="ANRSH_WILAYA_BACKGROUND_ROTATOR">
 /* ANRSH PRESSE — خلفيات ولايات الجزائر بالتناوب كل 10 دقائق */
 (function(){
-  const wilayas = [
-    "قسنطينة","الجزائر","وهران","عنابة","تيزي وزو","بجاية","جيجل","سكيكدة",
-    "قالمة","سوق أهراس","الطارف","ميلة","أم البواقي","باتنة","سطيف","برج بوعريريج",
-    "المسيلة","بسكرة","الوادي","تبسة","خنشلة","أدرار","تمنراست","إليزي",
-    "ورقلة","غرداية","الأغواط","الجلفة","تيارت","تيسمسيلت","الشلف","غليزان",
-    "مستغانم","معسكر","سعيدة","سيدي بلعباس","تلمسان","عين تموشنت","النعامة","البيض",
-    "بشار","بني عباس","تندوف","المنيعة","تقرت","المغير","أولاد جلال","عين صالح",
-    "عين قزام","برج باجي مختار","تيميمون","بسكرة","خميس مليانة","المدية","البويرة",
-    "الأغواط","تيبازة","بومرداس"
-  ];
-  let index = 0;
+  const wilayas = [["قسنطينة","Constantine"],["أدرار","Adrar"],["الشلف","Chlef"],["الأغواط","Laghouat"],["أم البواقي","Oum El Bouaghi"],["باتنة","Batna"],["بجاية","Bejaia"],["بسكرة","Biskra"],["بشار","Bechar"],["البليدة","Blida"],["البويرة","Bouira"],["تمنراست","Tamanrasset"],["تبسة","Tebessa"],["تلمسان","Tlemcen"],["تيارت","Tiaret"],["تيزي وزو","Tizi Ouzou"],["الجزائر","Algiers"],["الجلفة","Djelfa"],["جيجل","Jijel"],["سطيف","Setif"],["سعيدة","Saida"],["سكيكدة","Skikda"],["سيدي بلعباس","Sidi Bel Abbes"],["عنابة","Annaba"],["قالمة","Guelma"],["المدية","Medea"],["مستغانم","Mostaganem"],["المسيلة","M'Sila"],["معسكر","Mascara"],["ورقلة","Ouargla"],["وهران","Oran"],["البيض","El Bayadh"],["إليزي","Illizi"],["برج بوعريريج","Bordj Bou Arreridj"],["بومرداس","Boumerdes"],["الطارف","El Tarf"],["تندوف","Tindouf"],["تيسمسيلت","Tissemsilt"],["الوادي","El Oued"],["خنشلة","Khenchela"],["سوق أهراس","Souk Ahras"],["تيبازة","Tipaza"],["ميلة","Mila"],["عين الدفلى","Ain Defla"],["النعامة","Naama"],["عين تموشنت","Ain Temouchent"],["غرداية","Ghardaia"],["غليزان","Relizane"],["تيميمون","Timimoun"],["برج باجي مختار","Bordj Badji Mokhtar"],["أولاد جلال","Ouled Djellal"],["بني عباس","Beni Abbes"],["عين صالح","In Salah"],["عين قزام","In Guezzam"],["تقرت","Touggourt"],["جانت","Djanet"],["المغير","El Mghair"],["المنيعة","El Menia"],["أفلو","Aflou"],["بريكة","Barika"],["القنطرة","El Kantara"],["بئر العاتر","Bir El Ater"],["العريشة","El Aricha"],["قصر الشلالة","Ksar Chellala"],["عين وسارة","Ain Oussara"],["مسعد","Messaad"],["قصر البخاري","Ksar El Boukhari"],["بوسعادة","Bou Saada"],["الأبيض سيدي الشيخ","El Abiodh Sidi Cheikh"]];  let index = 0;
   const fallback = getComputedStyle(document.body).getPropertyValue("--wilaya-background").trim();
   async function loadWilayaBackground(){
-    const name = wilayas[index % wilayas.length];
-    const query = name + " Algeria city landscape";
+    const name = wilayas[index % wilayas.length][0];
+    const query = wilayas[index % wilayas.length][1] + " Algeria city landscape";
     try {
       const endpoint = "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=" +
         encodeURIComponent(query) +
