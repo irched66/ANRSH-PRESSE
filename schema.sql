@@ -84,3 +84,25 @@ CREATE TABLE IF NOT EXISTS editor_sessions (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_editor_sessions_expiry ON editor_sessions(expires_at);
+
+
+-- فضاء الإعلانات التجارية والخدماتية في ANRSH PRESSE
+CREATE TABLE IF NOT EXISTS advertisements (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title_ar TEXT NOT NULL,
+  title_fr TEXT,
+  title_en TEXT,
+  body_ar TEXT NOT NULL,
+  body_fr TEXT,
+  body_en TEXT,
+  image_url TEXT NOT NULL,
+  phone TEXT,
+  link TEXT,
+  starts_at TEXT,
+  ends_at TEXT,
+  is_active INTEGER NOT NULL DEFAULT 0,
+  created_by INTEGER,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_advertisements_public
+  ON advertisements(is_active, starts_at, ends_at, created_at DESC);
