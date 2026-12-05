@@ -1,0 +1,23 @@
+/* ANRSH PRESSE — 2027 technology edition */
+.anrsh-2027{position:relative;isolation:isolate;overflow:hidden;max-width:1160px;margin:18px auto 8px;padding:clamp(20px,3vw,34px);border:1px solid #b9d8d0;border-radius:22px;color:#f5fffc;background:radial-gradient(ellipse at 12% 0%,#25c4a544,transparent 38%),radial-gradient(ellipse at 92% 100%,#d5b66f33,transparent 36%),linear-gradient(125deg,#071e25 0%,#103b3a 52%,#122c40 100%);box-shadow:0 18px 48px #06251f30}
+.anrsh-2027:before,.anrsh-2027:after{content:"";position:absolute;z-index:-1;border:1px solid #a6e5d52b;border-radius:50%;width:300px;height:300px;pointer-events:none}
+.anrsh-2027:before{inset-inline-end:-120px;top:-190px;box-shadow:0 0 0 28px #a6e5d50b,0 0 0 58px #a6e5d509}
+.anrsh-2027:after{inset-inline-start:-180px;bottom:-240px;width:390px;height:390px;box-shadow:0 0 0 34px #a6e5d509}
+.anrsh-2027-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.anrsh-2027-kicker{display:flex;align-items:center;gap:9px;color:#b9e8d9;font-size:12px;font-weight:800;letter-spacing:2px}
+.anrsh-2027-live{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid #7ce0bd66;border-radius:99px;background:#2ad19a18;color:#baf5dd;font-size:11px;font-weight:800}
+.anrsh-2027-live:before{content:"";width:7px;height:7px;border-radius:50%;background:#62e6ae;box-shadow:0 0 12px #62e6ae;animation:anrshPulse 1.8s infinite}
+.anrsh-2027-title{margin:12px 0 5px;color:#fff;font-size:clamp(25px,4vw,39px);line-height:1.25;font-weight:900}
+.anrsh-2027-sub{margin:0;color:#c8ddd8;font-size:14px}
+.anrsh-2027-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 16px}
+.anrsh-2027-unit{min-width:0;padding:16px 8px 13px;text-align:center;border:1px solid #b6e9dc30;border-radius:15px;background:linear-gradient(145deg,#ffffff16,#ffffff08);backdrop-filter:blur(8px)}
+.anrsh-2027-num{display:block;font-variant-numeric:tabular-nums;font-size:clamp(31px,5.6vw,53px);font-weight:900;line-height:1.1;letter-spacing:1px;color:#fff;text-shadow:0 0 22px #5ce4bf55}
+.anrsh-2027-label{display:block;margin-top:8px;color:#b9d8d0;font-size:12px;font-weight:700}
+.anrsh-2027-progress{height:5px;overflow:hidden;border-radius:10px;background:#ffffff24}
+.anrsh-2027-progress span{display:block;width:0;height:100%;border-radius:10px;background:linear-gradient(90deg,#51dfb5,#e5c77e);box-shadow:0 0 14px #51dfb588;transition:width .8s ease}
+.anrsh-2027-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;color:#b8d3cd;font-size:11px}
+.anrsh-2027-foot strong{color:#f2d99a}
+@keyframes anrshPulse{50%{opacity:.45;box-shadow:0 0 3px #62e6ae}}
+@media(max-width:560px){.anrsh-2027{margin:12px 5% 5px;padding:18px 13px;border-radius:17px}.anrsh-2027-grid{gap:6px;margin:17px 0 13px}.anrsh-2027-unit{padding:13px 3px 11px;border-radius:11px}.anrsh-2027-label{font-size:10px}.anrsh-2027-title{font-size:25px}}
+@media(prefers-reduced-motion:reduce){.anrsh-2027-live:before{animation:none}}
+body.night .anrsh-2027{border-color:#477b70}
