@@ -87,6 +87,29 @@
       .aff-intro{margin:18px 20px 8px;padding:14px 16px;background:#fff;border-right:4px solid #f28c28;border-radius:8px;color:#263c4b;line-height:1.9}
       .aff-note{margin:0 20px 18px;color:#526575;font-size:13px}
       .aff-content{padding:0 20px 20px}
+      .mip-entry{margin:0 0 18px}
+      .mip-entry-button{width:100%;display:flex;align-items:center;gap:15px;padding:14px 17px;border:1px solid #e5a52d;border-radius:14px;background:linear-gradient(115deg,#fff8e6,#fff);color:#24384a;text-align:start;cursor:pointer;box-shadow:0 5px 18px #0000000d}
+      .mip-logo{width:70px;height:70px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff7a6 0,#ffc42b 35%,#ff7b00 68%,#d9270b 100%);border:3px solid #d9a52b;box-shadow:inset 0 0 0 3px #ffe27a,0 2px 6px #0002}
+      .mip-logo b{font:bold 20px Georgia,serif;color:#101820;text-shadow:1px 1px 1px #fff8}
+      .mip-entry-copy{display:flex;flex:1;flex-direction:column;gap:5px}
+      .mip-entry-copy strong{font-size:clamp(16px,2.7vw,21px);color:#24384a}
+      .mip-entry-copy small{font-size:12px;color:#647483}
+      .mip-entry-copy em{font-style:normal;color:#b56a08;font-weight:700;font-size:12px}
+      .mip-folder{font-size:30px}
+      .mip-directory{padding:12px 0 18px}
+      .mip-directory[hidden]{display:none}
+      .mip-directory-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+      .mip-directory-head h3{margin:0;color:#17324d;font-size:clamp(17px,3vw,23px)}
+      .mip-back{border:1px solid #e5a52d;border-radius:8px;background:#fff3d8;color:#68430c;padding:9px 12px;font-weight:700;cursor:pointer}
+      .mip-office-card{background:#fff;border:1px solid #ead9bd;border-inline-start:5px solid #f28c28;border-radius:12px;padding:16px;line-height:1.9;color:#263c4b}
+      .mip-office-card h4{margin:8px 0;color:#17324d;font-size:18px}
+      .mip-office-card p{margin:5px 0}
+      .mip-tag{display:inline-block;padding:4px 10px;border-radius:20px;background:#fff1cc;color:#86550a;font-size:12px;font-weight:700}
+      .mip-source,.mip-site{display:inline-block;margin-top:10px;color:#9b5a00;font-weight:700;text-decoration:underline}
+      .mip-disclaimer{padding:13px 15px;background:#fff7e9;border-radius:9px;border-inline-start:4px solid #e4a22b;color:#5e5548;line-height:1.8;font-size:13px}
+      body.night .mip-entry-button,body.night .mip-office-card{background:#1b2b3b;color:#e7eee8}
+      body.night .mip-entry-copy strong,body.night .mip-directory-head h3,body.night .mip-office-card h4{color:#f1f4f6}
+      body.night .mip-disclaimer{background:#263442;color:#e7eee8}
       .aff-content #social-offices{margin:0}
       .aff-content #social-offices>.head{display:none}
       .aff-content #social-offices .feature-grid{margin-top:0}
@@ -98,7 +121,47 @@
     `;
     document.head.appendChild(style);
     section.parentNode.insertBefore(folder, section);
-    dialog.querySelector(".aff-content").appendChild(section);
+    const content = dialog.querySelector(".aff-content");
+    const mipEntry = document.createElement("div");
+    mipEntry.className = "mip-entry";
+    mipEntry.innerHTML = `
+      <button type="button" class="mip-entry-button" aria-expanded="false">
+        <span class="mip-logo" role="img" aria-label="M.I.P."><b>M.I.P.</b></span>
+        <span class="mip-entry-copy"><strong data-mip-title>التعاضدية العامة لعمال المحروقات</strong><small data-mip-sub>عناوين ومعلومات التواصل عبر ربوع الوطن</small><em data-mip-open>فتح دليل التعاضدية</em></span>
+        <span class="mip-folder" aria-hidden="true">📁</span>
+      </button>
+      <div class="mip-directory" hidden>
+        <div class="mip-directory-head"><h3 data-mip-heading>دليل التعاضدية العامة لعمال المحروقات عبر ربوع الوطن</h3><button type="button" class="mip-back" data-mip-back>العودة إلى الأدلة</button></div>
+        <article class="mip-office-card">
+          <span class="mip-tag" data-mip-central>المقر الاجتماعي المركزي</span>
+          <h4>المديرية العامة – الأبيار، الجزائر العاصمة</h4>
+          <p>43 شارع لويس روجي، فري فالون، الأبيار، الجزائر العاصمة.</p>
+          <p><b data-mip-phone>الهاتف</b>: <a href="tel:+21323385341">023 38 53 41</a></p>
+          <p><b data-mip-email>البريد الإلكتروني</b>: <a href="mailto:contact@mip.dz">contact@mip.dz</a></p>
+          <p><b data-mip-fax>الفاكس</b>: 023 38 53 41</p>
+          <a href="https://mip.dz/siege-social/" target="_blank" rel="noopener noreferrer" class="mip-source">المصدر الرسمي – MIP</a>
+        </article>
+        <p class="mip-disclaimer" data-mip-disclaimer>لم نعثر في الدليل الرسمي المنشور على قائمة مكتملة ومحيّنة بعناوين جميع الفروع الجهوية. لذلك لم ندرج عناوين غير مؤكدة. يمكن طلب قائمة الوكالات ومكاتب الاستقبال مباشرة من المديرية العامة عبر بيانات الاتصال أعلاه.</p>
+        <a class="mip-site" href="https://mip.dz/" target="_blank" rel="noopener noreferrer">الموقع الرسمي للتعاضدية: mip.dz</a>
+      </div>`;
+    content.appendChild(mipEntry);
+    content.appendChild(section);
+    const mipButton = mipEntry.querySelector(".mip-entry-button");
+    const mipDirectory = mipEntry.querySelector(".mip-directory");
+    const mipBack = mipEntry.querySelector("[data-mip-back]");
+    mipButton.addEventListener("click", () => {
+      section.hidden = true;
+      mipDirectory.hidden = false;
+      mipButton.setAttribute("aria-expanded","true");
+      mipDirectory.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+    mipBack.addEventListener("click", () => {
+      mipDirectory.hidden = true;
+      section.hidden = false;
+      mipButton.setAttribute("aria-expanded","false");
+      mipButton.focus();
+    });
+
     document.body.appendChild(dialog);
     const setLanguage = () => {
       const c = copy[lang()];
