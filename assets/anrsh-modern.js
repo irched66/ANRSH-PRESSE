@@ -52,36 +52,6 @@
     window.addEventListener("resize",onScroll,{passive:true});
     update();
 
-    const reader=document.getElementById("articleReadingPage");
-    const content=document.querySelector("#articleReadingPage .article-reading-content");
-    const addShare=()=>{
-      const target=document.querySelector("#articleReadingPage .article-reading-content");
-      if(!target||target.querySelector(".anrsh-share-article"))return;
-      const button=document.createElement("button");
-      button.type="button";
-      button.className="anrsh-share-article";
-      button.textContent="↗ مشاركة المقال";
-      button.addEventListener("click",async()=>{
-        const title=(document.getElementById("articleHeroTitle")?.textContent||document.title).trim();
-        const url=window.location.href;
-        const shareData={title,text:title+" — ANRSH PRESSE",url};
-        try{
-          if(navigator.share){await navigator.share(shareData);}
-          else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);notify("تم نسخ رابط المجلة للمشاركة");}
-          else{notify("يمكنك نسخ رابط الصفحة من شريط العنوان");}
-        }catch(error){
-          if(error?.name!=="AbortError")notify("تعذرت المشاركة الآن، حاول نسخ الرابط");
-        }
-      });
-      target.appendChild(button);
-    };
-    if(reader){
-      const observer=new MutationObserver(()=>{
-        if(reader.classList.contains("show"))addShare();
-      });
-      observer.observe(reader,{attributes:true,attributeFilter:["class"]});
-      if(reader.classList.contains("show"))addShare();
-    }
     window.addEventListener("pageshow",update,{once:true});
   };
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});
