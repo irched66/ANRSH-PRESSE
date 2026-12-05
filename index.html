@@ -953,5 +953,5 @@ setInterval(updateClock, 1000);
 <script id="anrsh-charter-script">
 (()=>{const modal=document.getElementById("anrsh-charter-modal"),open=document.getElementById("anrsh-charter-open"),close=document.getElementById("anrsh-charter-close");if(!modal||!open||!close)return;const hide=()=>{modal.classList.remove("is-open");document.body.style.overflow="";};open.addEventListener("click",()=>{modal.classList.add("is-open");document.body.style.overflow="hidden";close.focus();});close.addEventListener("click",hide);modal.addEventListener("click",e=>{if(e.target===modal)hide();});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("is-open"))hide();});})();
 </script>
-<script src="./assets/anrsh-modern.js?v=20261205" defer><\/script>
+<script src="./assets/anrsh-modern.js?v=20261205" defer></script>
 </body></html>
