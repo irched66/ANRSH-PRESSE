@@ -180,7 +180,7 @@
         <a class="mip-source" href="https://mip.dz/les-06-regions-de-proximite-les-centres-medicaux-sociaux/" target="_blank" rel="noopener noreferrer">المصدر الرسمي – النواحي الجهوية والمراكز الطبية والاجتماعية</a>
         <a class="mip-site" href="https://mip.dz/" target="_blank" rel="noopener noreferrer">الموقع الرسمي للتعاضدية: mip.dz</a>
       </div>`;
-    content.appendChild(mipEntry);
+    section.parentNode.insertBefore(mipEntry, section);
     content.appendChild(section);
     const mipButton = mipEntry.querySelector(".mip-entry-button");
     const mipDirectory = mipEntry.querySelector(".mip-directory");
