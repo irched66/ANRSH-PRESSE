@@ -698,7 +698,7 @@ setInterval(updateClock, 1000);
 
 
 <script id="ANRSH_WILAYA_BACKGROUND_ROTATOR">
-/* ANRSH PRESSE — خلفيات ولايات الجزائر بالتناوب كل عشر دقائق */
+/* ANRSH PRESSE — تدوير خلفيات الولايات كل 10 دقائق مع إعادة المحاولة */
 (function(){
   const wilayas = [
     ["قسنطينة","Constantine"],["أدرار","Adrar"],["الشلف","Chlef"],["الأغواط","Laghouat"],
@@ -722,13 +722,14 @@ setInterval(updateClock, 1000);
     ["مسعد","Messaad"],["قصر البخاري","Ksar El Boukhari"],["بوسعادة","Bou Saada"],
     ["الأبيض سيدي الشيخ","El Abiodh Sidi Cheikh"]
   ];
-  let index = 0;
-  let busy = false;
+  let index = 0, busy = false, timer = null;
   const overlay = "linear-gradient(rgba(244,242,235,.48),rgba(244,242,235,.48)),";
   function setBackground(url,label){
     return new Promise((resolve,reject)=>{
       const image = new Image();
+      const timeout = window.setTimeout(()=>{image.src="";reject(new Error("Image load timeout"));},18000);
       image.onload = function(){
+        window.clearTimeout(timeout);
         document.body.style.setProperty("background-image",overlay+'url("'+url.replace(/"/g,"%22")+'")',"important");
         document.body.style.setProperty("background-size","cover","important");
         document.body.style.setProperty("background-position","center center","important");
@@ -737,46 +738,66 @@ setInterval(updateClock, 1000);
         document.documentElement.dataset.anrshBackgroundReady = "1";
         resolve(true);
       };
-      image.onerror = ()=>reject(new Error("Image could not load"));
+      image.onerror = function(){window.clearTimeout(timeout);reject(new Error("Image load failed"));};
       image.src = url;
     });
   }
-  async function imageCandidates(city){
-    const endpoint = "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+
-      encodeURIComponent(city+" Algeria city landscape")+
-      "&gsrnamespace=6&gsrlimit=30&prop=imageinfo&iiprop=url&iiurlwidth=1600&format=json&origin=*";
-    const response = await fetch(endpoint,{mode:"cors",credentials:"omit",cache:"no-store"});
-    if(!response.ok) throw new Error("Image search unavailable");
-    const data = await response.json();
-    return Object.values((data.query&&data.query.pages)||{})
-      .filter(p=>!/(logo|map|flag|coat of arms|locator)/i.test(p.title||""))
+  async function searchCommons(term){
+    const endpoint="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+
+      encodeURIComponent(term)+"&gsrnamespace=6&gsrlimit=40&prop=imageinfo&iiprop=url&iiurlwidth=1600&format=json&formatversion=2&origin=*";
+    const response=await fetch(endpoint,{mode:"cors",credentials:"omit",cache:"no-store"});
+    if(!response.ok) throw new Error("Commons HTTP "+response.status);
+    const data=await response.json();
+    const pages=Array.isArray(data.query&&data.query.pages)?data.query.pages:Object.values((data.query&&data.query.pages)||{});
+    return pages.filter(p=>!/(logo|map|flag|coat of arms|locator|carte)/i.test(p.title||""))
       .map(p=>p.imageinfo&&p.imageinfo[0]&&(p.imageinfo[0].thumburl||p.imageinfo[0].url))
       .filter(url=>url&&/^https:\/\//i.test(url));
   }
+  async function imageCandidates(city){
+    const searches=[city+" Algeria city landscape",city+" Algeria panorama",city+" Algeria"];
+    const found=[];
+    for(const term of searches){
+      try{const urls=await searchCommons(term);found.push(...urls);if(found.length>=8)break;}catch(error){console.warn("ANRSH Commons retry:",term,error);}
+    }
+    return [...new Set(found)];
+  }
   async function showCurrentWilaya(){
-    if(busy) return;
-    busy = true;
-    const [arabic,english] = wilayas[index];
+    if(busy)return false;
+    busy=true;
+    const [arabic,english]=wilayas[index];
     try{
-      const urls = await imageCandidates(english);
-      if(!urls.length) throw new Error("No image found for "+english);
-      const offset = Math.floor(Math.random()*Math.min(urls.length,10));
-      let loaded = false;
-      for(let n=0;n<Math.min(urls.length,10);n++){
-        try{await setBackground(urls[(offset+n)%urls.length],arabic);loaded=true;break;}
-        catch(e){}
+      const urls=await imageCandidates(english);
+      if(!urls.length)throw new Error("No suitable Commons photo for "+english);
+      const offset=Math.floor(Math.random()*urls.length);
+      for(let n=0;n<Math.min(urls.length,12);n++){
+        try{await setBackground(urls[(offset+n)%urls.length],arabic);return true;}catch(error){console.warn("ANRSH image retry:",arabic,error);}
       }
-      if(!loaded) throw new Error("All candidate images failed for "+english);
+      throw new Error("All images failed for "+english);
     }catch(error){
-      console.warn("ANRSH: keeping previous city background",arabic,error);
+      console.warn("ANRSH: could not change background to "+arabic,error);
+      return false;
     }finally{busy=false;}
   }
-  /* البداية بصورة قسنطينة المعتمدة، ثم الانتقال إلى ولاية جديدة كل 10 دقائق */
-  setBackground("https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Constantine_Sidi_m%27sid.jpg/960px-Constantine_Sidi_m%27sid.jpg","قسنطينة");
-  window.setInterval(function(){
+  async function advanceWilaya(){
+    if(busy)return;
+    const previous=index;
     index=(index+1)%wilayas.length;
-    showCurrentWilaya();
-  },600000);
+    const changed=await showCurrentWilaya();
+    if(!changed)index=previous;
+  }
+  function startRotation(){
+    if(timer)window.clearInterval(timer);
+    timer=window.setInterval(advanceWilaya,600000);
+  }
+  /* البدء بقسنطينة، ثم الانتقال بعد 10 دقائق بالضبط */
+  setBackground("https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Constantine_Sidi_m%27sid.jpg/960px-Constantine_Sidi_m%27sid.jpg","قسنطينة")
+    .catch(()=>{document.body.dataset.wilayaBackground="قسنطينة";});
+  startRotation();
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState==="visible" && !document.body.dataset.wilayaBackground) {
+      setBackground("https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Constantine_Sidi_m%27sid.jpg/960px-Constantine_Sidi_m%27sid.jpg","قسنطينة").catch(()=>{});
+    }
+  });
 })();
 </script>
 
