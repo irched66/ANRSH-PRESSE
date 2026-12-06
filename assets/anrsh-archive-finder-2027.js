@@ -17,6 +17,14 @@ const style=document.createElement("style");style.textContent=`
 `;document.head.appendChild(style);
 const tools=$(".toolsbar");if(tools)tools.insertAdjacentElement("afterend",panel);
 const form=$(".af-form",panel),input=$("input",form),out=$(".af-output",panel),chips=$(".af-chips",panel);
+const mainSearch=$("#siteSearch");
+if(mainSearch){
+ const bridge=()=>{input.value=mainSearch.value;search(input.value);};
+ mainSearch.addEventListener("input",bridge);
+ mainSearch.addEventListener("search",bridge);
+ mainSearch.addEventListener("change",bridge);
+ mainSearch.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();bridge();panel.scrollIntoView({behavior:"smooth",block:"nearest"});}});
+}
 let records=[];
 function collect(){
  const selectors=["#news .card","#sections .card","#memory .feature-card","#voice .feature-card","#library .feature-card","#cnr .card",".article-card","#sonatrach-retirees .feature-card","#social-offices .feature-card"];
