@@ -188,7 +188,7 @@ body.night .admin{background:#182a39!important;border-color:#344554!important}
   min-height:40px;padding:8px 13px;
   border:1px solid #d9d1bf;border-radius:999px;
   background:#fff;color:#142b40;
-  font:700 12px inherit;cursor:pointer;
+  font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;
 }
 .article-reading-page .anrsh-reader-tools button:hover{
   border-color:var(--gold);background:#f5efdf;
