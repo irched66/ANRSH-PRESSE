@@ -229,3 +229,15 @@ body.night .article-reading-page.anrsh-focus-mode .article-reading-shell{backgro
 @media(prefers-reduced-motion:reduce){
   .article-reading-page .anrsh-reader-tools button{transition:none!important}
 }
+
+/* On-device article listening control */
+.article-reading-page .anrsh-reader-tools button[data-action="listen"]{
+  border:1px solid #c7a96b;background:#142b40;color:#fff;
+  font-weight:800;
+}
+.article-reading-page .anrsh-reader-tools button[data-action="listen"][aria-pressed="true"]{
+  background:#c7a96b;color:#142b40;
+}
+body.night .article-reading-page .anrsh-reader-tools button[data-action="listen"]{
+  background:#c7a96b;color:#142b40;border-color:#e3c98f;
+}
