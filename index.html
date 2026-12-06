@@ -207,6 +207,59 @@ html body footer{background:linear-gradient(110deg,#091b29,#153b55)!important;co
 html body .install,html body .btn.gold{background:linear-gradient(120deg,#f49a3d,#df7115)!important;color:#172a39!important;border-radius:12px!important}
 html body :focus-visible{outline:3px solid #f28c28!important;outline-offset:3px!important}
 @media(max-width:760px){html body .mastin{flex-direction:column!important;align-items:flex-start!important}html body .cover{grid-template-columns:1fr!important;min-height:0!important;border-radius:18px!important}html body .coverart{min-height:190px!important}html body .nav{position:relative!important}html body .section{padding:17px!important}}
+
+/* Accessibility correction: restore clear date, clock and visit information */
+html body .utilitybar{
+  background:transparent!important;
+  color:#10263b!important;
+  padding:0 5%!important;
+  gap:12px!important;
+}
+html body .utilitybox{
+  background:#fffdf8!important;
+  color:#142b40!important;
+  border:1px solid #d7dee5!important;
+  border-inline-start:4px solid #ef8626!important;
+  border-radius:13px!important;
+  box-shadow:0 5px 16px rgba(9,27,41,.09)!important;
+  padding:13px 15px!important;
+  min-height:76px!important;
+}
+html body .utilitybox span{color:#142b40!important}
+html body .utilitybox strong{
+  display:block!important;
+  color:#102b43!important;
+  font-size:clamp(15px,1.8vw,18px)!important;
+  font-weight:850!important;
+  line-height:1.55!important;
+  letter-spacing:.01em!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+html body .utilitybox small{
+  color:#4b5e70!important;
+  font-size:12px!important;
+  font-weight:700!important;
+  line-height:1.5!important;
+  opacity:1!important;
+}
+html body #algeriaClock{
+  color:#a94f08!important;
+  font-size:clamp(19px,2vw,22px)!important;
+  font-variant-numeric:tabular-nums!important;
+  letter-spacing:.06em!important;
+}
+html body #todayDate,html body #localVisits{
+  color:#102b43!important;
+  font-variant-numeric:tabular-nums!important;
+}
+@media(max-width:600px){
+  html body .utilitybar{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:0 4%!important;gap:9px!important}
+  html body .utilitybox{padding:11px 10px!important;min-height:74px!important}
+  html body .utilitybox strong{font-size:14px!important}
+  html body .utilitybox small{font-size:11px!important}
+  html body #algeriaClock{font-size:19px!important}
+}
 </style>
 </head>
 <body>
