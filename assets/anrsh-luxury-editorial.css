@@ -241,3 +241,26 @@ body.night .article-reading-page.anrsh-focus-mode .article-reading-shell{backgro
 body.night .article-reading-page .anrsh-reader-tools button[data-action="listen"]{
   background:#f28c28;color:#17324d;border-color:#ffbd72;
 }
+
+/* ANRSH PRESSE — visible identity correction */
+:root{--g:#17324d!important;--g2:#f28c28!important;--gold:#f2a34a!important;--paper:#f4f2eb!important;--ink:#172b3a!important}
+body{background:#f4f2eb!important}
+.top{background:linear-gradient(100deg,#0b1d2c,#17324d)!important;color:#fff!important}
+.mast{background:linear-gradient(125deg,#0b1d2c 0%,#17324d 62%,#9a4f18 100%)!important;color:#fff!important;border-bottom:5px solid #f28c28!important}
+.mast h1,.mast p{color:#fff!important}
+.mast small,.mast .gold{color:#ffbd72!important}
+.seal{border-color:#f2a34a!important;color:#ffbd72!important}
+.cover{background-image:linear-gradient(110deg,rgba(7,22,35,.88),rgba(20,50,77,.72)) , var(--cover-image)!important;border:2px solid #f28c28!important}
+.nav{background:#fff!important;border-bottom:2px solid #f28c28!important}
+.nav a{color:#17324d!important}
+.nav a:hover{background:#fff0df!important;color:#a95416!important}
+.install,.btn-primary,.article-arrow{background:#f28c28!important;color:#142b40!important;border-color:#f2a34a!important}
+.section .head h2,.head h2{color:#17324d!important}
+.head:after{background:#f28c28!important}
+.card,.article-card,.feature-card,.utilitybox,.message{border:1px solid #e4d9c8!important;background:#fff!important}
+.article-title-button{color:#17324d!important}
+.article-card:hover{border-color:#f28c28!important}
+footer{background:linear-gradient(110deg,#0b1d2c,#17324d)!important;border-top:4px solid #f28c28!important;color:#fff!important}
+body.night{background:#101b25!important}
+body.night .mast{background:linear-gradient(125deg,#071522,#142f45 65%,#713c19)!important}
+@media(max-width:760px){.mast{background:linear-gradient(145deg,#0b1d2c,#17324d 70%,#9a4f18)!important}}
