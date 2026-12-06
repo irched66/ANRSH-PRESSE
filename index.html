@@ -1044,72 +1044,34 @@ setInterval(updateClock, 1000);
 
 
 <script id="ANRSH_SACRED_PLACES_BACKGROUND_ROTATOR">
-/* ANRSH PRESSE — خلفيات روحانية متجددة كل 10 دقائق */
+/* ANRSH PRESSE — خلفيات محلية تتبدل كل 10 دقائق دون الاعتماد على مواقع خارجية */
 (function(){
   const scenes = [
-    {ar:"المسجد الحرام والكعبة المشرفة",en:"Masjid al-Haram Kaaba Mecca"},
-    {ar:"المسجد النبوي الشريف",en:"Al-Masjid an-Nabawi Medina"},
-    {ar:"الكعبة المشرفة في الحرم المكي",en:"Kaaba Grand Mosque Mecca"},
-    {ar:"المسجد النبوي وقبته الخضراء",en:"Prophet Mosque green dome Medina"},
-    {ar:"مشاهد الحج في مكة المكرمة",en:"Hajj pilgrims Mecca holy mosque"},
-    {ar:"المسعى بين الصفا والمروة",en:"Safa Marwa Masjid al-Haram"},
-    {ar:"المسجد الحرام وقت الغروب",en:"Masjid al-Haram sunset"},
-    {ar:"المسجد النبوي ليلاً",en:"Prophet Mosque Medina night"},
-    {ar:"مساجد إسلامية تاريخية",en:"historic Islamic mosque architecture"}
+    {label:"زليج ANRSH المعتمد",url:"./assets/Gemini_Generated_Image_u5wea4u5wea4u5we.jpeg?v=20261206-3"},
+    {label:"زليج أندلسي",url:"./assets/anrsh-zellige.svg?v=20261206-4"},
+    {label:"خلفية ANRSH الفنية",url:"./assets/anrsh-background.svg?v=20261206-4"}
   ];
   const ROTATION_MS=10*60*1000;
-  let index=-1,busy=false,timer=null,nextChangeAt=0;
   const overlay="linear-gradient(rgba(244,242,235,.55),rgba(244,242,235,.55)),";
-  function commonsSearch(term){
-    const endpoint="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(term)+"&gsrnamespace=6&gsrlimit=30&prop=imageinfo&iiprop=url&iiurlwidth=1800&format=json&formatversion=2&origin=*";
-    return fetch(endpoint,{mode:"cors",credentials:"omit",cache:"no-store"}).then(r=>{
-      if(!r.ok)throw new Error("Commons HTTP "+r.status);
-      return r.json();
-    }).then(data=>{
-      const pages=Array.isArray(data.query&&data.query.pages)?data.query.pages:Object.values((data.query&&data.query.pages)||{});
-      return pages.filter(p=>!/(logo|map|flag|calligraphy specimen)/i.test(p.title||""))
-        .map(p=>p.imageinfo&&p.imageinfo[0]&&(p.imageinfo[0].thumburl||p.imageinfo[0].url))
-        .filter(url=>url&&/^https:\/\//i.test(url));
-    });
-  }
-  function loadImage(url,label){
+  let index=-1,timer=null,nextChangeAt=0,busy=false;
+  function preload(url){
     return new Promise((resolve,reject)=>{
-      const image=new Image();
-      const timeout=setTimeout(()=>{image.src="";reject(new Error("Image timeout"));},15000);
-      image.onload=()=>{
-        clearTimeout(timeout);
-        document.body.style.setProperty("background-image",overlay+'url("'+url.replace(/"/g,"%22")+'")',"important");
-        document.body.style.setProperty("background-size","cover","important");
-        document.body.style.setProperty("background-position","center center","important");
-        document.body.style.setProperty("background-attachment","fixed","important");
-        document.body.dataset.sacredBackground=label;
-        document.documentElement.dataset.anrshBackgroundReady="1";
-        resolve(true);
-      };
-      image.onerror=()=>{clearTimeout(timeout);reject(new Error("Image load failed"));};
-      image.src=url;
+      const img=new Image();
+      img.onload=()=>resolve(true);
+      img.onerror=()=>reject(new Error("تعذر تحميل الخلفية: "+url));
+      img.src=url;
     });
   }
   async function applyScene(i){
     const scene=scenes[i];
-    let urls=[];
-    for(const query of [scene.en,scene.en+" panoramic photograph"]){
-      try{urls=await commonsSearch(query);if(urls.length)break;}catch(e){console.warn("ANRSH sacred background search:",e);}
-    }
-    const current=document.body.dataset.sacredImageUrl||"";
-    const choices=urls.filter(u=>u!==current);
-    if(!choices.length)throw new Error("No suitable photo for "+scene.en);
-    const first=Math.floor(Math.random()*choices.length);
-    for(let n=0;n<choices.length;n++){
-      const url=choices[(first+n)%choices.length];
-      try{
-        await loadImage(url,scene.ar);
-        document.body.dataset.sacredImageUrl=url;
-        index=i;
-        return true;
-      }catch(e){console.warn("ANRSH sacred background image retry:",e);}
-    }
-    throw new Error("Could not load image for "+scene.en);
+    await preload(scene.url);
+    document.body.style.setProperty("background-image",overlay+'url("'+scene.url.replace(/"/g,"%22")+'")',"important");
+    document.body.style.setProperty("background-size","cover","important");
+    document.body.style.setProperty("background-position","center center","important");
+    document.body.style.setProperty("background-attachment","fixed","important");
+    document.body.dataset.sacredBackground=scene.label;
+    index=i;
+    document.documentElement.dataset.anrshBackgroundReady="1";
   }
   function schedule(){
     if(timer)clearTimeout(timer);
@@ -1123,13 +1085,13 @@ setInterval(updateClock, 1000);
       for(let step=1;step<=scenes.length;step++){
         const candidate=(index+step)%scenes.length;
         try{await applyScene(candidate);break;}
-        catch(e){console.warn("ANRSH: skip sacred scene",scenes[candidate].ar,e);}
+        catch(e){console.warn("ANRSH: تعذر تطبيق الخلفية، سيتم تجاوزها",e);}
       }
     }finally{busy=false;schedule();}
   }
   async function initialize(){
     try{await applyScene(0);}
-    catch(e){console.warn("ANRSH: initial Mecca background unavailable",e);}
+    catch(e){console.warn("ANRSH: تعذر تحميل الخلفية الأولى",e);}
     schedule();
   }
   document.addEventListener("visibilitychange",()=>{
