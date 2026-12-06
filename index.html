@@ -261,6 +261,36 @@ html body #todayDate,html body #localVisits{
   html body #algeriaClock{font-size:19px!important}
 }
 </style>
+
+<style id="anrsh-utility-contrast-final">
+/* High-contrast utility information: date, Algeria clock and visit counters */
+html body .utilitybar,
+html body .utilitybar * { opacity:1!important; }
+html body .utilitybar { background:transparent!important; color:#10263b!important; }
+html body .utilitybar .utilitybox {
+  background:#fff!important; background-image:none!important;
+  color:#142b40!important; border:1px solid #d4dde5!important;
+  border-inline-start:5px solid #ef8626!important;
+  box-shadow:0 5px 18px rgba(9,27,41,.12)!important;
+}
+html body .utilitybar .utilitybox span,
+html body .utilitybar .utilitybox strong,
+html body .utilitybar .utilitybox small,
+html body .utilitybar .utilitybox [id] {
+  color:#142b40!important; opacity:1!important; text-shadow:none!important;
+  filter:none!important; mix-blend-mode:normal!important;
+}
+html body .utilitybar .utilitybox small { color:#526579!important; font-weight:700!important; }
+html body .utilitybar .utilitybox strong { color:#102b43!important; font-weight:850!important; }
+html body .utilitybar #algeriaClock { color:#a94f08!important; font-size:22px!important; font-weight:900!important; }
+html body .utilitybar #todayDate,
+html body .utilitybar #localVisits { color:#102b43!important; font-weight:900!important; }
+@media(max-width:600px){
+ html body .utilitybar {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ html body .utilitybar .utilitybox {min-height:78px!important;padding:12px 10px!important}
+ html body .utilitybar .utilitybox strong {font-size:14px!important}
+}
+</style>
 </head>
 <body>
 <div class="top"><div><b>ANRSH</b> · الجمعية الوطنية لمتقاعدي سوناطراك</div></div>
