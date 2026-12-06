@@ -212,15 +212,63 @@ export default {
         const articleContext = relevant.map((a,i)=>"["+(i+1)+"] "+a.title+"\\n"+a.body).join("\\n\\n").slice(0,11000);
         const history = Array.isArray(payload?.history) ? payload.history.slice(-6).filter(m=>m&&["user","assistant"].includes(m.role)).map(m=>({role:m.role,content:clean(m.content,1200)})) : [];
         const messages = [{role:"system",content:sys+"\\n\\nمقتطفات ذات صلة من المجلة (قد تكون فارغة):\\n"+articleContext},...history,{role:"user",content:question}];
-        try {
-          const result = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {messages, max_tokens:900, temperature:0.25});
-          const answer = clean(result?.response || result?.choices?.[0]?.message?.content || result?.result?.response, 7000);
-          if (!answer) throw new Error("Empty AI response");
-          return response({ok:true,answer,language,sources:relevant.map(a=>a.title).filter(Boolean)},200,origin);
-        } catch (error) {
-          console.error("ANRSH_AI_ERROR",error?.message||String(error));
-          return response({error: language==="fr"?"Le service de réponse est temporairement indisponible. Réessayez plus tard.":language==="en"?"The answer service is temporarily unavailable. Please try again later.":"خدمة الإجابة غير متاحة مؤقتاً. يرجى إعادة المحاولة لاحقاً."},502,origin);
-        }
+        const extractText = (data) => clean(
+          data?.choices?.[0]?.message?.content ||
+          data?.content?.filter?.(x=>x.type==="text").map(x=>x.text).join("\\n") ||
+          data?.candidates?.[0]?.content?.parts?.map(x=>x.text||"").join("\\n") ||
+          data?.response || data?.result?.response || "", 7000
+        );
+        const providerErrors = [];
+        const tryProvider = async (name, run) => {
+          try {
+            const answer = await run();
+            if (answer && answer.length > 2) return answer;
+            providerErrors.push(name+": empty response");
+          } catch (e) {
+            providerErrors.push(name+": "+clean(e?.message||String(e),180));
+            console.error("ANRSH_AI_PROVIDER_ERROR",name,e?.message||String(e));
+          }
+          return "";
+        };
+        const openAIAnswer = env.OPENAI_API_KEY ? await tryProvider("OpenAI", async () => {
+          const r = await fetch("https://api.openai.com/v1/chat/completions", {
+            method:"POST", headers:{"authorization":"Bearer "+env.OPENAI_API_KEY,"content-type":"application/json"},
+            body:JSON.stringify({model:env.OPENAI_MODEL||"gpt-4.1-mini",messages,max_tokens:900,temperature:0.25}),
+            signal:AbortSignal.timeout(22000)
+          });
+          if(!r.ok) throw new Error("HTTP "+r.status);
+          return extractText(await r.json());
+        }) : "";
+        if(openAIAnswer) return response({ok:true,answer:openAIAnswer,language,sources:relevant.map(a=>a.title).filter(Boolean)},200,origin);
+        const claudeAnswer = env.ANTHROPIC_API_KEY ? await tryProvider("Claude", async () => {
+          const r = await fetch("https://api.anthropic.com/v1/messages", {
+            method:"POST", headers:{"x-api-key":env.ANTHROPIC_API_KEY,"anthropic-version":"2023-06-01","content-type":"application/json"},
+            body:JSON.stringify({model:env.CLAUDE_MODEL||"claude-sonnet-4-5",system:messages[0].content,messages:messages.slice(1),max_tokens:900,temperature:0.25}),
+            signal:AbortSignal.timeout(22000)
+          });
+          if(!r.ok) throw new Error("HTTP "+r.status);
+          return extractText(await r.json());
+        }) : "";
+        if(claudeAnswer) return response({ok:true,answer:claudeAnswer,language,sources:relevant.map(a=>a.title).filter(Boolean)},200,origin);
+        const geminiAnswer = env.GEMINI_API_KEY ? await tryProvider("Gemini", async () => {
+          const model=env.GEMINI_MODEL||"gemini-2.5-flash";
+          const contents=messages.slice(1).map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]}));
+          const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(env.GEMINI_API_KEY), {
+            method:"POST", headers:{"content-type":"application/json"},
+            body:JSON.stringify({systemInstruction:{parts:[{text:messages[0].content}]},contents,generationConfig:{maxOutputTokens:900,temperature:0.25}}),
+            signal:AbortSignal.timeout(22000)
+          });
+          if(!r.ok) throw new Error("HTTP "+r.status);
+          return extractText(await r.json());
+        }) : "";
+        if(geminiAnswer) return response({ok:true,answer:geminiAnswer,language,sources:relevant.map(a=>a.title).filter(Boolean)},200,origin);
+        const fallbackAnswer = env.AI && typeof env.AI.run==="function" ? await tryProvider("Cloudflare",async()=>{
+          const result=await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast",{messages,max_tokens:900,temperature:0.25});
+          return extractText(result);
+        }) : "";
+        if(fallbackAnswer) return response({ok:true,answer:fallbackAnswer,language,sources:relevant.map(a=>a.title).filter(Boolean)},200,origin);
+        console.error("ANRSH_AI_ALL_PROVIDERS_FAILED",providerErrors.join(" | "));
+        return response({error:language==="fr"?"Le service de réponse est temporairement indisponible. Réessayez plus tard.":language==="en"?"The answer service is temporarily unavailable. Please try again later.":"خدمة الإجابة غير متاحة مؤقتاً. يرجى إعادة المحاولة لاحقاً."},502,origin);
       }
 
       if(url.pathname==="/api/admin/bootstrap"&&request.method==="POST"){
