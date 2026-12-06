@@ -1,4 +1,4 @@
-const CACHE_NAME = "anrsh-presse-v23";
+const CACHE_NAME = "anrsh-presse-v24";
 const APP_SHELL = [
   "./",
   "./index.html",
