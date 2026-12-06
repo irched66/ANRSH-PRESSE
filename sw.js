@@ -1,4 +1,4 @@
-const CACHE_NAME = "anrsh-presse-v24";
+const CACHE_NAME = "anrsh-presse-v25";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -9,7 +9,7 @@ const APP_SHELL = [
   "./assets/president-portrait.svg",
   "./assets/anrsh-modern.css?v=20261205",
   "./assets/anrsh-premium.css?v=20261205",
-  "./assets/anrsh-2027.css?v=20261205",
+  "./assets/anrsh-2027.css?v=20261206-4",
   "./assets/anrsh-discovery-2027.css?v=20261205-3",
   "./assets/anrsh-reader-2027.css?v=20261205-1",
   "./assets/anrsh-showcase-2027.css?v=20261205",
