@@ -184,6 +184,45 @@ export default {
       }
 
 
+      if (url.pathname === "/api/ai/ask" && request.method === "POST") {
+        const payload = await jsonBody(request);
+        const question = clean(payload?.question, 1800);
+        const requested = clean(payload?.language, 2).toLowerCase();
+        const language = ["ar","fr","en"].includes(requested) ? requested : "ar";
+        if (question.length < 2) return response({error: language==="fr"?"Veuillez saisir une question.":language==="en"?"Please enter a question.":"يرجى كتابة السؤال."},400,origin);
+        if (!env.AI || typeof env.AI.run !== "function") return response({error:"خدمة الذكاء الاصطناعي غير مفعّلة على الخادم بعد."},503,origin);
+        const words = question.toLocaleLowerCase().split(/[\\s،؛,.!?؟]+/).filter(x=>x.length>2).slice(0,12);
+        let articles = [];
+        try { articles = await publicArticles(env.DB, language); } catch (_) {}
+        const relevant = articles.map(a => {
+          const title = clean(a.title,300), body = clean(a.content,3500);
+          const hay = (title+" "+body).toLocaleLowerCase();
+          return {title,body,score:words.reduce((n,w)=>n+(hay.includes(w)?1:0),0)};
+        }).filter(a=>a.score>0).sort((a,b)=>b.score-a.score).slice(0,6);
+        const membership = {
+          ar: "الانخراط: يشترط أن يكون طالب الانخراط من متقاعدي سوناطراك. الملف: نسخة من قرار الإحالة على التقاعد المسلّم من سوناطراك، صورتان شمسيتان، نسخة من بطاقة التعريف الوطنية، ملء استمارة الانخراط، والاشتراك السنوي 500 دج. للاستفسار: anrsh1994@gmail.com أو الهاتف والواتساب 0657709457. مرحباً بك.",
+          fr: "Adhésion: réservée aux retraités de Sonatrach. Dossier: copie de la décision de mise à la retraite délivrée par Sonatrach, deux photos, copie de la carte nationale d'identité, formulaire rempli et cotisation annuelle de 500 DA. Contact: anrsh1994@gmail.com ou téléphone/WhatsApp 0657709457.",
+          en: "Membership: for Sonatrach retirees. Required: copy of Sonatrach retirement decision, two passport photos, copy of national ID, completed membership form, and annual fee of 500 DZD. Contact: anrsh1994@gmail.com or phone/WhatsApp 0657709457."
+        };
+        const sys = {
+          ar: "أنت ANRSH AI، المساعد الرسمي لمجلة الجمعية الوطنية لمتقاعدي سوناطراك. أجب بالعربية الواضحة. أجب مباشرة وبأدب عن الأسئلة العامة، واستفد من سياق المقالات المعتمدة. اعتبر معلومات الانخراط التالية مرجعاً رسمياً ولا تغيّرها: "+membership.ar+" لا تخترع قوانين أو أرقاماً أو عناوين أو قرارات أو خدمات. إذا كان السؤال يتطلب معلومة حديثة أو إدارية غير موجودة في السياق، وضّح أنك لا تملك تأكيداً ووجّه إلى الجمعية عبر البريد أو الهاتف أعلاه. ميّز بين المعلومات الرسمية والمعلومات العامة. لا تدّع أنك تمثل الإدارة أو تتخذ قرارات.",
+          fr: "Vous êtes ANRSH AI, assistant de la revue de l'Association nationale des retraités de Sonatrach. Répondez en français clair. Utilisez les articles fournis. Référence officielle d'adhésion: "+membership.fr+" N'inventez jamais de lois, numéros, adresses ou décisions. Si une information administrative n'est pas confirmée dans le contexte, dites-le et orientez vers l'association. Distinguez les informations officielles des explications générales.",
+          en: "You are ANRSH AI, assistant for the National Association of Sonatrach Retirees magazine. Answer clearly in English. Use the supplied magazine articles. Official membership reference: "+membership.en+" Never invent laws, phone numbers, addresses or administrative decisions. If administrative information is not confirmed by context, say so and refer the user to the association. Distinguish official information from general guidance."
+        }[language];
+        const articleContext = relevant.map((a,i)=>"["+(i+1)+"] "+a.title+"\\n"+a.body).join("\\n\\n").slice(0,11000);
+        const history = Array.isArray(payload?.history) ? payload.history.slice(-6).filter(m=>m&&["user","assistant"].includes(m.role)).map(m=>({role:m.role,content:clean(m.content,1200)})) : [];
+        const messages = [{role:"system",content:sys+"\\n\\nمقتطفات ذات صلة من المجلة (قد تكون فارغة):\\n"+articleContext},...history,{role:"user",content:question}];
+        try {
+          const result = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {messages, max_tokens:900, temperature:0.25});
+          const answer = clean(result?.response || result?.choices?.[0]?.message?.content || result?.result?.response, 7000);
+          if (!answer) throw new Error("Empty AI response");
+          return response({ok:true,answer,language,sources:relevant.map(a=>a.title).filter(Boolean)},200,origin);
+        } catch (error) {
+          console.error("ANRSH_AI_ERROR",error?.message||String(error));
+          return response({error: language==="fr"?"Le service de réponse est temporairement indisponible. Réessayez plus tard.":language==="en"?"The answer service is temporarily unavailable. Please try again later.":"خدمة الإجابة غير متاحة مؤقتاً. يرجى إعادة المحاولة لاحقاً."},502,origin);
+        }
+      }
+
       if(url.pathname==="/api/admin/bootstrap"&&request.method==="POST"){
         const p=await jsonBody(request),secret=request.headers.get("X-Bootstrap-Token")||"";
         const bootstrapSecret=env.EDITOR_BOOTSTRAP_TOKEN||env.ADMIN_PASSWORD||"";
