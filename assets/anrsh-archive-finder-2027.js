@@ -45,8 +45,8 @@ function search(q){
 }
 form.addEventListener("submit",e=>{e.preventDefault();search(input.value)});
 input.addEventListener("input",()=>search(input.value));
-const mo=new MutationObserver(()=>{if(input.value.trim())search(input.value)});
-mo.observe(document.body,{childList:true,subtree:true});
+// Deliberately no document-wide MutationObserver here: search() updates its own result panel.
+// Observing the whole body caused an endless mutation/search loop and froze typing.
 document.addEventListener("click",e=>{if(e.target.closest(".langs button,.mast-langs button"))setTimeout(render,80)});
 render();
 })();
