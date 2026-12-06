@@ -213,7 +213,7 @@ export default {
         const history = Array.isArray(payload?.history) ? payload.history.slice(-6).filter(m=>m&&["user","assistant"].includes(m.role)).map(m=>({role:m.role,content:clean(m.content,1200)})) : [];
         const messages = [{role:"system",content:sys+"\\n\\nمقتطفات ذات صلة من المجلة (قد تكون فارغة):\\n"+articleContext},...history,{role:"user",content:question}];
         try {
-          const result = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {messages, max_tokens:900, temperature:0.25});
+          const result = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {messages, max_tokens:900, temperature:0.25});
           const answer = clean(result?.response || result?.choices?.[0]?.message?.content || result?.result?.response, 7000);
           if (!answer) throw new Error("Empty AI response");
           return response({ok:true,answer,language,sources:relevant.map(a=>a.title).filter(Boolean)},200,origin);
