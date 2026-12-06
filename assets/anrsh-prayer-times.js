@@ -17,4 +17,4 @@ function gps(){if(!navigator.geolocation){$("pt-status").textContent=t(7);return
 $("pt-gps").addEventListener("click",gps);$("pt-select").addEventListener("change",e=>{let i=+e.target.value;if(P[i])fetchTimes(P[i][2],P[i][3],i).catch(()=>{$("pt-status").textContent=t(7)})});
 function langChange(){let l=document.documentElement.lang;if(["ar","fr","en"].includes(l)&&l!==lang){lang=l;labels();if(times){$("pt-city").textContent=P[idx][0]+" — "+P[idx][1];$("pt-date").textContent=dateFmt();draw();update()}}}new MutationObserver(langChange).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});setInterval(()=>{if(times)update()},1000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&idx!==null){let p=P[idx];fetchTimes(p[2],p[3],idx).catch(()=>{})}});
-fetchTimes(P[24][2],P[24][3],24).catch(()=>{$("pt-status").textContent=t(7)});setTimeout(gps,800);})();
+fetchTimes(P[24][2],P[24][3],24).catch(()=>{$("pt-status").textContent=t(7)});})();
