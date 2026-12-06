@@ -1415,4 +1415,35 @@ body.night .nav{background:#102b43!important}
 body.night .card,body.night .article-card{background:#182a39!important;border-color:#344554!important}
 </style>
 
+
+<style id="anrsh-smart-search-input-fix">
+/* Fix mobile touch/focus on the Smart Knowledge Library search field */
+html body #anrsh-knowledge-hub .akh-search{
+  position:relative!important;z-index:50!important;display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(135px,190px)!important;
+  gap:10px!important;align-items:center!important;isolation:isolate!important;
+}
+html body #anrsh-knowledge-hub .akh-searchbox{
+  display:flex!important;position:relative!important;z-index:51!important;
+  align-items:center!important;gap:9px!important;width:100%!important;
+  min-width:0!important;min-height:52px!important;padding:0 13px!important;
+  border:1px solid #f28c28!important;border-radius:10px!important;
+  background:#17324d!important;pointer-events:auto!important;cursor:text!important;
+}
+html body #anrsh-knowledge-hub .akh-searchbox span{flex:none!important;pointer-events:none!important}
+html body #anrsh-knowledge-hub .akh-searchbox input{
+  display:block!important;position:relative!important;z-index:52!important;
+  flex:1 1 auto!important;width:100%!important;min-width:0!important;
+  min-height:46px!important;margin:0!important;padding:10px 4px!important;
+  border:0!important;outline:0!important;border-radius:7px!important;
+  background:transparent!important;color:#fff!important;font:inherit!important;
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+  user-select:text!important;-webkit-user-select:text!important;
+  touch-action:manipulation!important;cursor:text!important;
+}
+html body #anrsh-knowledge-hub .akh-searchbox input::placeholder{color:#d8e2e9!important;opacity:1!important}
+html body #anrsh-knowledge-hub .akh-searchbox:focus-within{outline:2px solid #f28c28!important;outline-offset:2px!important}
+html body #anrsh-knowledge-hub .akh-period{position:relative!important;z-index:51!important;width:100%!important;min-height:52px!important;pointer-events:auto!important}
+@media(max-width:650px){html body #anrsh-knowledge-hub .akh-search{grid-template-columns:minmax(0,1fr)!important}}
+</style>
 </body></html>
