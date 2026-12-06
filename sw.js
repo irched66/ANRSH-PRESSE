@@ -1,5 +1,15 @@
-const CACHE_NAME = "anrsh-presse-v19";
-const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./assets/anrsh-logo.svg", "./assets/anrsh-background.svg", "./assets/issue-01-cover.svg", "./assets/president-portrait.svg"];
+const CACHE_NAME = "anrsh-presse-v20";
+const APP_SHELL = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./assets/anrsh-logo.svg",
+  "./assets/anrsh-background.svg",
+  "./assets/issue-01-cover.svg",
+  "./assets/president-portrait.svg",
+  "./assets/anrsh-luxury-editorial.css",
+  "./assets/anrsh-listen-article.js"
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -27,6 +37,9 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Live editorial data and all API calls must never be served from stale cache.
+  if (url.pathname.includes("/api/") || url.pathname.endsWith("/api")) return;
+
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
@@ -42,12 +55,13 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Cache-first for local static assets, with a background refresh when online.
   event.respondWith(
     caches.match(request).then((cached) => {
       const refresh = fetch(request).then((response) => {
         if (response && response.ok && response.type === "basic") {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)));
         }
         return response;
       });
