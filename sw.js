@@ -1,5 +1,24 @@
-const CACHE_NAME = "anrsh-presse-v19";
-const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./assets/anrsh-logo.svg", "./assets/anrsh-background.svg", "./assets/issue-01-cover.svg", "./assets/president-portrait.svg"];
+const CACHE_NAME = "anrsh-presse-v20";
+const APP_SHELL = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./assets/anrsh-logo.svg",
+  "./assets/anrsh-background.svg",
+  "./assets/issue-01-cover.svg",
+  "./assets/president-portrait.svg",
+  "./assets/anrsh-modern.css?v=20261205",
+  "./assets/anrsh-premium.css?v=20261205",
+  "./assets/anrsh-2027.css?v=20261205",
+  "./assets/anrsh-discovery-2027.css?v=20261205-3",
+  "./assets/anrsh-reader-2027.css?v=20261205-1",
+  "./assets/anrsh-showcase-2027.css?v=20261205",
+  "./assets/anrsh-occasions.css?v=20261206-2",
+  "./assets/anrsh-smart-discovery-2027.js?v=20261206-1",
+  "./assets/anrsh-archive-finder-2027.js?v=20261206-1",
+  "./assets/anrsh-companion-2027.js?v=20261206-1",
+  "./assets/anrsh-occasions.js?v=20261206-2"
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
