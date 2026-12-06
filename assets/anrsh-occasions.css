@@ -28,3 +28,13 @@ body.night .anrsh-occasions .oc-card h3{color:#ffdc96}
 body.night .anrsh-occasions .oc-card time{color:#c0ccd6}
 body.night .anrsh-occasions .oc-card.oc-ramadan{background:#293748}
 @media(max-width:480px){.anrsh-occasions .oc-count{gap:5px}.anrsh-occasions .oc-count>div{padding:9px 3px}.anrsh-occasions .oc-count b{font-size:25px}.anrsh-occasions .oc-count span{font-size:10px}}
+
+/* Single text-only entry tile; calendar opens only when selected. */
+.anrsh-occasions .oc-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border:1px solid #d8aa55;border-inline-start:5px solid #d8aa55;border-radius:12px;background:#fff;color:#17324d;font:700 20px/1.5 Tahoma,Arial,sans-serif;text-align:start;cursor:pointer;box-shadow:0 4px 14px #193d2c0b}
+.anrsh-occasions .oc-trigger:hover{background:#fffaf0}
+.anrsh-occasions .oc-trigger:focus-visible{outline:3px solid #d8aa55;outline-offset:3px}
+.anrsh-occasions .oc-trigger-arrow{font-size:25px;line-height:1;color:#9a762d}
+.anrsh-occasions .oc-panel{padding-top:14px}
+.anrsh-occasions .oc-panel[hidden]{display:none!important}
+body.night .anrsh-occasions .oc-trigger{background:#1b2b24;color:#ffdc96;border-color:#536b5d}
+@media(max-width:480px){.anrsh-occasions .oc-trigger{font-size:18px;padding:13px 15px}}
