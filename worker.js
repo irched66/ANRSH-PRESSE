@@ -423,7 +423,7 @@ export default {
           timeZone: "Africa/Algiers", year: "numeric", month: "2-digit", day: "2-digit"
         }).format(new Date());
         const [total, today] = await Promise.all([
-          env.DB.prepare("SELECT COUNT(*) AS n FROM visits").first(),
+          env.DB.prepare("SELECT COUNT(DISTINCT visitor_hash) AS n FROM visits").first(),
           env.DB.prepare("SELECT COUNT(*) AS n FROM visits WHERE visit_date = ?").bind(day).first()
         ]);
         return response({ total: total?.n || 0, today: today?.n || 0 }, 200, origin);
