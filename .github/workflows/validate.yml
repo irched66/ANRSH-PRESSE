@@ -32,6 +32,18 @@ jobs:
           print("Inline JavaScript extracted; web manifest JSON is valid.")
           PY
           node --check /tmp/anrsh-presse-inline.js
+      - name: Validate local PWA and reading assets
+        run: |
+          node --check sw.js
+          node --check assets/anrsh-listen-article.js
+          python3 - <<'PY'
+          from pathlib import Path
+
+          css = Path("assets/anrsh-luxury-editorial.css").read_text(encoding="utf-8")
+          if css.count("{") != css.count("}"):
+              raise SystemExit("Luxury editorial CSS has unbalanced braces")
+          print("PWA service worker, article listening script and luxury CSS checks passed.")
+          PY
       - name: Validate D1 schema
         run: |
           python3 - <<'PY'
