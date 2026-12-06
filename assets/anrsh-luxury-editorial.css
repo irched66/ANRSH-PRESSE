@@ -250,7 +250,7 @@ body{background:#f4f2eb!important}
 .mast h1,.mast p{color:#fff!important}
 .mast small,.mast .gold{color:#ffbd72!important}
 .seal{border-color:#f2a34a!important;color:#ffbd72!important}
-.cover{background-image:linear-gradient(110deg,rgba(7,22,35,.88),rgba(20,50,77,.72)) , var(--cover-image)!important;border:2px solid #f28c28!important}
+.cover{background:linear-gradient(110deg,rgba(7,22,35,.86),rgba(154,79,24,.48)),url("https://commons.wikimedia.org/wiki/Special:Redirect/file/El_Borma%2C_Algeria_-_panoramio_%283%29.jpg") center 42%/cover!important;border:2px solid #f28c28!important}
 .nav{background:#fff!important;border-bottom:2px solid #f28c28!important}
 .nav a{color:#17324d!important}
 .nav a:hover{background:#fff0df!important;color:#a95416!important}
@@ -264,3 +264,17 @@ footer{background:linear-gradient(110deg,#0b1d2c,#17324d)!important;border-top:4
 body.night{background:#101b25!important}
 body.night .mast{background:linear-gradient(125deg,#071522,#142f45 65%,#713c19)!important}
 @media(max-width:760px){.mast{background:linear-gradient(145deg,#0b1d2c,#17324d 70%,#9a4f18)!important}}
+
+/* Final contrast and color correction for the complete magazine shell */
+.mast,.mastin{background:linear-gradient(115deg,#0b1d2c 0%,#17324d 64%,#9a4f18 100%)!important;color:#fff!important}
+.mast h1,.mast p,.mast .subtitle,.mast .description{color:#fff!important}
+.mast small,.mast .eyebrow{color:#ffbd72!important}
+.cover{color:#fff!important}
+.cover .eyebrow,.covermeta{color:#ffd39c!important}
+.breaking{background:#c8102e!important;color:#fff!important}
+.breaking strong,.ticker,.ticker span{color:#fff!important}
+button.btn,.btn:not(.toolbtn){border-color:#f28c28!important}
+.article-arrow,.install{background:#f28c28!important;color:#17324d!important}
+.head h2{color:#17324d!important}
+.head:after{background:#f28c28!important}
+.nav a[aria-current="page"],.nav a.active{background:#fff0df!important;color:#9a4f18!important}
