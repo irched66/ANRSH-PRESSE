@@ -191,7 +191,7 @@ export default {
         const language = ["ar","fr","en"].includes(requested) ? requested : "ar";
         if (question.length < 2) return response({error: language==="fr"?"Veuillez saisir une question.":language==="en"?"Please enter a question.":"يرجى كتابة السؤال."},400,origin);
         if (!env.AI || typeof env.AI.run !== "function") return response({error:"خدمة الذكاء الاصطناعي غير مفعّلة على الخادم بعد."},503,origin);
-        const words = question.toLocaleLowerCase().split(/[\\s،؛,.!?؟]+/).filter(x=>x.length>2).slice(0,12);
+        const words = question.toLocaleLowerCase().split(/[\s،؛,.!?؟]+/).filter(x=>x.length>2).slice(0,12);
         let articles = [];
         try { articles = await publicArticles(env.DB, language); } catch (_) {}
         const relevant = articles.map(a => {
