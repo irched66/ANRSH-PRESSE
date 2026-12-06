@@ -1,6 +1,6 @@
 /* ANRSH PRESSE — network-first service worker
    Always prefer the currently published magazine files; use cache only as an offline fallback. */
-const CACHE_NAME = "anrsh-presse-v26";
+const CACHE_NAME = "anrsh-presse-v27";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(self.skipWaiting());
