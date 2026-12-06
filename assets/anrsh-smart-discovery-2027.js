@@ -129,8 +129,12 @@
     if(e.target.closest(".article-title-button,.article-arrow,.article-back"))setTimeout(updateProgress,80);
     if(e.target.closest(".langs button,.mast-langs button"))setTimeout(refresh,100);
   });
-  const observer=new MutationObserver(()=>{clearTimeout(window.__anrshDeskRefresh);window.__anrshDeskRefresh=setTimeout(refresh,250);});
-  observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","lang"]});
+  // Do not observe the whole document: refresh() updates this widget's own text,
+  // which would retrigger a document-wide observer and can lock up mobile browsers.
+  // Refresh at predictable lifecycle points and when the reader changes language.
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",refresh,{once:true});else refresh();
   window.addEventListener("load",refresh,{once:true});
+  window.addEventListener("anrsh:articles-updated",refresh);
+  window.addEventListener("anrsh:magazine-ready",refresh);
+  [900,2400,5200].forEach(ms=>setTimeout(refresh,ms));
 })();
