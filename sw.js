@@ -7,7 +7,8 @@ const APP_SHELL = [
   "./assets/anrsh-background.svg",
   "./assets/issue-01-cover.svg",
   "./assets/president-portrait.svg",
-  "./assets/anrsh-luxury-editorial.css"
+  "./assets/anrsh-luxury-editorial.css",
+  "./assets/anrsh-listen-article.js"
 ];
 
 self.addEventListener("install", (event) => {
