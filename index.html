@@ -1446,4 +1446,38 @@ html body #anrsh-knowledge-hub .akh-searchbox:focus-within{outline:2px solid #f2
 html body #anrsh-knowledge-hub .akh-period{position:relative!important;z-index:51!important;width:100%!important;min-height:52px!important;pointer-events:auto!important}
 @media(max-width:650px){html body #anrsh-knowledge-hub .akh-search{grid-template-columns:minmax(0,1fr)!important}}
 </style>
+<style id="anrsh-smart-search-input-fix-v2">
+/* Hard-priority mobile input repair */
+html body #anrsh-knowledge-hub{
+ position:relative!important;z-index:2147483000!important;
+ isolation:isolate!important;transform:none!important;filter:none!important;
+}
+html body #anrsh-knowledge-hub .akh-search,
+html body #anrsh-knowledge-hub .akh-searchbox{
+ position:relative!important;z-index:2147483001!important;
+ pointer-events:auto!important;touch-action:manipulation!important;
+}
+html body #anrsh-knowledge-hub .akh-searchbox{
+ display:flex!important;min-height:58px!important;width:100%!important;
+ align-items:center!important;gap:12px!important;padding:4px 14px!important;
+ background:#17324d!important;border:2px solid #f28c28!important;
+ border-radius:12px!important;cursor:text!important;
+}
+html body #anrsh-knowledge-hub .akh-searchbox input,
+html body #anrsh-knowledge-hub input[type="search"],
+html body #anrsh-knowledge-hub input[type="text"]{
+ display:block!important;position:relative!important;z-index:2147483002!important;
+ flex:1 1 auto!important;width:100%!important;min-width:0!important;
+ min-height:48px!important;height:48px!important;padding:10px!important;
+ margin:0!important;border:0!important;border-radius:8px!important;
+ outline:0!important;box-shadow:none!important;background:#17324d!important;
+ color:#fff!important;font-size:16px!important;line-height:1.5!important;
+ opacity:1!important;visibility:visible!important;
+ pointer-events:auto!important;touch-action:manipulation!important;
+ user-select:text!important;-webkit-user-select:text!important;
+ -webkit-appearance:none!important;appearance:none!important;
+}
+html body #anrsh-knowledge-hub input::placeholder{color:#d8e2e9!important;opacity:1!important}
+html body #anrsh-knowledge-hub .akh-searchbox:focus-within{outline:3px solid #f28c28!important;outline-offset:2px!important}
+</style>
 </body></html>
