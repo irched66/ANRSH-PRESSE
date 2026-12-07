@@ -47,7 +47,7 @@ jobs:
 
           def one(p):
               code, ar, en = p
-              queries = [f'"{en}" Algeria', f'"{en}" Algeria landscape', f'"{en}" Province Algeria', f'"{en}" Algeria tourism', f'"{en}" Algeria nature', f'"{en}" Algeria city view']
+              queries = [f"{en} Algeria", f"{en} Algeria landscape", f"{en} wilaya Algeria", f"{en} Algeria tourism", f"{en} Algeria nature", f"{en} Algeria city view", f"{en} Algeria photos"]
               for query in queries:
                   params={"action":"query","list":"search","srsearch":query,"srnamespace":6,"srlimit":18,"format":"json"}
                   api="https://commons.wikimedia.org/w/api.php?"+urllib.parse.urlencode(params)
