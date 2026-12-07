@@ -1645,36 +1645,53 @@ const form=document.getElementById("anrsh-google-search");if(form)form.addEventL
 <!-- ANRSH SMART ASSISTANT -->
 <div class="anrsh-assistant-ticker" aria-label="ANRSH assistant service"><div class="anrsh-assistant-track"><img src="./assets/anrsh-assistant.svg?v=anr20261207" alt=""><span>نحن في الخدمة — Nous sommes à votre service — We are at your service</span><span>مساعد ANRSH لخدمة المتقاعدين والمتقاعدات وذوي الحقوق</span></div></div>
 <button class="anrsh-assistant-open" id="anrshAssistantOpen" type="button" aria-label="افتح مساعد ANRSH"><img src="./assets/anrsh-assistant.svg?v=anr20261207" alt="روبوت ANRSH المتحرك"><span>🤖 اسألني!</span></button>
-<section class="anrsh-assistant-panel" id="anrshAssistantPanel" aria-label="مساعد ANRSH" aria-live="polite"><div class="anrsh-assistant-head"><strong>🤖 مساعد ANRSH</strong><button type="button" id="anrshAssistantClose" aria-label="إغلاق">×</button></div><div class="anrsh-assistant-body"><div class="anrsh-assistant-answer" id="anrshAssistantAnswer">مرحباً بكم! أنا مساعد ANRSH الإرشادي. كيف يمكنني مساعدتكم؟</div><div class="anrsh-assistant-questions"><button type="button" data-answer="docs">ما الوثائق المطلوبة لملفات التقاعد؟</button><button type="button" data-answer="cnr">كيف أتواصل مع مصالح CNR؟</button><button type="button" data-answer="anrsh">كيف أتواصل مع جمعية ANRSH؟</button><button type="button" data-answer="rights">أين أجد معلومات ذوي الحقوق؟</button></div><div class="anrsh-assistant-search" style="display:flex;gap:7px;align-items:center;margin-top:12px"><input id="anrshAssistantQuestion" type="search" placeholder="اكتب سؤالك أو كلمة البحث..." aria-label="اكتب سؤالك أو كلمة البحث" style="flex:1;min-width:0;padding:11px;border:1px solid #9aafc1;border-radius:10px;font:14px Tahoma,Arial"><button id="anrshAssistantSearchButton" type="button" style="padding:10px 15px;border:0;border-radius:10px;background:#073d87;color:#fff;font-weight:900;white-space:nowrap">🔎 بحث</button></div><p class="anrsh-assistant-note">نسخة إرشادية أولية؛ لا ترسلوا أرقام الهوية أو الملفات الشخصية. المساعد ليس خدمة رسمية تابعة لـ CNR.</p></div></section>
+<section class="anrsh-assistant-panel" id="anrshAssistantPanel" aria-label="مساعد ANRSH" aria-live="polite"><div class="anrsh-assistant-head"><strong>🤖 مساعد ANRSH</strong><button type="button" id="anrshAssistantClose" aria-label="إغلاق">×</button></div><div class="anrsh-assistant-body"><div class="anrsh-assistant-answer" id="anrshAssistantAnswer">مرحباً بكم! أنا مساعد ANRSH الإرشادي. كيف يمكنني مساعدتكم؟</div><div class="anrsh-assistant-questions"><button type="button" data-answer="docs">ما الوثائق المطلوبة لملفات التقاعد؟</button><button type="button" data-answer="cnr">كيف أتواصل مع مصالح CNR؟</button><button type="button" data-answer="anrsh">كيف أتواصل مع جمعية ANRSH؟</button><button type="button" data-answer="rights">أين أجد معلومات ذوي الحقوق؟</button></div><div class="anrsh-assistant-search" style="display:flex;gap:7px;align-items:center;margin-top:12px"><input id="anrshAssistantQuestion" type="search" placeholder="اكتب سؤالك أو كلمة البحث..." aria-label="اكتب سؤالك أو كلمة البحث" style="flex:1;min-width:0;padding:11px;border:1px solid #9aafc1;border-radius:10px;font:14px Tahoma,Arial"><button id="anrshAssistantSearchButton" type="button" style="padding:10px 15px;border:0;border-radius:10px;background:#073d87;color:#fff;font-weight:900;white-space:nowrap">إرسال</button></div><p class="anrsh-assistant-note">نسخة إرشادية أولية؛ لا ترسلوا أرقام الهوية أو الملفات الشخصية. المساعد ليس خدمة رسمية تابعة لـ CNR.</p></div></section>
 <script>
-(()=> {
+(()=>{
  const panel=document.getElementById('anrshAssistantPanel');
  const open=document.getElementById('anrshAssistantOpen');
  const answer=document.getElementById('anrshAssistantAnswer');
  const input=document.getElementById('anrshAssistantQuestion');
- const search=document.getElementById('anrshAssistantSearchButton');
- if(!panel||!open||!answer||!input||!search)return;
+ const send=document.getElementById('anrshAssistantSearchButton');
+ if(!panel||!open||!answer||!input||!send)return;
  open.addEventListener('click',()=>panel.classList.toggle('open'));
  const close=document.getElementById('anrshAssistantClose');
  if(close)close.addEventListener('click',()=>panel.classList.remove('open'));
- const replies={
-  docs:'تختلف وثائق التقاعد حسب نوع الطلب: معاش مباشر، تقاعد منقول لذوي الحقوق، أو تجديد إثبات الاستحقاق. اطلبوا القائمة المطابقة لحالتكم من وكالة CNR أو الرقم الأخضر 3011 قبل إيداع الملف.',
-  cnr:'يمكن الاتصال بالرقم الأخضر CNR: 3011، أو زيارة الموقع الرسمي https://www.cnr.dz أو استعمال تطبيق RetraiteDZ الرسمي.',
-  anrsh:'للتواصل مع الجمعية: تابعوا الصفحة الرسمية ANRSH2026 أو استعملوا رقم اتصال المجلة 0657709457 (اتصال/واتساب).',
-  rights:'تختلف وثائق ذوي الحقوق حسب الصفة: أرملة، ابن/ابنة يتيم(ة)، أو أحد الأصول. تحققوا من الوثائق المطلوبة مباشرة لدى CNR قبل الإيداع.'
- };
- panel.querySelectorAll('[data-answer]').forEach(b=>b.addEventListener('click',()=>{
-  answer.textContent=replies[b.dataset.answer]||'يرجى التواصل مع الجهة المختصة للحصول على معلومة مؤكدة.';
- }));
- function doSearch(){
-  const q=input.value.trim();
-  if(!q){answer.textContent='اكتب كلمة أو سؤالاً أولاً، ثم اضغط زر البحث.';input.focus();return;}
-  answer.textContent='جارٍ فتح نتائج البحث عن: '+q;
-  const query=encodeURIComponent(q+' (site:cnr.dz OR CNR Algérie)');
-  window.open('https://www.google.com/search?q='+query,'_blank','noopener,noreferrer');
+ const history=[];
+ const lang=()=>{const v=(document.documentElement.lang||'ar').toLowerCase().slice(0,2);return ['ar','fr','en'].includes(v)?v:'ar';};
+ function bubble(role,text){
+  const item=document.createElement('div');
+  item.style.cssText='margin:9px 0;padding:10px 12px;border-radius:12px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;'+(role==='user'?'background:#e8f1ff;color:#12345a;margin-right:22px':'background:#f3f5f7;color:#202b36;margin-left:22px');
+  const label=document.createElement('strong');label.textContent=role==='user'?'أنت':'مساعد ANRSH';label.style.display='block';label.style.marginBottom='3px';
+  const body=document.createElement('span');body.textContent=text;
+  item.append(label,body);answer.appendChild(item);answer.scrollTop=answer.scrollHeight;return body;
  }
- search.addEventListener('click',doSearch);
- input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doSearch();}});
+ async function ask(value){
+  const q=String(value||'').trim();
+  if(q.length<2){input.focus();return;}
+  input.value='';
+  bubble('user',q);
+  const pending=bubble('assistant','جارٍ إعداد الإجابة...');
+  send.disabled=true;send.textContent='...';
+  try{
+   const response=await fetch(ANRSH_API+'/api/ai/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,language:lang(),history:history.slice(-6)})});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok||!data.answer){
+    pending.textContent=response.status===502?'خدمة الذكاء الاصطناعي غير مفعّلة حالياً أو مفاتيح مزودي الخدمة غير مضبوطة على الخادم. يرجى مراجعة إعدادات Worker.':'تعذر الحصول على إجابة الآن. '+(data.error||'يرجى المحاولة لاحقاً.');
+    return;
+   }
+   pending.textContent=data.answer;
+   history.push({role:'user',content:q},{role:'assistant',content:data.answer});
+   while(history.length>12)history.shift();
+   if(Array.isArray(data.sources)&&data.sources.length){
+    const src=document.createElement('small');src.style.cssText='display:block;margin-top:6px;color:#52677b';src.textContent='مصادر من المجلة: '+data.sources.join('، ');pending.parentElement.appendChild(src);
+   }
+  }catch(e){pending.textContent='تعذر الاتصال بخادم المساعد. تحقق من اتصال الإنترنت ثم أعد المحاولة.';}
+  finally{send.disabled=false;send.textContent='إرسال';}
+ }
+ send.addEventListener('click',()=>ask(input.value));
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ask(input.value);}});
+ panel.querySelectorAll('[data-answer]').forEach(b=>b.addEventListener('click',()=>ask(b.textContent)));
 })();
 </script>
 
