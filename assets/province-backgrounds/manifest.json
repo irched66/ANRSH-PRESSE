@@ -1,30 +1,9 @@
 {
   "source": "Wikimedia Commons",
-  "generated": "47902895025",
+  "generated": "47902990657",
   "totalProvinces": 69,
-  "downloadedCount": 2,
-  "images": [
-    {
-      "code": "03",
-      "label": "الأغواط",
-      "file": "03-laghouat.jpg",
-      "source": "https://commons.wikimedia.org/wiki/File:Panels-Laghouat-Algeria-2.jpg",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "author": "Jemo2200",
-      "title": "File:Panels-Laghouat-Algeria-2.jpg"
-    },
-    {
-      "code": "04",
-      "label": "أم البواقي",
-      "file": "04-oum-el-bouaghi.png",
-      "source": "https://commons.wikimedia.org/wiki/File:Oum_El_Bouaghi_in_Algeria_2019.svg",
-      "license": "CC BY-SA 3.0 de",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
-      "author": "NordNordWest",
-      "title": "File:Oum El Bouaghi in Algeria 2019.svg"
-    }
-  ],
+  "downloadedCount": 0,
+  "images": [],
   "missing": [
     {
       "code": "01",
@@ -35,6 +14,16 @@
       "code": "02",
       "name": "الشلف",
       "searchName": "Chlef"
+    },
+    {
+      "code": "03",
+      "name": "الأغواط",
+      "searchName": "Laghouat"
+    },
+    {
+      "code": "04",
+      "name": "أم البواقي",
+      "searchName": "Oum El Bouaghi"
     },
     {
       "code": "05",
