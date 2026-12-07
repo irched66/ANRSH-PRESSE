@@ -1319,67 +1319,132 @@ setInterval(updateClock, 1000);
 </script>
 
 
-<script id="ANRSH_SACRED_PLACES_BACKGROUND_ROTATOR">
-/* ANRSH PRESSE — خلفيات الجمعية الجهوية تتبدل كل 10 دقائق */
+<script id="ANRSH_ALL_69_WILAYAS_BACKGROUND_ROTATOR">
+/* ANRSH PRESSE — صورة من ولاية جزائرية مختلفة كل 10 دقائق */
 (function(){
-  const scenes=[
-    {label:"الزليج الجزائري",url:"./assets/Gemini_Generated_Image_u5wea4u5wea4u5we.jpeg?v=20261207-5"},
-    {label:"زليج ANRSH",url:"./assets/anrsh-zellige.svg?v=20261207-5"},
-    {label:"خلفية ANRSH الفنية",url:"./assets/anrsh-background.svg?v=20261207-5"},
-    {label:"غلاف المجلة الفني",url:"./assets/issue-01-cover.svg?v=20261207-5"}
-  ];
-  const ROTATION_MS=10*60*1000;
-  const overlay="linear-gradient(rgba(244,242,235,.70),rgba(244,242,235,.70)),";
-  let index=-1,timer=null,nextChangeAt=0,busy=false;
-  function preload(url){
-    return new Promise((resolve,reject)=>{
-      const img=new Image();
-      img.onload=()=>resolve(true);
-      img.onerror=()=>reject(new Error("تعذر تحميل الخلفية: "+url));
-      img.src=url;
-    });
+"use strict";
+if(window.__ANRSH_69_WILAYAS_ROTATOR__)return;
+window.__ANRSH_69_WILAYAS_ROTATOR__=true;
+const wilayas=[
+["01","Adrar"],["02","Chlef"],["03","Laghouat"],["04","Oum El Bouaghi"],["05","Batna"],
+["06","Bejaia"],["07","Biskra"],["08","Bechar"],["09","Blida"],["10","Bouira"],
+["11","Tamanrasset"],["12","Tebessa"],["13","Tlemcen"],["14","Tiaret"],["15","Tizi Ouzou"],
+["16","Algiers"],["17","Djelfa"],["18","Jijel"],["19","Setif"],["20","Saida"],
+["21","Skikda"],["22","Sidi Bel Abbes"],["23","Annaba"],["24","Guelma"],["25","Constantine"],
+["26","Medea"],["27","Mostaganem"],["28","M'Sila"],["29","Mascara"],["30","Ouargla"],
+["31","Oran"],["32","El Bayadh"],["33","Illizi"],["34","Bordj Bou Arreridj"],["35","Boumerdes"],
+["36","El Tarf"],["37","Tindouf"],["38","Tissemsilt"],["39","El Oued"],["40","Khenchela"],
+["41","Souk Ahras"],["42","Tipaza"],["43","Mila"],["44","Ain Defla"],["45","Naama"],
+["46","Ain Temouchent"],["47","Ghardaia"],["48","Relizane"],["49","Timimoun"],["50","Bordj Badji Mokhtar"],
+["51","Ouled Djellal"],["52","Beni Abbes"],["53","In Salah"],["54","In Guezzam"],["55","Touggourt"],
+["56","Djanet"],["57","El M'Ghair"],["58","El Meniaa"],["59","Aflou"],["60","Barika"],
+["61","El Kantara"],["62","Bir El Ater"],["63","El Aricha"],["64","Ksar Chellala"],["65","Ain Oussera"],
+["66","Messaad"],["67","Ksar El Boukhari"],["68","Bou Saada"],["69","El Abiodh Sidi Cheikh"]
+];
+const ROTATION_MS=10*60*1000;
+const fallback=[
+"./assets/Gemini_Generated_Image_u5wea4u5wea4u5we.jpeg",
+"./assets/anrsh-zellige.svg",
+"./assets/anrsh-background.svg"
+];
+const overlay="linear-gradient(rgba(244,242,235,.76),rgba(244,242,235,.76)),";
+let index=-1,timer=null,busy=false;
+let credit=document.getElementById("anrsh-wilaya-background-credit");
+function ensureCredit(){
+ if(credit)return credit;
+ const host=document.querySelector(".top")||document.body;
+ credit=document.createElement("span");
+ credit.id="anrsh-wilaya-background-credit";
+ credit.setAttribute("aria-live","polite");
+ credit.style.cssText="display:inline-block;max-width:100%;font:11px/1.5 Tahoma,Arial,sans-serif;color:#fff;background:#ffffff18;border:1px solid #ffffff44;border-radius:8px;padding:3px 8px";
+ host.appendChild(credit);
+ return credit;
+}
+function clean(value){
+ const node=document.createElement("div");node.innerHTML=String(value||"");
+ return (node.textContent||"").replace(/\s+/g," ").trim();
+}
+async function findWilayaImage(name){
+ const query=encodeURIComponent(name+" Algeria landscape OR city OR monument");
+ const api="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+query+"&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=1800&format=json&origin=*";
+ const response=await fetch(api,{mode:"cors",credentials:"omit",cache:"no-store"});
+ if(!response.ok)throw new Error("Commons HTTP "+response.status);
+ const data=await response.json();
+ const pages=Object.values((data.query&&data.query.pages)||{});
+ const candidates=pages.map(page=>{
+  const info=page.imageinfo&&page.imageinfo[0];
+  if(!info||!info.thumburl||!/^image\/(jpeg|png|webp)$/i.test(info.mime||""))return null;
+  const meta=info.extmetadata||{};
+  const artist=clean(meta.Artist&&meta.Artist.value);
+  const license=clean(meta.LicenseShortName&&meta.LicenseShortName.value);
+  return {url:info.thumburl,title:page.title,artist,license};
+ }).filter(Boolean);
+ if(!candidates.length)throw new Error("No suitable Commons image for "+name);
+ return candidates[Math.floor(Math.random()*candidates.length)];
+}
+function preload(url){
+ return new Promise((resolve,reject)=>{
+  const img=new Image();
+  img.onload=()=>resolve(true);
+  img.onerror=()=>reject(new Error("Image failed"));
+  img.src=url;
+ });
+}
+async function applyWilaya(i){
+ const item=wilayas[i];
+ const photo=await findWilayaImage(item[1]);
+ await preload(photo.url);
+ document.body.style.setProperty("background-image",overlay+'url("'+photo.url.replace(/"/g,"%22")+'")',"important");
+ document.body.style.setProperty("background-size","cover","important");
+ document.body.style.setProperty("background-position","center center","important");
+ document.body.style.setProperty("background-attachment","fixed","important");
+ document.body.dataset.anrshWilayaBackground=item[0];
+ const attribution=[photo.artist,photo.license].filter(Boolean).join(" · ");
+ ensureCredit().textContent="الولاية "+item[0]+" — "+item[1]+" · Wikimedia Commons"+(attribution?" · "+attribution:"");
+ ensureCredit().title=photo.title;
+ index=i;
+}
+async function applyFallback(){
+ for(const url of fallback){
+  try{
+   await preload(url);
+   document.body.style.setProperty("background-image",overlay+'url("'+url+'")',"important");
+   document.body.style.setProperty("background-size","cover","important");
+   document.body.style.setProperty("background-position","center center","important");
+   document.body.style.setProperty("background-attachment","fixed","important");
+   ensureCredit().textContent="خلفية ANRSH الاحتياطية — تعذر تحميل صورة الولاية مؤقتاً";
+   return;
+  }catch(e){}
+ }
+}
+function schedule(){
+ if(timer)clearTimeout(timer);
+ timer=window.setTimeout(advance,ROTATION_MS);
+}
+async function advance(){
+ if(busy)return;
+ busy=true;
+ try{
+  let found=false;
+  for(let step=1;step<=wilayas.length;step++){
+   const candidate=(index+step+wilayas.length)%wilayas.length;
+   try{await applyWilaya(candidate);found=true;break;}
+   catch(e){console.warn("ANRSH background: skipped "+wilayas[candidate][1],e);}
   }
-  async function applyScene(i){
-    const scene=scenes[i];
-    await preload(scene.url);
-    document.body.style.setProperty("background-image",overlay+'url("'+scene.url.replace(/"/g,"%22")+'")',"important");
-    document.body.style.setProperty("background-size","cover","important");
-    document.body.style.setProperty("background-position","center center","important");
-    document.body.style.setProperty("background-attachment","fixed","important");
-    document.body.dataset.sacredBackground=scene.label;
-    index=i;
-    document.documentElement.dataset.anrshBackgroundReady="1";
-  }
-  function schedule(){
-    if(timer)clearTimeout(timer);
-    nextChangeAt=Date.now()+ROTATION_MS;
-    timer=setTimeout(advance,ROTATION_MS);
-  }
-  async function advance(){
-    if(busy)return;
-    busy=true;
-    try{
-      for(let step=1;step<=scenes.length;step++){
-        const candidate=(index+step)%scenes.length;
-        try{await applyScene(candidate);break;}
-        catch(e){console.warn("ANRSH: تعذر تطبيق الخلفية، سيتم تجاوزها",e);}
-      }
-    }finally{busy=false;schedule();}
-  }
-  async function initialize(){
-    for(let i=0;i<scenes.length;i++){
-      try{await applyScene(i);break;}
-      catch(e){console.warn("ANRSH: تعذر تحميل صورة الخلفية",e);}
-    }
-    schedule();
-  }
-  document.addEventListener("visibilitychange",()=>{
-    if(document.visibilityState==="visible"&&nextChangeAt&&Date.now()>=nextChangeAt){
-      if(timer)clearTimeout(timer);
-      advance();
-    }
-  });
-  initialize();
+  if(!found)await applyFallback();
+ }finally{busy=false;schedule();}
+}
+async function initialize(){
+ const dayNumber=Math.floor(Date.now()/86400000);
+ index=(dayNumber%wilayas.length)-1;
+ await advance();
+}
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState==="visible"&&timer){
+  clearTimeout(timer);timer=null;schedule();
+ }
+});
+initialize();
 })();
 </script>
 
