@@ -76,7 +76,7 @@ launch.addEventListener("pointermove",e=>{if(pointer!==e.pointerId||!origin)retu
 const stop=e=>{if(pointer!==e.pointerId)return;if(dragged){const r=root.getBoundingClientRect();try{localStorage.setItem("anrsh_smart_robot_position",JSON.stringify({left:r.left,top:r.top}))}catch(_){}}pointer=null;origin=null};
 launch.addEventListener("pointerup",stop);launch.addEventListener("pointercancel",stop);
 try{const saved=JSON.parse(localStorage.getItem("anrsh_smart_robot_position")||"null");if(saved&&Number.isFinite(saved.left)&&Number.isFinite(saved.top)){root.style.left=Math.max(4,Math.min(innerWidth-100,saved.left))+"px";root.style.top=Math.max(4,Math.min(innerHeight-100,saved.top))+"px";root.style.right="auto";root.style.bottom="auto"}}catch(_){}
-renderLanguage();new MutationObserver(renderLanguage).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+renderLanguage();const staticFallback=document.getElementById("anrsh-smart-robot-static-fallback");if(staticFallback)staticFallback.remove();new MutationObserver(renderLanguage).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 }catch(error){
  console.error("ANRSH smart robot failed to initialize:",error);
  window.__ANRSH_SMART_COMPANION__=false;
