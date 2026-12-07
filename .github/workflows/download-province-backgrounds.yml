@@ -47,9 +47,9 @@ jobs:
 
           def one(p):
               code, ar, en = p
-              queries = [f"{en} Algeria", f"{en} Algeria landscape", f"{en} Algeria city view"]
+              queries = [en, f"{en} Algeria", f"{en} province", f"{en} Algeria landscape", f"{en} city Algeria", f"Wilaya de {en}", f"{ar} الجزائر"]
               for query in queries:
-                  params={"action":"query","list":"search","srsearch":query,"srnamespace":6,"srlimit":10,"format":"json"}
+                  params={"action":"query","list":"search","srsearch":query,"srnamespace":6,"srlimit":20,"format":"json"}
                   api="https://commons.wikimedia.org/w/api.php?"+urllib.parse.urlencode(params)
                   try:
                       hits=get_json(api).get("query",{}).get("search",[])
@@ -96,10 +96,19 @@ jobs:
 
           # Preserve earlier verified photos when a later search is incomplete.
           previous=[]
+          # Keep the two independently verified photo files even if an earlier empty
+          # manifest accidentally dropped their attribution records.
+          verified_seed=[
+            {"code":"02","label":"الشلف","file":"02-chlef.jpg","source":"https://commons.wikimedia.org/wiki/File:Gare_de_Chlef_(Chlef_railway_station),_Chlef,_Algeria_November_1985.jpg","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0/","author":"Dieter Enz","title":"Gare de Chlef (Chlef railway station), Chlef, Algeria November 1985.jpg"},
+            {"code":"03","label":"الأغواط","file":"03-laghouat.jpg","source":"https://commons.wikimedia.org/wiki/File:Panels-Laghouat-Algeria-2.jpg","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0/","author":"Jemo2200","title":"Panels-Laghouat-Algeria-2.jpg"}
+          ]
+          for item in verified_seed:
+              if (out/item["file"]).is_file():
+                  previous.append(item)
           try:
               old_manifest=json.loads((out/"manifest.json").read_text(encoding="utf-8"))
               for item in old_manifest.get("images",[]):
-                  if item.get("file") and (out/item["file"]).is_file() and not item["file"].lower().endswith(".svg"):
+                  if item.get("file") and (out/item["file"]).is_file() and not item["file"].lower().endswith(".svg") and not any(x["code"]==item.get("code") for x in previous):
                       previous.append(item)
           except Exception:
               pass
