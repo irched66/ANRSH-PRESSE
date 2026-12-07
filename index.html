@@ -1528,4 +1528,75 @@ const form=document.getElementById("anrsh-google-search");if(form)form.addEventL
 </script>
 
 
+
+<style>
+/* <!-- ANRSH-TOUCH-DRAG-ROBOT -->: move only the mascot image; keep its label and all other controls fixed */
+#anrshAssistantOpen > img{visibility:hidden!important}
+#anrshRobotDraggable{
+ position:fixed;left:auto;top:auto;right:12px;bottom:72px;
+ width:clamp(92px,15vw,142px);height:clamp(112px,18vw,164px);
+ object-fit:contain;z-index:100000;cursor:grab;touch-action:none;
+ user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 7px 9px #51290055);
+}
+#anrshRobotDraggable.dragging{cursor:grabbing;filter:drop-shadow(0 9px 12px #0006)}
+@media(max-width:600px){#anrshRobotDraggable{width:96px;height:116px;right:8px;bottom:68px}}
+</style>
+<script>
+(()=> {
+ const button=document.getElementById('anrshAssistantOpen');
+ const original=button&&button.querySelector('img');
+ if(!button||!original||document.getElementById('anrshRobotDraggable')) return;
+ const robot=original.cloneNode(true);
+ robot.id='anrshRobotDraggable';
+ robot.alt='روبوت ANRSH — اسحبه بإصبعك لتحريكه';
+ robot.setAttribute('draggable','false');
+ robot.setAttribute('role','button');
+ robot.setAttribute('tabindex','0');
+ robot.setAttribute('aria-label','اسحب الروبوت لتحريكه، أو اضغط لفتح المساعد');
+ document.body.appendChild(robot);
+ let dragging=false,moved=false,startX=0,startY=0,baseX=0,baseY=0;
+ const clamp=(v,min,max)=>Math.min(Math.max(v,min),Math.max(min,max));
+ const bounds=()=>({maxX:innerWidth-robot.offsetWidth,maxY:innerHeight-robot.offsetHeight});
+ const down=e=>{
+   if(e.pointerType==='mouse'&&e.button!==0)return;
+   const r=robot.getBoundingClientRect();
+   dragging=true;moved=false;startX=e.clientX;startY=e.clientY;baseX=r.left;baseY=r.top;
+   robot.classList.add('dragging');robot.setPointerCapture(e.pointerId);e.preventDefault();
+ };
+ const move=e=>{
+   if(!dragging)return;
+   const dx=e.clientX-startX,dy=e.clientY-startY;
+   if(Math.abs(dx)+Math.abs(dy)>5)moved=true;
+   const b=bounds();
+   robot.style.left=clamp(baseX+dx,0,b.maxX)+'px';
+   robot.style.top=clamp(baseY+dy,0,b.maxY)+'px';
+   robot.style.right='auto';robot.style.bottom='auto';
+   e.preventDefault();
+ };
+ const up=()=>{
+   if(!dragging)return;
+   dragging=false;robot.classList.remove('dragging');
+   if(moved)robot.dataset.dragged='yes';
+ };
+ robot.addEventListener('pointerdown',down);
+ robot.addEventListener('pointermove',move);
+ robot.addEventListener('pointerup',up);
+ robot.addEventListener('pointercancel',up);
+ robot.addEventListener('click',e=>{
+   if(robot.dataset.dragged==='yes'){delete robot.dataset.dragged;e.preventDefault();e.stopPropagation();return;}
+   const panel=document.getElementById('anrshAssistantPanel');
+   if(panel)panel.classList.toggle('open');
+ });
+ robot.addEventListener('keydown',e=>{
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();const panel=document.getElementById('anrshAssistantPanel');if(panel)panel.classList.toggle('open');}
+ });
+ addEventListener('resize',()=>{
+   const r=robot.getBoundingClientRect(),b=bounds();
+   robot.style.left=clamp(r.left,0,b.maxX)+'px';
+   robot.style.top=clamp(r.top,0,b.maxY)+'px';
+   robot.style.right='auto';robot.style.bottom='auto';
+ });
+})();
+</script>
+
 </body></html>
