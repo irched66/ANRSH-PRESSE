@@ -47,5 +47,4 @@ if(copy){copy.addEventListener("click",async e=>{e.stopImmediatePropagation();tr
 
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 let tries=0;const retry=setInterval(()=>{init();if(document.getElementById("anrsh-robot-float")||++tries>40)clearInterval(retry)},250);
-setupRotatingDua();
 })();
