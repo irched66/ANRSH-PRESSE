@@ -1320,7 +1320,7 @@ setInterval(updateClock, 1000);
 
 
 <script id="ANRSH_SACRED_PLACES_BACKGROUND_ROTATOR">
-/* ANRSH PRESSE — خلفيات الجمعية الجهوية تتبدل كل 10 دقائق */
+/* ANRSH PRESSE — خلفيات الولايات الجزائرية، تتبدل كل 10 دقائق */
 (function(){
   const base="https://raw.githubusercontent.com/irched66/ANRSH/main/assets/regional-offices/";
   const scenes=[
@@ -1336,57 +1336,60 @@ setInterval(updateClock, 1000);
     {label:"زليج ANRSH",url:"./assets/anrsh-zellige.svg?v=20261206-4"},
     {label:"خلفية ANRSH الفنية",url:"./assets/anrsh-background.svg?v=20261206-4"}
   ];
+  const provinces=[
+    ["أدرار","Adrar"],["الشلف","Chlef"],["الأغواط","Laghouat"],["أم البواقي","Oum El Bouaghi"],["باتنة","Batna"],["بجاية","Béjaïa"],["بسكرة","Biskra"],["بشار","Béchar"],["البليدة","Blida"],["البويرة","Bouira"],["تمنراست","Tamanrasset"],["تبسة","Tébessa"],["تلمسان","Tlemcen"],["تيارت","Tiaret"],["تيزي وزو","Tizi Ouzou"],["الجزائر","Algiers"],["الجلفة","Djelfa"],["جيجل","Jijel"],["سطيف","Sétif"],["سعيدة","Saïda"],["سكيكدة","Skikda"],["سيدي بلعباس","Sidi Bel Abbès"],["عنابة","Annaba"],["قالمة","Guelma"],["قسنطينة","Constantine"],["المدية","Médéa"],["مستغانم","Mostaganem"],["المسيلة","M'Sila"],["معسكر","Mascara"],["ورقلة","Ouargla"],["وهران","Oran"],["البيض","El Bayadh"],["إليزي","Illizi"],["برج بوعريريج","Bordj Bou Arréridj"],["بومرداس","Boumerdès"],["الطارف","El Tarf"],["تندوف","Tindouf"],["تيسمسيلت","Tissemsilt"],["الوادي","El Oued"],["خنشلة","Khenchela"],["سوق أهراس","Souk Ahras"],["تيبازة","Tipaza"],["ميلة","Mila"],["عين الدفلى","Aïn Defla"],["النعامة","Naâma"],["عين تموشنت","Aïn Témouchent"],["غرداية","Ghardaïa"],["غليزان","Relizane"],["تيميمون","Timimoun"],["برج باجي مختار","Bordj Baji Mokhtar"],["أولاد جلال","Ouled Djellal"],["بني عباس","Béni Abbès"],["عين صالح","In Salah"],["عين قزام","In Guezzam"],["تقرت","Touggourt"],["جانت","Djanet"],["المغير","El M'Ghair"],["المنيعة","El Menia"],["آفلو","Aflou"],["بريكة","Barika"],["القنطرة","El Kantara"],["بئر العاتر","Bir El Ater"],["العريشة","El Aricha"],["قصر الشلالة","Ksar Chellala"],["عين وسارة","Aïn Oussera"],["مسعد","Messaad"],["قصر البخاري","Ksar El Boukhari"],["بوسعادة","Bou Saâda"],["الأبيض سيدي الشيخ","El Abiodh Sidi Cheikh"]
+  ];
   const ROTATION_MS=10*60*1000;
   const overlay="linear-gradient(rgba(244,242,235,.70),rgba(244,242,235,.70)),";
   let index=-1,timer=null,nextChangeAt=0,busy=false;
-  function preload(url){
-    return new Promise((resolve,reject)=>{
-      const img=new Image();
-      img.onload=()=>resolve(true);
-      img.onerror=()=>reject(new Error("تعذر تحميل الخلفية: "+url));
-      img.src=url;
-    });
+  function preload(url){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(true);img.onerror=()=>reject(new Error("تعذر تحميل الخلفية: "+url));img.src=url;});}
+  async function loadProvincePhotos(){
+    const discovered=[];
+    for(let offset=0;offset<provinces.length;offset+=5){
+      const batch=provinces.slice(offset,offset+5);
+      const results=await Promise.all(batch.map(async ([ar,en])=>{
+        const category="Category:Photographs of "+en.replace(/ /g,"_")+"_Province";
+        const api="https://commons.wikimedia.org/w/api.php?action=query&generator=categorymembers&gcmtitle="+encodeURIComponent(category)+"&gcmtype=file&gcmlimit=30&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=1800&format=json&origin=*";
+        try{
+          const response=await fetch(api,{mode:"cors"});
+          if(!response.ok) return [];
+          const data=await response.json();
+          return Object.values(data.query&&data.query.pages||{}).map(page=>{
+            const info=page.imageinfo&&page.imageinfo[0];if(!info||!info.thumburl)return null;
+            const meta=info.extmetadata||{},license=(meta.LicenseShortName&&meta.LicenseShortName.value||"").replace(/<[^>]*>/g,"");
+            const allowed=/CC BY|CC-BY|Public domain|CC0|CC PD/i.test(license);
+            if(!allowed)return null;
+            return {label:ar+" — "+page.title.replace(/^File:/,""),url:info.thumburl,source:info.descriptionurl,license};
+          }).filter(Boolean).slice(0,2);
+        }catch(e){console.warn("ANRSH: تعذر جلب صور "+ar,e);return [];}
+      }));
+      results.forEach(items=>discovered.push(...items));
+    }
+    const seen=new Set(scenes.map(x=>x.url));
+    discovered.forEach(scene=>{if(!seen.has(scene.url)){seen.add(scene.url);scenes.push(scene);}});
+    console.info("ANRSH: صور الولايات المتاحة من Wikimedia Commons:",discovered.length,"من أصل",provinces.length,"ولاية.");
   }
   async function applyScene(i){
-    const scene=scenes[i];
-    await preload(scene.url);
+    const scene=scenes[i];await preload(scene.url);
     document.body.style.setProperty("background-image",overlay+'url("'+scene.url.replace(/"/g,"%22")+'")',"important");
     document.body.style.setProperty("background-size","cover","important");
     document.body.style.setProperty("background-position","center center","important");
     document.body.style.setProperty("background-attachment","fixed","important");
-    document.body.dataset.sacredBackground=scene.label;
-    index=i;
+    document.body.dataset.sacredBackground=scene.label;index=i;
     document.documentElement.dataset.anrshBackgroundReady="1";
   }
-  function schedule(){
-    if(timer)clearTimeout(timer);
-    nextChangeAt=Date.now()+ROTATION_MS;
-    timer=setTimeout(advance,ROTATION_MS);
-  }
+  function schedule(){if(timer)clearTimeout(timer);nextChangeAt=Date.now()+ROTATION_MS;timer=setTimeout(advance,ROTATION_MS);}
   async function advance(){
-    if(busy)return;
-    busy=true;
-    try{
-      for(let step=1;step<=scenes.length;step++){
-        const candidate=(index+step)%scenes.length;
-        try{await applyScene(candidate);break;}
-        catch(e){console.warn("ANRSH: تعذر تطبيق الخلفية، سيتم تجاوزها",e);}
-      }
-    }finally{busy=false;schedule();}
+    if(busy)return;busy=true;
+    try{for(let step=1;step<=scenes.length;step++){const candidate=(index+step)%scenes.length;try{await applyScene(candidate);break;}catch(e){console.warn("ANRSH: سيتم تجاوز خلفية غير متاحة",e);}}}
+    finally{busy=false;schedule();}
   }
   async function initialize(){
-    for(let i=0;i<scenes.length;i++){
-      try{await applyScene(i);break;}
-      catch(e){console.warn("ANRSH: تعذر تحميل صورة الخلفية",e);}
-    }
+    try{await applyScene(0);}catch(e){console.warn("ANRSH: تعذر تحميل أول خلفية",e);}
     schedule();
+    loadProvincePhotos().then(()=>{if(index<0)advance();}).catch(e=>console.warn("ANRSH: تعذر تحديث معرض الولايات",e));
   }
-  document.addEventListener("visibilitychange",()=>{
-    if(document.visibilityState==="visible"&&nextChangeAt&&Date.now()>=nextChangeAt){
-      if(timer)clearTimeout(timer);
-      advance();
-    }
-  });
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&nextChangeAt&&Date.now()>=nextChangeAt){if(timer)clearTimeout(timer);advance();}});
   initialize();
 })();
 </script>
