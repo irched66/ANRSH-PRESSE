@@ -36,8 +36,14 @@ jobs:
 
           def get_json(url):
               req=urllib.request.Request(url,headers=headers)
-              with urllib.request.urlopen(req,timeout=35) as r:
-                  return json.loads(r.read().decode("utf-8"))
+              for attempt in range(3):
+                  try:
+                      with urllib.request.urlopen(req,timeout=35) as r:
+                          return json.loads(r.read().decode("utf-8"))
+                  except Exception:
+                      if attempt == 2:
+                          raise
+                      time.sleep(2 * (attempt + 1))
 
           def one(p):
               code, ar, en = p
@@ -45,8 +51,11 @@ jobs:
               for query in queries:
                   params={"action":"query","list":"search","srsearch":query,"srnamespace":6,"srlimit":18,"format":"json"}
                   api="https://commons.wikimedia.org/w/api.php?"+urllib.parse.urlencode(params)
-                  try: hits=get_json(api).get("query",{}).get("search",[])
-                  except Exception: continue
+                  try:
+                      hits=get_json(api).get("query",{}).get("search",[])
+                  except Exception as e:
+                      print(f"Search API error for {en}: {type(e).__name__}: {e}")
+                      continue
                   for hit in hits:
                       title=hit.get("title","")
                       snippet=re.sub(r"<[^>]+>"," ",html.unescape(hit.get("snippet","")))
@@ -80,14 +89,26 @@ jobs:
                           filename=f"{code}-{re.sub(r'[^a-z0-9]+','-',en.lower()).strip('-')}.{ext}"
                           (out/filename).write_bytes(data)
                           return {"code":code,"label":ar,"file":filename,"source":ii.get("descriptionurl",""),"license":license_name,"licenseUrl":license_url,"author":html.unescape(re.sub(r"<[^>]+>","",meta.get("Artist",{}).get("value",""))).strip(),"title":title}
-                      except Exception:
+                      except Exception as e:
+                          print(f"Candidate rejected for {en} ({title}): {type(e).__name__}: {e}")
                           continue
               return None
 
-          found=[]
+          # Preserve earlier verified photos when a later search is incomplete.
+          previous=[]
+          try:
+              old_manifest=json.loads((out/"manifest.json").read_text(encoding="utf-8"))
+              for item in old_manifest.get("images",[]):
+                  if item.get("file") and (out/item["file"]).is_file() and not item["file"].lower().endswith(".svg"):
+                      previous.append(item)
+          except Exception:
+              pass
+
+          found=list(previous)
           with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
               for result in pool.map(one,provinces):
-                  if result: found.append(result)
+                  if result and not any(x["code"] == result["code"] for x in found):
+                      found.append(result)
           found.sort(key=lambda x:int(x["code"]))
           missing=[{"code":c,"name":a,"searchName":e} for c,a,e in provinces if not any(x["code"]==c for x in found)]
           manifest={"source":"Wikimedia Commons","generated":"${{ github.run_id }}","totalProvinces":69,"downloadedCount":len(found),"images":found,"missing":missing}
