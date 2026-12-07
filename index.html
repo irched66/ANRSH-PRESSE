@@ -1667,6 +1667,11 @@ const form=document.getElementById("anrsh-google-search");if(form)form.addEventL
 (()=> {
  const boot=()=>{
   if(!document.body)return;
+  if(!document.getElementById("anrsh-single-robot-style")){
+   const style=document.createElement("style");style.id="anrsh-single-robot-style";
+   style.textContent="#anrsh-robot-float{display:none!important;visibility:hidden!important;pointer-events:none!important}";
+   document.head.appendChild(style);
+  }
   const panel=document.getElementById("anrshAssistantPanel");
   if(!panel)return;
   let robot=document.getElementById("anrshAssistantDraggable");
