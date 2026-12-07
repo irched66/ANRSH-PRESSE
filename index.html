@@ -399,9 +399,9 @@ body.night .anrsh-weekly-archive-tools input{background:#1b3029;color:#fff;borde
 
 <style id="anrsh-69-wilayas-style">
 #anrsh-69-wilayas{position:relative;isolation:isolate;min-height:clamp(220px,34vw,390px);display:flex;align-items:flex-end;overflow:hidden;background:linear-gradient(120deg,#102d35,#315b52);color:#fff}
-#anrsh-69-wilayas:before{content:"";position:absolute;inset:0;z-index:-2;background-image:var(--wilaya-image,linear-gradient(120deg,#102d35,#315b52));background-size:cover;background-position:center;transform:scale(1.025);transition:background-image .7s ease}
-#anrsh-69-wilayas:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#061a21c9,#061a2180 48%,#061a2130),linear-gradient(0deg,#061a21a8,transparent 75%)}
-#anrsh-69-wilayas .wilaya-inner{width:min(1160px,90%);margin:0 auto;padding:24px 0 25px;display:flex;align-items:end;justify-content:space-between;gap:18px}
+#anrsh-69-wilayas:before{content:"";position:absolute;inset:0;z-index:0;background-image:var(--wilaya-image,linear-gradient(120deg,#102d35,#315b52));background-size:cover;background-position:center;transform:scale(1.025);transition:background-image .7s ease}
+#anrsh-69-wilayas:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#061a21c9,#061a2180 48%,#061a2130),linear-gradient(0deg,#061a21a8,transparent 75%)}
+#anrsh-69-wilayas .wilaya-inner{position:relative;z-index:2;width:min(1160px,90%);margin:0 auto;padding:24px 0 25px;display:flex;align-items:end;justify-content:space-between;gap:18px}
 #anrsh-69-wilayas .wilaya-kicker{font-size:12px;letter-spacing:2px;color:#ffd58c;font-weight:800}
 #anrsh-69-wilayas h2{font-size:clamp(28px,5vw,54px);line-height:1.2;margin:5px 0;color:#fff;text-shadow:0 2px 12px #0008}
 #anrsh-69-wilayas .wilaya-name-fr{font-size:clamp(14px,2vw,19px);color:#f5ead5;margin:0}
@@ -410,7 +410,7 @@ body.night .anrsh-weekly-archive-tools input{background:#1b3029;color:#fff;borde
 #anrsh-69-wilayas button{width:44px;height:44px;border:1px solid #fff9;border-radius:50%;background:#102d35c9;color:#fff;font-size:22px;cursor:pointer}
 #anrsh-69-wilayas button:focus-visible{outline:3px solid #ffd58c;outline-offset:3px}
 #anrsh-69-wilayas .wilaya-count{min-width:62px;text-align:center;font-size:13px;color:#fff;font-weight:700}
-#anrsh-69-wilayas .wilaya-credit{position:absolute;inset-inline-start:5%;top:12px;font-size:10px;color:#fff;background:#061a2177;padding:4px 8px;border-radius:6px}
+#anrsh-69-wilayas .wilaya-credit{position:absolute;z-index:3;inset-inline-start:5%;top:12px;font-size:10px;color:#fff;background:#061a2177;padding:4px 8px;border-radius:6px}
 #anrsh-69-wilayas .wilaya-credit a{color:#ffe0a4;text-decoration:underline}
 @media(max-width:600px){#anrsh-69-wilayas{min-height:230px}#anrsh-69-wilayas .wilaya-inner{width:92%;padding:22px 0 18px;align-items:flex-end}#anrsh-69-wilayas .wilaya-controls{gap:5px}#anrsh-69-wilayas button{width:40px;height:40px}#anrsh-69-wilayas .wilaya-count{min-width:48px;font-size:11px}#anrsh-69-wilayas .wilaya-credit{top:8px}}
 @media(prefers-reduced-motion:reduce){#anrsh-69-wilayas:before{transition:none}}
@@ -446,7 +446,7 @@ async function render(){
  const query=nameFr+" Algeria landmark monument landscape";
  const api="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(query)+"&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=1800&format=json&origin=*";
  try{
-  const response=await fetch(api,{mode:"cors",credentials:"omit",signal:AbortSignal.timeout(9000)});
+  const response=await fetch(api,{mode:"cors",credentials:"omit",cache:"force-cache"});
   if(!response.ok)throw new Error("Commons unavailable");
   const data=await response.json(),pages=Object.values(data.query?.pages||{}).filter(p=>p.imageinfo?.[0]?.thumburl||p.imageinfo?.[0]?.url);
   if(!pages.length)throw new Error("No image found");
