@@ -1530,73 +1530,88 @@ const form=document.getElementById("anrsh-google-search");if(form)form.addEventL
 
 
 <style>
-/* <!-- ANRSH-TOUCH-DRAG-ROBOT -->: move only the mascot image; keep its label and all other controls fixed */
-#anrshAssistantOpen > img{visibility:hidden!important}
-#anrshRobotDraggable{
- position:fixed;left:auto;top:auto;right:12px;bottom:72px;
- width:clamp(92px,15vw,142px);height:clamp(112px,18vw,164px);
- object-fit:contain;z-index:100000;cursor:grab;touch-action:none;
- user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 7px 9px #51290055);
+/* <!-- ANRSH-TOUCH-DRAG-ROBOT: the label and mascot move together as one control -->
+<style id="anrsh-touch-drag-robot-style">
+#anrshAssistantOpen{display:none!important}
+#anrshAssistantDraggable{
+ position:fixed;right:12px;bottom:72px;left:auto;top:auto;
+ z-index:100000;display:flex;flex-direction:column;align-items:center;gap:3px;
+ width:112px;padding:0;border:0;background:transparent;box-shadow:none;
+ cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+ -webkit-tap-highlight-color:transparent;
 }
-#anrshRobotDraggable.dragging{cursor:grabbing;filter:drop-shadow(0 9px 12px #0006)}
-@media(max-width:600px){#anrshRobotDraggable{width:96px;height:116px;right:8px;bottom:68px}}
+#anrshAssistantDraggable .anrsh-ask-bubble{
+ display:block;padding:6px 13px;border:1px solid #f2a34a;border-radius:18px;
+ background:linear-gradient(135deg,#17324d,#244b68);color:#fff;
+ font:bold 14px/1.2 system-ui,sans-serif;white-space:nowrap;
+ box-shadow:0 3px 10px #10283c55;pointer-events:none;
+}
+#anrshAssistantDraggable img{
+ display:block;width:100%;height:104px;object-fit:contain;
+ pointer-events:none;filter:drop-shadow(0 6px 8px #51290055);
+}
+#anrshAssistantDraggable.dragging{cursor:grabbing}
+#anrshAssistantDraggable.dragging .anrsh-ask-bubble{box-shadow:0 5px 14px #0005}
+@media(max-width:600px){
+ #anrshAssistantDraggable{width:92px;right:8px;bottom:68px}
+ #anrshAssistantDraggable img{height:88px}
+ #anrshAssistantDraggable .anrsh-ask-bubble{font-size:13px;padding:5px 11px}
+}
 </style>
 <script>
 (()=> {
- const button=document.getElementById('anrshAssistantOpen');
- const original=button&&button.querySelector('img');
- if(!button||!original||document.getElementById('anrshRobotDraggable')) return;
- const robot=original.cloneNode(true);
- robot.id='anrshRobotDraggable';
- robot.alt='روبوت ANRSH — اسحبه بإصبعك لتحريكه';
- robot.setAttribute('draggable','false');
- robot.setAttribute('role','button');
- robot.setAttribute('tabindex','0');
- robot.setAttribute('aria-label','اسحب الروبوت لتحريكه، أو اضغط لفتح المساعد');
- document.body.appendChild(robot);
- let dragging=false,moved=false,startX=0,startY=0,baseX=0,baseY=0;
+ const original=document.getElementById('anrshAssistantOpen');
+ if(!original||document.getElementById('anrshAssistantDraggable'))return;
+ const source=original.querySelector('img');
+ if(!source)return;
+ const control=document.createElement('button');
+ control.type='button';control.id='anrshAssistantDraggable';
+ control.setAttribute('aria-label','اسحب الروبوت وفقاعة اسألني معاً، أو اضغط لفتح المساعد');
+ control.innerHTML='<span class="anrsh-ask-bubble">اسألني</span>';
+ const mascot=source.cloneNode(true);
+ mascot.alt='روبوت ANRSH';
+ mascot.removeAttribute('id');
+ control.appendChild(mascot);
+ document.body.appendChild(control);
+ let dragging=false,moved=false,suppressClick=false,startX=0,startY=0,baseX=0,baseY=0;
  const clamp=(v,min,max)=>Math.min(Math.max(v,min),Math.max(min,max));
- const bounds=()=>({maxX:innerWidth-robot.offsetWidth,maxY:innerHeight-robot.offsetHeight});
- const down=e=>{
+ const bounds=()=>({maxX:Math.max(0,innerWidth-control.offsetWidth),maxY:Math.max(0,innerHeight-control.offsetHeight)});
+ control.addEventListener('pointerdown',e=>{
    if(e.pointerType==='mouse'&&e.button!==0)return;
-   const r=robot.getBoundingClientRect();
+   const r=control.getBoundingClientRect();
    dragging=true;moved=false;startX=e.clientX;startY=e.clientY;baseX=r.left;baseY=r.top;
-   robot.classList.add('dragging');robot.setPointerCapture(e.pointerId);e.preventDefault();
- };
- const move=e=>{
+   control.classList.add('dragging');
+   try{control.setPointerCapture(e.pointerId)}catch(_){}
+   e.preventDefault();
+ });
+ control.addEventListener('pointermove',e=>{
    if(!dragging)return;
    const dx=e.clientX-startX,dy=e.clientY-startY;
    if(Math.abs(dx)+Math.abs(dy)>5)moved=true;
    const b=bounds();
-   robot.style.left=clamp(baseX+dx,0,b.maxX)+'px';
-   robot.style.top=clamp(baseY+dy,0,b.maxY)+'px';
-   robot.style.right='auto';robot.style.bottom='auto';
+   control.style.left=clamp(baseX+dx,0,b.maxX)+'px';
+   control.style.top=clamp(baseY+dy,0,b.maxY)+'px';
+   control.style.right='auto';control.style.bottom='auto';
    e.preventDefault();
- };
- const up=()=>{
+ });
+ const finish=()=>{
    if(!dragging)return;
-   dragging=false;robot.classList.remove('dragging');
-   if(moved)robot.dataset.dragged='yes';
+   dragging=false;control.classList.remove('dragging');
+   if(moved){suppressClick=true;setTimeout(()=>{suppressClick=false},350)}
  };
- robot.addEventListener('pointerdown',down);
- robot.addEventListener('pointermove',move);
- robot.addEventListener('pointerup',up);
- robot.addEventListener('pointercancel',up);
- robot.addEventListener('click',e=>{
-   if(robot.dataset.dragged==='yes'){delete robot.dataset.dragged;e.preventDefault();e.stopPropagation();return;}
+ control.addEventListener('pointerup',finish);
+ control.addEventListener('pointercancel',finish);
+ control.addEventListener('click',e=>{
+   if(suppressClick){e.preventDefault();e.stopPropagation();return}
    const panel=document.getElementById('anrshAssistantPanel');
    if(panel)panel.classList.toggle('open');
  });
- robot.addEventListener('keydown',e=>{
-   if(e.key==='Enter'||e.key===' '){e.preventDefault();const panel=document.getElementById('anrshAssistantPanel');if(panel)panel.classList.toggle('open');}
- });
  addEventListener('resize',()=>{
-   const r=robot.getBoundingClientRect(),b=bounds();
-   robot.style.left=clamp(r.left,0,b.maxX)+'px';
-   robot.style.top=clamp(r.top,0,b.maxY)+'px';
-   robot.style.right='auto';robot.style.bottom='auto';
+   const r=control.getBoundingClientRect(),b=bounds();
+   control.style.left=clamp(r.left,0,b.maxX)+'px';
+   control.style.top=clamp(r.top,0,b.maxY)+'px';
+   control.style.right='auto';control.style.bottom='auto';
  });
 })();
 </script>
-
 </body></html>
