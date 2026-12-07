@@ -53,6 +53,16 @@ async function tableColumns(db, table) {
   return new Set((rows.results || []).map(row => row.name));
 }
 
+async function insertAvailable(db, table, values) {
+  const columns = await tableColumns(db, table);
+  const entries = Object.entries(values).filter(([name]) => columns.has(name));
+  if (!entries.length) throw new Error("No compatible columns found for " + table);
+  const names = entries.map(([name]) => `"${name}"`).join(",");
+  const placeholders = entries.map(() => "?").join(",");
+  return db.prepare(`INSERT INTO "${table}" (${names}) VALUES (${placeholders})`)
+    .bind(...entries.map(([, value]) => value)).run();
+}
+
 function chooseColumn(columns, candidates) {
   return candidates.find(name => columns.has(name)) || null;
 }
@@ -427,8 +437,11 @@ export default {
         const status=isChief(editor)&&p?.status==="published"?"published":"pending";
         const titleFr=clean(p?.title_fr,240)||null,titleEn=clean(p?.title_en,240)||null;
         const bodyFr=clean(p?.body_fr,20000)||null,bodyEn=clean(p?.body_en,20000)||null,category=clean(p?.category,80)||"news";
-        const ins=await env.DB.prepare("INSERT INTO articles(title,content,category,title_ar,title_fr,title_en,body_ar,body_fr,body_en,status,published_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)")
-          .bind(title,body,category,title,titleFr,titleEn,body,bodyFr,bodyEn,status==="pending"?"review":status,status==="published"?new Date().toISOString():null).run();
+        const ins=await insertAvailable(env.DB,"articles",{
+          title,content:body,category,title_ar:title,title_fr:titleFr,title_en:titleEn,
+          body_ar:body,body_fr:bodyFr,body_en:bodyEn,status,
+          published_at:status==="published"?new Date().toISOString():null
+        });
         const id=ins.meta.last_row_id,images=Array.isArray(p?.images)?p.images.slice(0,8):[];
         for(let i=0;i<images.length;i++){const u=clean(images[i]?.url,650000);const remote=/^https:\/\//i.test(u);const inline=/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(u)&&u.length<=650000;if(remote||inline)await env.DB.prepare("INSERT INTO article_images(article_id,image_url,alt_text,sort_order) VALUES(?,?,?,?)").bind(id,u,clean(images[i]?.alt,240),i).run();}
         return response({ok:true,id,status},201,origin);
@@ -437,7 +450,7 @@ export default {
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);if(!isChief(editor))return response({error:"اعتماد النشر من صلاحية رئيس التحرير فقط."},403,origin);
         const id=Number(url.pathname.split("/")[4]),p=await jsonBody(request),requestedStatus=["draft","pending","published","rejected"].includes(p?.status)?p.status:null;
         if(!requestedStatus)return response({error:"حالة المقال غير صالحة."},400,origin);
-        const status=requestedStatus==="pending"?"review":requestedStatus;
+        const status=requestedStatus;
         const result=await env.DB.prepare("UPDATE articles SET status=?,published_at=? WHERE id=?").bind(status,status==="published"?new Date().toISOString():null,id).run();
         return response({ok:true,changes:result.meta.changes||0},200,origin);
       }
@@ -445,8 +458,11 @@ export default {
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);if(!isChief(editor))return response({error:"هذه العملية من صلاحية رئيس التحرير فقط."},403,origin);
         const p=await jsonBody(request),ar=clean(p?.text_ar,500);if(!ar)return response({error:"النص العربي مطلوب."},400,origin);
         const fr=clean(p?.text_fr,500)||null,en=clean(p?.text_en,500)||null,active=p?.is_active===false?0:1;
-        const ins=await env.DB.prepare("INSERT INTO breaking_news(title,message,text_ar,text_fr,text_en,is_active,approved_by,status,approved_at) VALUES(?,?,?,?,?,?,?,?,?)")
-          .bind(ar,ar,ar,fr,en,active,active?editor.email:null,active?"approved":"draft",active?new Date().toISOString():null).run();
+        const ins=await insertAvailable(env.DB,"breaking_news",{
+          title:ar,message:ar,text_ar:ar,text_fr:fr,text_en:en,is_active:active,
+          approved_by:active?editor.email:null,status:active?"approved":"draft",
+          approved_at:active?new Date().toISOString():null
+        });
         return response({ok:true,id:ins.meta.last_row_id},201,origin);
       }
       if(/^\/api\/admin\/breaking-news\/\d+\/active$/.test(url.pathname)&&request.method==="PATCH"){
