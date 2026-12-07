@@ -1322,19 +1322,11 @@ setInterval(updateClock, 1000);
 <script id="ANRSH_SACRED_PLACES_BACKGROUND_ROTATOR">
 /* ANRSH PRESSE — خلفيات الجمعية الجهوية تتبدل كل 10 دقائق */
 (function(){
-  const base="https://raw.githubusercontent.com/irched66/ANRSH/main/assets/regional-offices/";
   const scenes=[
-    {label:"مكتب الجزائر",url:base+"ALGIERS.jpg"},
-    {label:"مكتب بجاية",url:base+"BEJAIA.jpg"},
-    {label:"مكتب بسكرة",url:base+"BISKRA.webp"},
-    {label:"مكتب المنيعة",url:base+"EL_MENIAA.jpg"},
-    {label:"مكتب الأغواط",url:base+"LAGHOUAT.jpg"},
-    {label:"مكتب وادي سوف",url:base+"OUED_SOUF.jpg"},
-    {label:"مكتب سكيكدة",url:base+"SKIKDA.jpg"},
-    {label:"مكتب تيميمون",url:base+"TIMIMOUN.jpg"},
-    {label:"الزليج الجزائري",url:"./assets/Gemini_Generated_Image_u5wea4u5wea4u5we.jpeg?v=20261206-3"},
-    {label:"زليج ANRSH",url:"./assets/anrsh-zellige.svg?v=20261206-4"},
-    {label:"خلفية ANRSH الفنية",url:"./assets/anrsh-background.svg?v=20261206-4"}
+    {label:"الزليج الجزائري",url:"./assets/Gemini_Generated_Image_u5wea4u5wea4u5we.jpeg?v=20261207-5"},
+    {label:"زليج ANRSH",url:"./assets/anrsh-zellige.svg?v=20261207-5"},
+    {label:"خلفية ANRSH الفنية",url:"./assets/anrsh-background.svg?v=20261207-5"},
+    {label:"غلاف المجلة الفني",url:"./assets/issue-01-cover.svg?v=20261207-5"}
   ];
   const ROTATION_MS=10*60*1000;
   const overlay="linear-gradient(rgba(244,242,235,.70),rgba(244,242,235,.70)),";
@@ -1555,12 +1547,14 @@ const duas=[
 {ar:"حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ",fr:"Allah nous suffit ; Il est le meilleur Garant.",en:"Allah is sufficient for us, and He is the best Disposer of affairs.",src:"سورة آل عمران، الآية 173"},
 {ar:"اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",fr:"Ô Allah, aide-moi à T’évoquer, à Te remercier et à T’adorer de la meilleure manière.",en:"O Allah, help me remember You, thank You, and worship You well.",src:"سنن أبي داود والنسائي"}
 ];
-const now=new Date(),day=Math.floor((now-new Date(now.getFullYear(),0,0))/86400000),dua=duas[day%duas.length];
-const text=document.getElementById("dailyDuaText"),source=document.getElementById("dailyDuaSource");
-function render(lang){if(text){text.textContent=dua[lang]||dua.ar;text.lang=lang;text.dir=lang==="ar"?"rtl":"ltr";}if(source)source.textContent=dua.src;}
-render("ar");
-document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>render(b.dataset.lang||"ar")));
-const copy=document.getElementById("dailyDuaCopy");if(copy)copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(dua.ar);copy.textContent="✓ تم النسخ";}catch(e){copy.textContent="حدد الدعاء لنسخه";}});
+const now=new Date(),day=Math.floor((now-new Date(now.getFullYear(),0,0))/86400000);
+let duaIndex=day%duas.length,currentLang="ar";
+const text=document.getElementById("dailyDuaText"),source=document.getElementById("dailyDuaSource"),copy=document.getElementById("dailyDuaCopy");
+function render(){const dua=duas[duaIndex];if(text){text.textContent=dua[currentLang]||dua.ar;text.lang=currentLang;text.dir=currentLang==="ar"?"rtl":"ltr";}if(source)source.textContent=dua.src;if(copy){const labels={ar:"نسخ الدعاء",fr:"Copier l’invocation",en:"Copy supplication"};copy.textContent=labels[currentLang]||labels.ar;}}
+render();
+document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{currentLang=b.dataset.lang||"ar";render();}));
+window.setInterval(()=>{duaIndex=(duaIndex+1)%duas.length;render();},10*60*1000);
+if(copy)copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(duas[duaIndex].ar);copy.textContent="✓ تم النسخ";}catch(e){copy.textContent="حدد الدعاء لنسخه";}});
 const form=document.getElementById("anrsh-google-search");if(form)form.addEventListener("submit",e=>{e.preventDefault();const q=document.getElementById("anrshGoogleQuery").value.trim();if(q)window.open("https://www.google.com/search?q="+encodeURIComponent(q),"_blank","noopener,noreferrer");});
 })();
 </script>
@@ -1596,8 +1590,6 @@ const form=document.getElementById("anrsh-google-search");if(form)form.addEventL
 <script id="anrsh-touch-drag-robot">(()=>{})();</script>
 
 \n<style id="anrsh-compact-comments-and-visible-robot">\n.reader-comments-bottom{padding:10px 5%!important;margin:12px auto!important;background:transparent!important;border:0!important;box-shadow:none!important}.reader-comments-fold{max-width:1100px;margin:0 auto;border:1px solid #d5b66f;border-radius:12px;background:#fff;box-shadow:0 4px 14px #193d2c12;overflow:hidden}.reader-comments-fold summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:10px 16px;cursor:pointer;list-style:none;color:#17324d;font-weight:800}.reader-comments-fold summary::-webkit-details-marker{display:none}.reader-comments-fold summary:after{content:"＋";font-size:22px;color:#b9822c}.reader-comments-fold[open] summary:after{content:"−"}.reader-comments-fold summary small{font-weight:500;color:#647383}.reader-comments-content{padding:0 16px 16px}.reader-comments-content .hint{font-size:13px;color:#647383;margin:5px 0 10px}body.night .reader-comments-fold{background:#1b2b24;border-color:#d5b66f}body.night .reader-comments-fold summary{color:#ffbd72}\n#anrshAssistantDraggable{bottom:18px!important;right:12px!important;z-index:2147483000!important;animation:anrsh-robot-float 2.8s ease-in-out infinite;box-shadow:0 6px 22px #10283c35!important}#anrshAssistantDraggable img{width:84px!important;height:84px!important}#anrshAssistantDraggable .anrsh-ask-bubble{font-size:17px!important;padding:8px 14px!important}@keyframes anrsh-robot-float{0%,100%{margin-bottom:0}50%{margin-bottom:7px}}@media(prefers-reduced-motion:reduce){#anrshAssistantDraggable{animation:none}}\n</style>\n<script src="./assets/anrsh-robot-comments-2027.js?v=20261207-5" defer></script>
-<script src="./assets/anrsh-visual-rotation-2027.js?v=20261207-1" defer></script>
-
 <style id="anrsh-living-robot-v1">
 #anrshAssistantDraggable{
  position:fixed!important;right:14px!important;bottom:16px!important;top:auto!important;left:auto!important;
