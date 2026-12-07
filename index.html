@@ -33,6 +33,22 @@ footer{background:#0b2821;color:#e7eee8;text-align:center;padding:28px 5%;margin
 .daily-dua .dua-pill{border:1px solid #e6cc87a8;border-radius:30px;padding:4px 12px;background:#071f1a55}
 .daily-dua .dua-progress{height:3px;background:#ffffff35;border-radius:8px;margin-top:16px;overflow:hidden}.daily-dua .dua-progress span{display:block;height:100%;width:100%;background:#e4c77b;transform-origin:right;animation:duaCountdown 600s linear infinite}@keyframes duaCountdown{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @media(prefers-reduced-motion:reduce){.daily-dua,.daily-dua .dua-progress span{transition:none;animation:none}}
+
+/* Draggable ANRSH helper robot */
+#anrshFloatingRobot{position:fixed;z-index:80;right:18px;bottom:22px;display:flex;align-items:center;gap:8px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;max-width:calc(100vw - 24px);filter:drop-shadow(0 6px 12px #102f2840)}
+#anrshFloatingRobot.dragging{cursor:grabbing;filter:drop-shadow(0 10px 18px #102f2860)}
+#anrshFloatingRobot .robot-bubble{background:#fff;color:#10372e;border:1px solid #d5b66f;border-radius:16px 16px 4px 16px;padding:7px 12px;font-weight:bold;font-size:14px;white-space:nowrap;box-shadow:0 3px 12px #0002}
+#anrshFloatingRobot .robot-body{width:66px;height:72px;position:relative;display:grid;place-items:center;border-radius:22px 22px 18px 18px;border:2px solid #d5b66f;background:linear-gradient(145deg,#f9fbfa,#c9d8d3);box-shadow:inset 0 -7px 0 #9bb6ac,0 4px 12px #0002;animation:anrshRobotFloat 2.8s ease-in-out infinite}
+#anrshFloatingRobot .robot-face{width:48px;height:36px;border-radius:13px;background:#123c36;border:2px solid #d5b66f;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:inset 0 0 9px #0008}
+#anrshFloatingRobot .robot-eye{width:7px;height:9px;border-radius:50%;background:#78f5df;box-shadow:0 0 8px #78f5df}
+#anrshFloatingRobot .robot-antenna{position:absolute;top:-12px;width:3px;height:12px;background:#d5b66f;border-radius:4px}
+#anrshFloatingRobot .robot-antenna:after{content:"";position:absolute;top:-5px;left:-3px;width:9px;height:9px;border-radius:50%;background:#d5b66f;box-shadow:0 0 8px #d5b66f}
+#anrshFloatingRobot .robot-arm{position:absolute;right:-8px;top:31px;width:13px;height:25px;border-radius:9px;background:#d7e3de;border:2px solid #b89a51;transform-origin:top center;animation:anrshRobotWave 1.8s ease-in-out infinite}
+#anrshFloatingRobot .robot-foot{position:absolute;bottom:-7px;width:13px;height:9px;border-radius:0 0 6px 6px;background:#b6c9c1;border:1px solid #b89a51}
+#anrshFloatingRobot .robot-foot.left{left:13px}#anrshFloatingRobot .robot-foot.right{right:13px}
+@keyframes anrshRobotFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes anrshRobotWave{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(28deg)}}
+@media(prefers-reduced-motion:reduce){#anrshFloatingRobot *{animation:none!important}}
 </style></head>
 <body>
 <div class="top"><div><b>ANRSH</b> · <span data-ar="الجمعية الوطنية لمتقاعدي سوناطراك" data-fr="Association Nationale des Retraités de Sonatrach" data-en="National Association of Sonatrach Retirees">الجمعية الوطنية لمتقاعدي سوناطراك</span></div><div class="langs"><button class="active" data-lang="ar">العربية</button><button data-lang="fr">FR</button><button data-lang="en">EN</button></div></div>
@@ -174,4 +190,8 @@ document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",(
 
 
 let installPrompt;const installBtn=document.getElementById("installBtn");window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;installBtn.style.display="block"});installBtn.addEventListener("click",async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null}else{alert(document.documentElement.lang==="ar"?"من قائمة Chrome ⋮ اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».":"Open Chrome menu ⋮ and choose Install app or Add to Home screen.")}});if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("Service worker registration failed:",err)));
-</script></body></html>
+</script><div id="anrshFloatingRobot" role="group" aria-label="روبوت ANRSH قابل للتحريك بالإصبع" title="اسحب الروبوت بإصبعك إلى أي مكان"><span class="robot-bubble">اسألني!</span><div class="robot-body" aria-hidden="true"><span class="robot-antenna"></span><span class="robot-face"><i class="robot-eye"></i><i class="robot-eye"></i></span><span class="robot-arm"></span><i class="robot-foot left"></i><i class="robot-foot right"></i></div></div>
+
+// تحريك روبوت المجلة بحرية باللمس أو الفأرة مع إبقاء فقاعة «اسألني» ملازمة له
+(function(){const robot=document.getElementById("anrshFloatingRobot");if(!robot)return;let active=false,dx=0,dy=0,moved=false;robot.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;const r=robot.getBoundingClientRect();active=true;moved=false;dx=e.clientX-r.left;dy=e.clientY-r.top;robot.classList.add("dragging");robot.style.left=r.left+"px";robot.style.top=r.top+"px";robot.style.right="auto";robot.style.bottom="auto";try{robot.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});robot.addEventListener("pointermove",e=>{if(!active)return;const x=Math.max(6,Math.min(window.innerWidth-robot.offsetWidth-6,e.clientX-dx));const y=Math.max(6,Math.min(window.innerHeight-robot.offsetHeight-6,e.clientY-dy));if(Math.abs(e.movementX)+Math.abs(e.movementY)>1)moved=true;robot.style.left=x+"px";robot.style.top=y+"px"});function stop(){if(!active)return;active=false;robot.classList.remove("dragging")}robot.addEventListener("pointerup",stop);robot.addEventListener("pointercancel",stop);window.addEventListener("resize",()=>{if(!robot.style.left)return;const r=robot.getBoundingClientRect();robot.style.left=Math.max(6,Math.min(innerWidth-r.width-6,r.left))+"px";robot.style.top=Math.max(6,Math.min(innerHeight-r.height-6,r.top))+"px"});})();
+</body></html>
