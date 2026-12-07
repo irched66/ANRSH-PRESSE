@@ -378,7 +378,23 @@ video{display:block;width:100%;max-height:72vh;background:#000;border-radius:12p
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
-</head>
+<style id="anrsh-weekly-archive-style">
+.anrsh-weekly-archive-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}
+.anrsh-weekly-archive-tools input{flex:1;min-width:190px;padding:12px 14px;border:1px solid #d9d1c0;border-radius:11px;background:#fff;color:#17324d;font:inherit}
+.anrsh-weekly-archive-tools span{font-size:12px;color:var(--muted)}
+.anrsh-weekly-archive-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.anrsh-weekly-issue{min-width:0;padding:16px;border:1px solid #e3d5c3;border-radius:15px;background:var(--white,#fff);box-shadow:0 5px 18px #17324d0a}
+.anrsh-weekly-issue h3{margin:5px 0 8px;color:var(--g);font-size:18px}
+.anrsh-weekly-issue p{margin:0 0 12px;color:var(--muted);font-size:13px}
+.anrsh-weekly-issue small{color:#b2762e;font-weight:800}
+.anrsh-weekly-issue-actions{display:flex;gap:8px;flex-wrap:wrap}
+.anrsh-weekly-issue-actions button{min-height:42px;padding:9px 13px;border:1px solid #d6b77b;border-radius:9px;background:#17324d;color:#fff;font:700 12px Tahoma,Arial,sans-serif;cursor:pointer}
+.anrsh-weekly-issue-actions button.secondary{background:#fff;color:#17324d}
+body.night .anrsh-weekly-issue{background:#182a39;border-color:#405364}
+body.night .anrsh-weekly-issue h3{color:#f2d99a}
+body.night .anrsh-weekly-archive-tools input{background:#1b3029;color:#fff;border-color:#40564b}
+@media(max-width:650px){.anrsh-weekly-archive-grid{grid-template-columns:1fr}.anrsh-weekly-archive-tools input{flex-basis:100%}}
+</style></head>
 <body>
 <div class="top"><div><b>ANRSH</b> · الجمعية الوطنية لمتقاعدي سوناطراك</div></div>
 <section class="anrsh-2027" id="anrsh-2027-countdown" aria-label="العد التنازلي لعام 2027">
@@ -692,7 +708,12 @@ video{display:block;width:100%;max-height:72vh;background:#000;border-radius:12p
 </section>
 <section class="section" id="photo-gallery"><div class="head"><h2 data-ar="📷 معرض صور المجلة" data-fr="📷 Galerie photos du magazine" data-en="📷 Magazine photo gallery">📷 معرض صور المجلة</h2><small data-ar="صور المقالات والأنشطة المنشورة والمعتمدة" data-fr="Photos des articles et activités publiés et validés" data-en="Photos from approved articles and activities">صور المقالات والأنشطة المنشورة والمعتمدة</small></div><div id="magazinePhotoGallery" class="grid" aria-live="polite"><p class="hint" data-ar="جارٍ تحميل صور المجلة..." data-fr="Chargement des photos du magazine..." data-en="Loading magazine photos...">جارٍ تحميل صور المجلة...</p></div></section>
 <section class="section" id="anrsh-tv"><div class="head"><h2 data-ar="🎬 مكتبة فيديوهات ANRSH TV" data-fr="🎬 Bibliothèque vidéo ANRSH TV" data-en="🎬 ANRSH TV Video Library">🎬 ANRSH TV – فضاء الفيديوهات</h2><small data-ar="مشاهدة التغطيات واللقاءات والأنشطة المصورة داخل المجلة" data-fr="Reportages, rencontres et activités à regarder dans le magazine" data-en="Watch reports, meetings and activities inside the magazine">مشاهدة التغطيات واللقاءات والأنشطة المصورة داخل المجلة</small></div><div class="anrsh-video-row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;align-items:start;margin-bottom:14px"><div id="anrshVideoFeatured" class="card" aria-live="polite" style="margin-bottom:14px"><div style="font-size:13px;font-weight:700;color:#9b742b" data-ar="⭐ الفيديو الرئيسي على واجهة المجلة" data-fr="⭐ Vidéo à la une du magazine" data-en="⭐ Featured video on the magazine homepage">⭐ الفيديو الرئيسي على واجهة المجلة</div><p class="hint" data-ar="يُخصص هذا المكان لفيديوهات أنشطة الجمعية الوطنية لمتقاعدي سوناطراك ANRSH PRESSE." data-fr="Cet espace présente les activités et les initiatives de l’ANRSH." data-en="This space presents ANRSH association activities and initiatives.">يُخصص هذا المكان لفيديوهات أنشطة الجمعية الوطنية لمتقاعدي سوناطراك ANRSH PRESSE.</p><div id="anrshVideoFeaturedPlayer" style="margin-top:10px"><p class="hint">ارفع فيديو أنشطة الجمعية من لوحة رئيس التحرير ليظهر هنا أولاً.</p></div></div><button type="button" id="anrshVideosToggle" class="btn" aria-expanded="false" aria-controls="anrshVideoFolder" style="margin:8px 0 14px" data-ar="📁 مشاهدة جميع الفيديوهات" data-fr="📁 Voir toutes les vidéos" data-en="📁 View all videos">📁 مشاهدة جميع الفيديوهات</button></div><div id="anrshVideoFolder" hidden><div class="head"><h3 data-ar="📂 مكتبة فيديوهات ANRSH TV" data-fr="📂 Bibliothèque vidéo ANRSH TV" data-en="📂 ANRSH TV video library">📂 مكتبة فيديوهات ANRSH TV</h3></div><div id="anrshVideoGallery" class="grid" aria-live="polite"></div></div></section>
-<section class="section" id="library"><div class="head"><h2 data-ar="مكتبة المجلة وأرشيف الأعداد" data-fr="Bibliothèque et archives" data-en="Magazine Library and Archive">مكتبة المجلة وأرشيف الأعداد</h2><small data-ar="إصدارات المجلة الرسمية" data-fr="Éditions officielles du magazine" data-en="Official magazine editions">إصدارات المجلة الرسمية</small></div><div class="feature-grid"><article class="feature-card"><span class="label">ANRSH PRESSE</span><h3 data-ar="العدد الافتتاحي" data-fr="Numéro inaugural" data-en="Launch issue">العدد الافتتاحي</h3><p data-ar="العدد 01 · ديسمبر 2026. يُضاف ملف PDF القابل للتحميل فور اعتماد النسخة النهائية وإتاحتها." data-fr="N° 01 · Décembre 2026. Le PDF sera disponible après validation de l’édition finale." data-en="Issue 01 · December 2026. The PDF will be available once the final edition is approved.">العدد 01 · ديسمبر 2026. يُضاف ملف PDF القابل للتحميل فور اعتماد النسخة النهائية وإتاحتها.</p><span class="issue" data-ar="قيد الإعداد" data-fr="En préparation" data-en="In preparation">قيد الإعداد</span></article><article class="feature-card"><h3 data-ar="الأعداد السابقة" data-fr="Anciens numéros" data-en="Previous issues">الأعداد السابقة</h3><p data-ar="سيُحفظ كل عدد منشور في أرشيف دائم مرتب حسب السنة ورقم الإصدار." data-fr="Chaque numéro publié sera conservé dans des archives classées par année et édition." data-en="Every published issue will be kept in a permanent archive organized by year and issue number.">سيُحفظ كل عدد منشور في أرشيف دائم مرتب حسب السنة ورقم الإصدار.</p></article></div></section><section class="section" id="cnr"><div class="head"><h2 data-t="cnrTitle">خدمات الصندوق الوطني للتقاعد CNR</h2><small data-t="cnrSub">معلومات وتوجيه لفائدة المتقاعدين وذوي الحقوق</small></div><div class="card"><span class="label" data-t="official">رسالة رسمية</span><h3 data-t="cnrCardTitle">الصندوق الوطني للتقاعد</h3><p data-t="cnrDesc">فضاء للتوجيه نحو المعلومات والإعلانات والخدمات المنشورة عبر صفحة الصندوق الوطني للتقاعد، لفائدة متقاعدي ومتقاعدات سوناطراك وذوي الحقوق.</p><p style="margin-top:14px"><a class="btn" href="https://www.facebook.com/share/1Ve3drcyQz/" target="_blank" rel="noopener noreferrer" data-t="cnrLink">زيارة صفحة CNR على فيسبوك</a></p></div></section>
+<section class="section" id="library" aria-labelledby="weeklyArchiveTitle">
+<div class="head"><h2 id="weeklyArchiveTitle" data-ar="أرشيف المجلة والأعداد الأسبوعية" data-fr="Archives des numéros hebdomadaires" data-en="Weekly Magazine Archive">أرشيف المجلة والأعداد الأسبوعية</h2><small data-ar="قراءة الأعداد المنشورة وحفظها بصيغة PDF" data-fr="Lire les numéros publiés et les enregistrer en PDF" data-en="Read published issues and save them as PDF">قراءة الأعداد المنشورة وحفظها بصيغة PDF</small></div>
+<p class="hint" data-ar="يُرتّب الأرشيف المقالات المنشورة حسب أسبوع النشر. افتح العدد للقراءة، ثم اختر «طباعة / حفظ PDF» واحفظه على جهازك." data-fr="Les articles publiés sont classés par semaine. Ouvrez un numéro pour le lire, puis choisissez « Imprimer / Enregistrer en PDF »." data-en="Published articles are grouped by publication week. Open an issue to read it, then choose Print / Save as PDF.">يُرتّب الأرشيف المقالات المنشورة حسب أسبوع النشر. افتح العدد للقراءة، ثم اختر «طباعة / حفظ PDF» واحفظه على جهازك.</p>
+<div class="anrsh-weekly-archive-tools"><input id="weeklyArchiveSearch" type="search" placeholder="ابحث في الأعداد الأسبوعية…" aria-label="البحث في أرشيف المجلة"><span id="weeklyArchiveCount" aria-live="polite">جارٍ تحميل الأرشيف…</span></div>
+<div id="weeklyArchiveList" class="anrsh-weekly-archive-grid" aria-live="polite"><p class="hint">يتم تحميل الأعداد المنشورة…</p></div>
+</section><section class="section" id="cnr"><div class="head"><h2 data-t="cnrTitle">خدمات الصندوق الوطني للتقاعد CNR</h2><small data-t="cnrSub">معلومات وتوجيه لفائدة المتقاعدين وذوي الحقوق</small></div><div class="card"><span class="label" data-t="official">رسالة رسمية</span><h3 data-t="cnrCardTitle">الصندوق الوطني للتقاعد</h3><p data-t="cnrDesc">فضاء للتوجيه نحو المعلومات والإعلانات والخدمات المنشورة عبر صفحة الصندوق الوطني للتقاعد، لفائدة متقاعدي ومتقاعدات سوناطراك وذوي الحقوق.</p><p style="margin-top:14px"><a class="btn" href="https://www.facebook.com/share/1Ve3drcyQz/" target="_blank" rel="noopener noreferrer" data-t="cnrLink">زيارة صفحة CNR على فيسبوك</a></p></div></section>
 <section class="section" id="editor">
 <div class="admin"><div><h3 data-t="editorTitle">فضاء رئيس التحرير</h3><div class="hint">دخول آمن للمخولين، مع مراجعة واعتماد قبل النشر.</div></div><button class="btn" id="loginOpen">دخول رئيس التحرير</button></div>
 <div id="editorPanel" class="card" style="display:none;margin-top:14px">
@@ -944,10 +965,74 @@ function applyNationalMediaFilters(){
  target.querySelectorAll(".article-card").forEach(card=>{const show=(category==="all"||card.dataset.category===category)&&(!query||(card.dataset.search||"").includes(query));card.hidden=!show;if(show)visible++;});
  const count=document.getElementById("nationalMediaCount");if(count){const lang=document.documentElement.lang||"ar";count.textContent=lang==="fr"?(visible+" actualité(s) affichée(s)"):lang==="en"?(visible+" news item(s) shown"):(visible+" خبر(اً) معروضاً");}
 }
+function anrshWeekKey(value){
+ const d=new Date(value);if(Number.isNaN(d.getTime()))return "undated";
+ const date=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+ const day=(date.getUTCDay()+6)%7;date.setUTCDate(date.getUTCDate()-day+3);
+ const first=new Date(Date.UTC(date.getUTCFullYear(),0,4));
+ const week=1+Math.round(((date-first)/86400000-3+((first.getUTCDay()+6)%7))/7);
+ return date.getUTCFullYear()+"-W"+String(week).padStart(2,"0");
+}
+function anrshEscapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function anrshBuildWeeklyArchive(rows,language){
+ const box=document.getElementById("weeklyArchiveList"),count=document.getElementById("weeklyArchiveCount"),search=document.getElementById("weeklyArchiveSearch");
+ if(!box)return;
+ const groups=new Map();
+ (rows||[]).forEach(article=>{
+  const rawDate=article.published_at||article.created_at||article.date||"";
+  const key=anrshWeekKey(rawDate);
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(article);
+ });
+ const issues=[...groups.entries()].sort((a,b)=>b[0].localeCompare(a[0]));
+ const labels={ar:{issue:"العدد الأسبوعي",articles:"مقال منشور",read:"قراءة العدد",pdf:"طباعة / حفظ PDF",empty:"لا توجد أعداد منشورة في الأرشيف حالياً.",count:n=>n+" عدد أسبوعي"},fr:{issue:"Numéro hebdomadaire",articles:"article(s) publié(s)",read:"Lire le numéro",pdf:"Imprimer / Enregistrer en PDF",empty:"Aucun numéro publié pour le moment.",count:n=>n+" numéro(s)"},en:{issue:"Weekly issue",articles:"published article(s)",read:"Read issue",pdf:"Print / Save PDF",empty:"No published issues are available yet.",count:n=>n+" weekly issue(s)"}};
+ const t=labels[language]||labels.ar;
+ const render=()=>{
+  const q=(search?.value||"").trim().toLocaleLowerCase();
+  box.replaceChildren();let shown=0;
+  issues.forEach(([key,items])=>{
+   const title=key==="undated"?(language==="fr"?"Articles sans date":language==="en"?"Undated articles":"مواد غير مؤرخة"):t.issue+" · "+key;
+   const searchable=(title+" "+items.map(a=>apiText(a,["title_"+language,"title","title_ar","headline"])).join(" ")).toLocaleLowerCase();
+   if(q&&!searchable.includes(q))return;
+   shown++;
+   const card=document.createElement("article");card.className="anrsh-weekly-issue";
+   const meta=document.createElement("small");meta.textContent=key==="undated"?(language==="ar"?"تحتاج إلى تاريخ نشر":"Date not supplied"):(language==="ar"?"أرشيف أسبوع النشر":"Publication week");
+   const h=document.createElement("h3");h.textContent=title;
+   const p=document.createElement("p");p.textContent=items.length+" "+t.articles;
+   const actions=document.createElement("div");actions.className="anrsh-weekly-issue-actions";
+   const read=document.createElement("button");read.type="button";read.textContent=t.read;read.addEventListener("click",()=>anrshOpenWeeklyIssue(items,title,language,false));
+   const pdf=document.createElement("button");pdf.type="button";pdf.className="secondary";pdf.textContent=t.pdf;pdf.addEventListener("click",()=>anrshOpenWeeklyIssue(items,title,language,true));
+   actions.append(read,pdf);card.append(meta,h,p,actions);box.append(card);
+  });
+  if(!shown){const p=document.createElement("p");p.className="hint";p.textContent=issues.length?t.empty.replace("لا توجد أعداد منشورة في الأرشيف حالياً.","لا توجد نتائج مطابقة للبحث."):t.empty;box.append(p);}
+  if(count)count.textContent=t.count(shown);
+ };
+ if(search&&!search.dataset.bound){search.addEventListener("input",render);search.dataset.bound="1";}
+ render();
+}
+function anrshOpenWeeklyIssue(items,title,language,printNow){
+ const w=window.open("","_blank");if(!w){alert(language==="ar"?"يرجى السماح بالنوافذ المنبثقة لفتح العدد.":"Please allow pop-ups to open the issue.");return;}
+ const dir=language==="ar"?"rtl":"ltr";
+ const heading=anrshEscapeHTML(title);
+ const body=items.map(a=>{
+  const articleTitle=anrshEscapeHTML(apiText(a,["title_"+language,"title","title_ar","headline"])||"مقال من المجلة");
+  const content=anrshEscapeHTML(apiText(a,["body_"+language,"content_"+language,"content","body","excerpt","summary"])).replace(/\r?\n/g,"<br>");
+  const date=anrshEscapeHTML(a.published_at||a.created_at||a.date||"");
+  const photos=normalizeGalleryImages(a.images);
+  if(!photos.length&&(a.image_url||a.image))photos.push({url:a.image_url||a.image,alt:articleTitle});
+  const image=photos[0]?.url?'<img src="'+anrshEscapeHTML(photos[0].url)+'" alt="'+articleTitle+'">':"";
+  return '<article><h2>'+articleTitle+'</h2><small>'+date+'</small>'+image+'<p>'+content+'</p></article>';
+ }).join("");
+ const html='<!doctype html><html lang="'+anrshEscapeHTML(language)+'" dir="'+dir+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+heading+' | ANRSH MAGAZINE</title><style>body{font-family:Tahoma,Arial,sans-serif;line-height:1.9;color:#172b3a;max-width:850px;margin:25px auto;padding:0 18px}header{text-align:center;border-bottom:3px solid #d88a32;padding:15px 0 22px}h1{color:#17324d;font-size:27px}header p,small{color:#657383}article{padding:18px 0;border-bottom:1px solid #ddd;break-inside:avoid}article h2{font-size:20px;color:#17324d}article img{display:block;max-width:100%;max-height:420px;object-fit:contain;margin:14px auto}article p{white-space:normal}@media print{body{margin:0 auto}header{break-after:avoid}a{color:inherit}}.actions{text-align:center;margin:18px}.actions button{padding:12px 18px;background:#17324d;color:white;border:0;border-radius:8px;font:700 14px Tahoma;cursor:pointer}@media print{.actions{display:none}}</style></head><body><header><strong>ANRSH PRESSE</strong><h1>'+heading+'</h1><p>الجمعية الوطنية لمتقاعدي سوناطراك · المكتب الوطني</p></header><div class="actions"><button onclick="window.print()">'+(language==="fr"?"Imprimer / Enregistrer en PDF":language==="en"?"Print / Save as PDF":"طباعة / حفظ بصيغة PDF")+'</button></div>'+body+'</body></html>';
+ w.document.open();w.document.write(html);w.document.close();
+ if(printNow)w.addEventListener("load",()=>setTimeout(()=>w.print(),350),{once:true});
+}
 async function loadLiveArticles(){
  const target=document.getElementById("liveArticles");if(!target)return;const language=document.documentElement.lang||"ar";
  try{const res=await fetch(ANRSH_API+"/api/articles?lang="+encodeURIComponent(language),{headers:apiHeaders});if(!res.ok)throw new Error("articles "+res.status);
- const data=await res.json(),rows=Array.isArray(data.articles)?data.articles:[];renderMagazinePhotoGallery(rows,language);const coverPool=rows.flatMap(a=>{const list=normalizeGalleryImages(a.images);if(!list.length&&(a.image_url||a.image))list.push({url:a.image_url||a.image,alt:a.title_ar||a.title||"صورة من المجلة"});return list.map(x=>({url:x.url,alt:x.alt||a.title_ar||a.title||"صورة من المجلة"}));});setCoverPhotos(coverPool);target.replaceChildren();
+ const data=await res.json(),rows=Array.isArray(data.articles)?data.articles:[];anrshBuildWeeklyArchive(rows,language);renderMagazinePhotoGallery(rows,language);const coverPool=rows.flatMap(a=>{const list=normalizeGalleryImages(a.images);if(!list.length&&(a.image_url||a.image))list.push({url:a.image_url||a.image,alt:a.title_ar||a.title||"صورة من المجلة"});return list.map(x=>({url:x.url,alt:x.alt||a.title_ar||a.title||"صورة من المجلة"}));});setCoverPhotos(coverPool);target.replaceChildren();
  const categorySelect=document.getElementById("nationalMediaCategory");if(categorySelect){const previous=categorySelect.value;categorySelect.replaceChildren();const all=document.createElement("option");all.value="all";all.textContent=language==="fr"?"Toutes les catégories":language==="en"?"All categories":"كل التصنيفات";categorySelect.append(all);const categories=[...new Set(rows.map(a=>String(a.category||a.section||"other").trim()).filter(Boolean))];categories.forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=categoryLabel(value,language);categorySelect.append(option);});if(categories.includes(previous))categorySelect.value=previous;}
  rows.forEach(a=>{const title=apiText(a,["title_"+language,"title","title_ar","headline"])||"خبر من المجلة";const body=apiText(a,["body_"+language,"content_"+language,"content","body","excerpt","summary"]);const categoryRaw=String(a.category||a.section||"other");const category=categoryLabel(categoryRaw,language);const date=safeDate(a.published_at||a.created_at||a.date);const images=normalizeGalleryImages(a.images);const primaryImage=images[0]?.url||a.image_url||a.image||"";if(!images.length&&primaryImage)images.push({url:primaryImage,alt:title});const source=String(a.source_name||a.source||a.office_name||a.regional_office||"").trim();const wilaya=String(a.wilaya_name||a.wilaya||a.wilaya_name_ar||a.office_name||a.regional_office||"").trim();const card=document.createElement("article");card.className="card article-card";card.dataset.publishedAt=String(a.published_at||a.created_at||a.date||"");card.dataset.category=categoryRaw;card.dataset.search=[title,body,source,wilaya,category].join(" ").toLocaleLowerCase();
  const head=document.createElement("div");head.className="article-card-heading";const label=document.createElement("span");label.className="label";label.textContent=category;head.append(label);const arrow=document.createElement("button");arrow.type="button";arrow.className="article-arrow";arrow.textContent="←";arrow.setAttribute("aria-label",language==="ar"?"فتح المقال":language==="fr"?"Ouvrir l’article":"Open article");const open=()=>openArticlePage({title,body,category,date,primaryImage,images});arrow.addEventListener("click",open);head.append(arrow);card.append(head);
