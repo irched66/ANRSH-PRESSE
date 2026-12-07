@@ -35,7 +35,7 @@ footer{background:#0b2821;color:#e7eee8;text-align:center;padding:28px 5%;margin
 @media(prefers-reduced-motion:reduce){.daily-dua,.daily-dua .dua-progress span{transition:none;animation:none}}
 
 /* Draggable ANRSH helper robot */
-#anrshFloatingRobot{position:fixed;z-index:80;right:18px;bottom:22px;display:flex;align-items:center;gap:8px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;max-width:calc(100vw - 24px);filter:drop-shadow(0 6px 12px #102f2840)}
+#anrshFloatingRobot{position:fixed!important;z-index:99999!important;right:18px;bottom:22px;display:flex;align-items:center;gap:8px;touch-action:none!important;pointer-events:auto!important;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;cursor:grab;max-width:calc(100vw - 24px);filter:drop-shadow(0 6px 12px #102f2840);will-change:left,top;}
 #anrshFloatingRobot.dragging{cursor:grabbing;filter:drop-shadow(0 10px 18px #102f2860)}
 #anrshFloatingRobot .robot-bubble{background:#fff;color:#10372e;border:1px solid #d5b66f;border-radius:16px 16px 4px 16px;padding:7px 12px;font-weight:bold;font-size:14px;white-space:nowrap;box-shadow:0 3px 12px #0002}
 #anrshFloatingRobot .robot-body{width:66px;height:72px;position:relative;display:grid;place-items:center;border-radius:22px 22px 18px 18px;border:2px solid #d5b66f;background:linear-gradient(145deg,#f9fbfa,#c9d8d3);box-shadow:inset 0 -7px 0 #9bb6ac,0 4px 12px #0002;animation:anrshRobotFloat 2.8s ease-in-out infinite}
@@ -192,7 +192,44 @@ document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",(
 let installPrompt;const installBtn=document.getElementById("installBtn");window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;installBtn.style.display="block"});installBtn.addEventListener("click",async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null}else{alert(document.documentElement.lang==="ar"?"من قائمة Chrome ⋮ اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».":"Open Chrome menu ⋮ and choose Install app or Add to Home screen.")}});if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("Service worker registration failed:",err)));
 </script><div id="anrshFloatingRobot" role="group" aria-label="روبوت ANRSH قابل للتحريك بالإصبع" title="اسحب الروبوت بإصبعك إلى أي مكان"><span class="robot-bubble">اسألني!</span><div class="robot-body" aria-hidden="true"><span class="robot-antenna"></span><span class="robot-face"><i class="robot-eye"></i><i class="robot-eye"></i></span><span class="robot-arm"></span><i class="robot-foot left"></i><i class="robot-foot right"></i></div></div>
 <script>
-// تحريك روبوت المجلة بحرية باللمس أو الفأرة مع إبقاء فقاعة «اسألني» ملازمة له
-(function(){const robot=document.getElementById("anrshFloatingRobot");if(!robot)return;let active=false,dx=0,dy=0;robot.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;const r=robot.getBoundingClientRect();active=true;dx=e.clientX-r.left;dy=e.clientY-r.top;robot.classList.add("dragging");robot.style.left=r.left+"px";robot.style.top=r.top+"px";robot.style.right="auto";robot.style.bottom="auto";try{robot.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});robot.addEventListener("pointermove",e=>{if(!active)return;const x=Math.max(6,Math.min(window.innerWidth-robot.offsetWidth-6,e.clientX-dx));const y=Math.max(6,Math.min(window.innerHeight-robot.offsetHeight-6,e.clientY-dy));robot.style.left=x+"px";robot.style.top=y+"px"});function stop(){if(!active)return;active=false;robot.classList.remove("dragging")}robot.addEventListener("pointerup",stop);robot.addEventListener("pointercancel",stop);window.addEventListener("resize",()=>{if(!robot.style.left)return;const r=robot.getBoundingClientRect();robot.style.left=Math.max(6,Math.min(innerWidth-r.width-6,r.left))+"px";robot.style.top=Math.max(6,Math.min(innerHeight-r.height-6,r.top))+"px"});})();
+// تحريك الروبوت: التقاط السحب على مستوى النافذة مع دعم اللمس القديم
+(function(){
+ const robot=document.getElementById("anrshFloatingRobot"); if(!robot)return;
+ let active=false,dx=0,dy=0,pointerId=null;
+ const clamp=(v,min,max)=>Math.max(min,Math.min(Math.max(min,max),v));
+ function begin(x,y,id){
+  const r=robot.getBoundingClientRect(); active=true; pointerId=id??null;
+  dx=x-r.left; dy=y-r.top;
+  robot.style.left=r.left+"px"; robot.style.top=r.top+"px";
+  robot.style.right="auto"; robot.style.bottom="auto";
+  robot.classList.add("dragging");
+ }
+ function move(x,y){
+  if(!active)return;
+  robot.style.left=clamp(x-dx,6,innerWidth-robot.offsetWidth-6)+"px";
+  robot.style.top=clamp(y-dy,6,innerHeight-robot.offsetHeight-6)+"px";
+ }
+ function end(){active=false;pointerId=null;robot.classList.remove("dragging");}
+ if(window.PointerEvent){
+  robot.addEventListener("pointerdown",e=>{
+   if(e.pointerType==="mouse"&&e.button!==0)return;
+   begin(e.clientX,e.clientY,e.pointerId);
+   try{robot.setPointerCapture(e.pointerId)}catch(_){}
+   e.preventDefault();
+  },{passive:false});
+  window.addEventListener("pointermove",e=>{if(active&&(pointerId===null||e.pointerId===pointerId)){move(e.clientX,e.clientY);e.preventDefault();}},{passive:false});
+  window.addEventListener("pointerup",end);
+  window.addEventListener("pointercancel",end);
+ }else{
+  robot.addEventListener("touchstart",e=>{if(!e.touches.length)return;const t=e.touches[0];begin(t.clientX,t.clientY);e.preventDefault();},{passive:false});
+  window.addEventListener("touchmove",e=>{if(!active||!e.touches.length)return;const t=e.touches[0];move(t.clientX,t.clientY);e.preventDefault();},{passive:false});
+  window.addEventListener("touchend",end,{passive:true});
+  window.addEventListener("touchcancel",end,{passive:true});
+  robot.addEventListener("mousedown",e=>{if(e.button!==0)return;begin(e.clientX,e.clientY);e.preventDefault();});
+  window.addEventListener("mousemove",e=>move(e.clientX,e.clientY));
+  window.addEventListener("mouseup",end);
+ }
+ window.addEventListener("resize",()=>{if(!robot.style.left)return;const r=robot.getBoundingClientRect();robot.style.left=clamp(r.left,6,innerWidth-r.width-6)+"px";robot.style.top=clamp(r.top,6,innerHeight-r.height-6)+"px";});
+})();
 </script>
 </body></html>
