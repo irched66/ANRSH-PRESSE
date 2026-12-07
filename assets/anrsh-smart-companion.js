@@ -75,7 +75,8 @@ launch.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!=
 launch.addEventListener("pointermove",e=>{if(pointer!==e.pointerId||!origin)return;const dx=e.clientX-origin.x,dy=e.clientY-origin.y;if(Math.abs(dx)+Math.abs(dy)>7)dragged=true;if(!dragged)return;const r=root.getBoundingClientRect(),x=Math.max(4,Math.min(innerWidth-r.width-4,origin.left+dx)),y=Math.max(4,Math.min(innerHeight-r.height-4,origin.top+dy));root.style.left=x+"px";root.style.top=y+"px";root.style.right="auto";root.style.bottom="auto";e.preventDefault()});
 const stop=e=>{if(pointer!==e.pointerId)return;if(dragged){const r=root.getBoundingClientRect();try{localStorage.setItem("anrsh_smart_robot_position",JSON.stringify({left:r.left,top:r.top}))}catch(_){}}pointer=null;origin=null};
 launch.addEventListener("pointerup",stop);launch.addEventListener("pointercancel",stop);
-try{const saved=JSON.parse(localStorage.getItem("anrsh_smart_robot_position")||"null");if(saved&&Number.isFinite(saved.left)&&Number.isFinite(saved.top)){root.style.left=Math.max(4,Math.min(innerWidth-100,saved.left))+"px";root.style.top=Math.max(4,Math.min(innerHeight-100,saved.top))+"px";root.style.right="auto";root.style.bottom="auto"}}catch(_){}\nrenderLanguage();new MutationObserver(renderLanguage).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+try{const saved=JSON.parse(localStorage.getItem("anrsh_smart_robot_position")||"null");if(saved&&Number.isFinite(saved.left)&&Number.isFinite(saved.top)){root.style.left=Math.max(4,Math.min(innerWidth-100,saved.left))+"px";root.style.top=Math.max(4,Math.min(innerHeight-100,saved.top))+"px";root.style.right="auto";root.style.bottom="auto"}}catch(_){}
+renderLanguage();new MutationObserver(renderLanguage).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 }catch(error){
  console.error("ANRSH smart robot failed to initialize:",error);
  window.__ANRSH_SMART_COMPANION__=false;
