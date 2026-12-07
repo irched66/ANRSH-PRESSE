@@ -1,5 +1,6 @@
 (()=>{"use strict";
 if(window.__ANRSH_SMART_COMPANION__)return;window.__ANRSH_SMART_COMPANION__=true;
+try{
 const API="https://anrsh-presse-api.irched2521.workers.dev";
 const lang=()=>{const x=(document.documentElement.lang||"ar").slice(0,2).toLowerCase();return ["ar","fr","en"].includes(x)?x:"ar"};
 const T={
@@ -9,8 +10,8 @@ const T={
 };
 const t=()=>T[lang()];
 const css=`
-#anrsh-smart-robot{position:fixed;right:14px;bottom:16px;z-index:2147483000;font-family:Tahoma,Arial,sans-serif;direction:rtl;touch-action:none;user-select:none;-webkit-user-select:none}
-#anrsh-smart-robot .as-launch{display:flex;align-items:center;gap:9px;border:1px solid #e5bd69;border-radius:24px;padding:8px 12px;background:linear-gradient(145deg,#fffdf6,#eaf3f8);box-shadow:0 8px 24px #071b2d44;cursor:grab;color:#17324d;min-height:96px}
+#anrsh-smart-robot{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:fixed!important;right:14px;bottom:16px;z-index:2147483647;font-family:Tahoma,Arial,sans-serif;direction:rtl;touch-action:none;user-select:none;-webkit-user-select:none}
+#anrsh-smart-robot .as-launch{display:flex!important;visibility:visible!important;opacity:1!important;align-items:center;gap:9px;border:1px solid #e5bd69;border-radius:24px;padding:8px 12px;background:linear-gradient(145deg,#fffdf6,#eaf3f8);box-shadow:0 8px 24px #071b2d44;cursor:grab;color:#17324d;min-height:96px}
 #anrsh-smart-robot .as-bot{position:relative;width:76px;height:78px;flex:none;pointer-events:none;animation:as-float 2.4s ease-in-out infinite}
 #anrsh-smart-robot .as-bot .as-head{position:absolute;left:13px;top:1px;width:52px;height:43px;border:3px solid #d7a94f;border-radius:17px 17px 14px 14px;background:linear-gradient(145deg,#fff,#dcecf4);box-shadow:inset 0 -5px 0 #d6e4ec}
 #anrsh-smart-robot .as-bot .as-head:before{content:"";position:absolute;left:20px;top:-10px;width:8px;height:9px;border-radius:8px 8px 0 0;background:#d7a94f}
@@ -75,4 +76,13 @@ launch.addEventListener("pointermove",e=>{if(pointer!==e.pointerId||!origin)retu
 const stop=e=>{if(pointer!==e.pointerId)return;if(dragged){const r=root.getBoundingClientRect();try{localStorage.setItem("anrsh_smart_robot_position",JSON.stringify({left:r.left,top:r.top}))}catch(_){}}pointer=null;origin=null};
 launch.addEventListener("pointerup",stop);launch.addEventListener("pointercancel",stop);
 try{const saved=JSON.parse(localStorage.getItem("anrsh_smart_robot_position")||"null");if(saved&&Number.isFinite(saved.left)&&Number.isFinite(saved.top)){root.style.left=Math.max(4,Math.min(innerWidth-100,saved.left))+"px";root.style.top=Math.max(4,Math.min(innerHeight-100,saved.top))+"px";root.style.right="auto";root.style.bottom="auto"}}catch(_){}\nrenderLanguage();new MutationObserver(renderLanguage).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+}catch(error){
+ console.error("ANRSH smart robot failed to initialize:",error);
+ window.__ANRSH_SMART_COMPANION__=false;
+ if(document.body&&!document.getElementById("anrsh-smart-robot-error")){
+  const fallback=document.createElement("button");fallback.id="anrsh-smart-robot-error";fallback.type="button";fallback.textContent="🤖 اسألني";
+  fallback.setAttribute("style","position:fixed!important;right:12px!important;bottom:16px!important;z-index:2147483647!important;display:block!important;visibility:visible!important;opacity:1!important;background:#17324d!important;color:#fff!important;border:2px solid #d7a94f!important;border-radius:24px!important;padding:15px 18px!important;font: bold 16px Tahoma,Arial!important;box-shadow:0 6px 22px #0006!important");
+  fallback.addEventListener("click",()=>alert("تعذر تشغيل نافذة الروبوت. أرسل لقطة الشاشة لفريق الدعم."));document.body.appendChild(fallback);
+ }
+}
 })();
