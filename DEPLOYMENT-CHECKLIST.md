@@ -25,6 +25,8 @@ Never put secrets in GitHub files, HTML, or public JavaScript.
 ## Deploy and verify
 
 1. Deploy the repository's current `worker.js` to the existing Worker service `anrsh-presse-api`.
+2. The Worker safely creates the additive `uploaded_videos` table/index on first use; `schema.sql` also includes it for fresh or manually migrated databases.
+3. Direct video uploads are optional and require the existing Supabase Storage bucket `anrsh-presse-videos` plus `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Without those secrets, article publishing and the rest of the magazine should still work; video upload reports that storage is not configured.
 2. Test `GET /api/health`.
 3. Test `GET /api/articles?lang=ar`, `?lang=fr`, and `?lang=en`.
 4. Test `GET /api/breaking-news?lang=ar`, `?lang=fr`, and `?lang=en`.
