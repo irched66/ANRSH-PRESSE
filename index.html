@@ -316,6 +316,68 @@ html body .utilitybar #localVisits { color:#102b43!important; font-weight:900!im
  html body .utilitybar .utilitybox strong {font-size:14px!important}
 }
 </style>
+<style id="anrsh-responsive-performance">
+/* ANRSH PRESSE: responsive reading and lightweight rendering */
+html{scroll-padding-top:76px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background-image:linear-gradient(135deg,rgba(244,242,235,.97),rgba(244,242,235,.94))!important;background-attachment:scroll!important}
+img,video,iframe{max-width:100%;height:auto}
+img{content-visibility:auto}
+main.wrap{width:min(1160px,94%);margin-inline:auto}
+.section{scroll-margin-top:82px}
+p,li,.article-excerpt{overflow-wrap:anywhere}
+button,a,input,select,textarea{touch-action:manipulation}
+button,.btn,.toolbtn,.nav a{min-height:42px}
+.toolsbar{position:relative;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.toolsbar input{flex:1 1 220px;min-width:0;min-height:44px}
+.navin{scrollbar-width:thin;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
+.navin a{flex:0 0 auto}
+.card,.article-card,.feature-card{min-width:0}
+.article-card img,.magazine-gallery-cover img,.article-card-image img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
+video{display:block;width:100%;max-height:72vh;background:#000;border-radius:12px}
+#installBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:10px;font-weight:800;cursor:pointer}
+:focus-visible{outline:3px solid #e58a28!important;outline-offset:3px}
+@media(min-width:900px){
+ main.wrap{width:min(1160px,92%)}
+ .navin{flex-wrap:wrap;overflow:visible}
+ .toolsbar{position:sticky;top:58px;z-index:4;background:rgba(244,242,235,.96);backdrop-filter:blur(8px);padding:8px 0}
+}
+@media(max-width:760px){
+ body{font-size:16px;line-height:1.8}
+ .top{padding:7px 4%;font-size:12px}
+ .mast{padding:18px 4% 20px}
+ .mast h1{font-size:clamp(25px,7vw,36px)}
+ .mast p{font-size:14px}
+ .breaking{padding:8px 4%;gap:8px}
+ .navin{padding:7px 4%;gap:4px}
+ .nav a{padding:8px 10px;font-size:13px}
+ main.wrap{width:94%}
+ .section{padding:16px 12px;margin-block:14px}
+ .head h2{font-size:clamp(20px,5.5vw,27px);line-height:1.45}
+ .card,.article-card,.feature-card{padding:14px}
+ .national-media-tools{grid-template-columns:1fr!important}
+ .toolsbar input{flex-basis:100%}
+ .toolsbar .toolbtn{flex:1 1 auto}
+ .anrsh-video-row{grid-template-columns:1fr!important}
+ #anrshVideoFeatured{margin-bottom:10px!important}
+}
+@media(max-width:420px){
+ .mastin{align-items:center}
+ .mastin .seal{width:58px!important;height:58px!important}
+ .mast-langs button{min-width:38px;min-height:38px;padding:4px 8px}
+ #installBtn{width:100%;order:2}
+ .mast-title-row{flex-wrap:wrap;gap:8px}
+ .breaking strong{padding:2px 8px;font-size:12px}
+ .section{padding:13px 10px}
+ .toolsbar .toolbtn{min-width:42px;padding:7px 9px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
 </head>
 <body>
 <div class="top"><div><b>ANRSH</b> · الجمعية الوطنية لمتقاعدي سوناطراك</div></div>
@@ -1214,7 +1276,7 @@ document.getElementById("breakingEditorForm").addEventListener("submit",async e=
 });
 if(editorToken())showEditorialDashboard().catch(()=>sessionStorage.removeItem(EDITOR_TOKEN_KEY));
 
-let installPrompt;const installBtn=document.getElementById("installBtn");window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;installBtn.style.display="block"});installBtn.addEventListener("click",async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null}else{alert(document.documentElement.lang==="ar"?"من قائمة Chrome ⋮ اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».":"Open Chrome menu ⋮ and choose Install app or Add to Home screen.")}});if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("Service worker registration failed:",err)));
+let installPrompt;const installBtn=document.getElementById("installBtn");if(installBtn){window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;installBtn.style.display="inline-flex"});installBtn.addEventListener("click",async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null}else{alert(document.documentElement.lang==="ar"?"من قائمة Chrome ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».":"Open Chrome menu ⋮ and choose Install app or Add to Home screen.")}});window.addEventListener("appinstalled",()=>{installBtn.style.display="none";installPrompt=null});}if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("Service worker registration failed:",err)));
 
 /* ANRSH PRESSE — complete language switch for editorial tools */
 const editorialI18n={
