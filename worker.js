@@ -19,7 +19,13 @@ function allowedOrigin(request, env) {
   const origin = request.headers.get("Origin");
   if (!origin) return "";
   const allowed = [...new Set(["https://anrsh-presse.pages.dev", "https://anrsh-magazine.pages.dev", "https://irched66.github.io", ...(env.ALLOWED_ORIGIN || "").split(",").map(x => x.trim()).filter(Boolean)])];
-  return allowed.includes(origin) ? origin : null;
+  if (allowed.includes(origin)) return origin;
+  // Allow HTTPS Cloudflare Pages preview deployments for this magazine only.
+  try {
+    const parsed = new URL(origin);
+    if (parsed.protocol === "https:" && (parsed.hostname === "anrsh-presse.pages.dev" || parsed.hostname.endsWith(".anrsh-presse.pages.dev"))) return origin;
+  } catch (_) {}
+  return null;
 }
 
 async function sha256(value) {
