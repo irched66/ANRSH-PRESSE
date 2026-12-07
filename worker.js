@@ -53,6 +53,26 @@ async function tableColumns(db, table) {
   return new Set((rows.results || []).map(row => row.name));
 }
 
+async function ensureVideoTable(db) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS uploaded_videos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    object_key TEXT NOT NULL UNIQUE,
+    file_name TEXT NOT NULL,
+    content_type TEXT NOT NULL,
+    file_size INTEGER NOT NULL,
+    title_ar TEXT NOT NULL,
+    title_fr TEXT,
+    title_en TEXT,
+    description_ar TEXT,
+    description_fr TEXT,
+    description_en TEXT,
+    status TEXT NOT NULL DEFAULT 'published' CHECK (status IN ('draft','pending','published','rejected')),
+    created_by INTEGER,
+    published_at TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`).run();
+  await db.prepare('CREATE INDEX IF NOT EXISTS idx_uploaded_videos_public ON uploaded_videos(status, created_at DESC)').run();
+}
 async function insertAvailable(db, table, values) {
   const columns = await tableColumns(db, table);
   const entries = Object.entries(values).filter(([name]) => columns.has(name));
@@ -319,7 +339,8 @@ export default {
       }
 
       if(url.pathname==="/api/admin/videos"&&request.method==="GET"){
-        const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
+        const editor=await requireEditor(request,env.DB);
+        await ensureVideoTable(env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         if(!isChief(editor))return response({error:"إدارة الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
         const rows=await env.DB.prepare("SELECT id,file_name,content_type,file_size,title_ar,title_fr,title_en,description_ar,description_fr,description_en,status,created_at FROM uploaded_videos ORDER BY created_at DESC LIMIT 100").all();
         return response({videos:rows.results||[]},200,origin);
@@ -352,7 +373,8 @@ export default {
         return response({ok:true,object_key:objectKey,token:signedToken,upload_url:uploadUrl,expires_in:7200},200,origin);
       }
       if(url.pathname==="/api/admin/videos/complete"&&request.method==="POST"){
-        const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
+        const editor=await requireEditor(request,env.DB);
+        await ensureVideoTable(env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         if(!isChief(editor))return response({error:"نشر الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
         const p=await jsonBody(request),key=clean(p?.object_key,300),fileName=clean(p?.file_name,255),type=clean(p?.content_type,100).toLowerCase(),size=Number(p?.file_size||0),title=clean(p?.title_ar,240);
         if(!/^uploads\/[A-Za-z0-9._-]+$/.test(key)||!fileName||!title||!Number.isFinite(size)||size<=0||size>52428800)return response({error:"بيانات الفيديو غير مكتملة أو غير صالحة."},400,origin);
@@ -374,8 +396,13 @@ export default {
       if(/^\/api\/admin\/videos\/\d+$/.test(url.pathname)&&request.method==="DELETE"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         if(!isChief(editor))return response({error:"حذف الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
+        await ensureVideoTable(env.DB);
         const id=Number(url.pathname.split("/")[4]);
-        await env.DB.prepare("DELETE FROM videos WHERE id=?").bind(id).run();
+        const row=await env.DB.prepare("SELECT object_key FROM uploaded_videos WHERE id=?").bind(id).first();
+        if(row?.object_key&&env.SUPABASE_URL&&env.SUPABASE_SERVICE_ROLE_KEY){
+          await fetch(env.SUPABASE_URL.replace(/\/$/,"")+"/storage/v1/object/anrsh-presse-videos/"+row.object_key,{method:"DELETE",headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY}}).catch(()=>{});
+        }
+        await env.DB.prepare("DELETE FROM uploaded_videos WHERE id=?").bind(id).run();
         return response({ok:true},200,origin);
       }
       if(url.pathname==="/api/admin/ads"&&request.method==="GET"){
@@ -478,6 +505,7 @@ export default {
       }
 
       if (url.pathname === "/api/videos" && request.method === "GET") {
+        await ensureVideoTable(env.DB);
         const requested=(url.searchParams.get("lang")||"ar").toLowerCase(),language=["ar","fr","en"].includes(requested)?requested:"ar";
         const rows=await env.DB.prepare("SELECT id,object_key,content_type,title_ar,title_fr,title_en,description_ar,description_fr,description_en,created_at FROM uploaded_videos WHERE status='published' ORDER BY created_at DESC LIMIT 100").all();
         const base=(env.SUPABASE_URL||"").replace(/\/$/,"");
