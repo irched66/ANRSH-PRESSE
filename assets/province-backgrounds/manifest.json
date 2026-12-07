@@ -1,0 +1,365 @@
+{
+  "source": "Wikimedia Commons",
+  "generated": "47902895025",
+  "totalProvinces": 69,
+  "downloadedCount": 2,
+  "images": [
+    {
+      "code": "03",
+      "label": "الأغواط",
+      "file": "03-laghouat.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Panels-Laghouat-Algeria-2.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Jemo2200",
+      "title": "File:Panels-Laghouat-Algeria-2.jpg"
+    },
+    {
+      "code": "04",
+      "label": "أم البواقي",
+      "file": "04-oum-el-bouaghi.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Oum_El_Bouaghi_in_Algeria_2019.svg",
+      "license": "CC BY-SA 3.0 de",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+      "author": "NordNordWest",
+      "title": "File:Oum El Bouaghi in Algeria 2019.svg"
+    }
+  ],
+  "missing": [
+    {
+      "code": "01",
+      "name": "أدرار",
+      "searchName": "Adrar"
+    },
+    {
+      "code": "02",
+      "name": "الشلف",
+      "searchName": "Chlef"
+    },
+    {
+      "code": "05",
+      "name": "باتنة",
+      "searchName": "Batna"
+    },
+    {
+      "code": "06",
+      "name": "بجاية",
+      "searchName": "Bejaia"
+    },
+    {
+      "code": "07",
+      "name": "بسكرة",
+      "searchName": "Biskra"
+    },
+    {
+      "code": "08",
+      "name": "بشار",
+      "searchName": "Bechar"
+    },
+    {
+      "code": "09",
+      "name": "البليدة",
+      "searchName": "Blida"
+    },
+    {
+      "code": "10",
+      "name": "البويرة",
+      "searchName": "Bouira"
+    },
+    {
+      "code": "11",
+      "name": "تمنراست",
+      "searchName": "Tamanrasset"
+    },
+    {
+      "code": "12",
+      "name": "تبسة",
+      "searchName": "Tebessa"
+    },
+    {
+      "code": "13",
+      "name": "تلمسان",
+      "searchName": "Tlemcen"
+    },
+    {
+      "code": "14",
+      "name": "تيارت",
+      "searchName": "Tiaret"
+    },
+    {
+      "code": "15",
+      "name": "تيزي وزو",
+      "searchName": "Tizi Ouzou"
+    },
+    {
+      "code": "16",
+      "name": "الجزائر",
+      "searchName": "Algiers"
+    },
+    {
+      "code": "17",
+      "name": "الجلفة",
+      "searchName": "Djelfa"
+    },
+    {
+      "code": "18",
+      "name": "جيجل",
+      "searchName": "Jijel"
+    },
+    {
+      "code": "19",
+      "name": "سطيف",
+      "searchName": "Setif"
+    },
+    {
+      "code": "20",
+      "name": "سعيدة",
+      "searchName": "Saida"
+    },
+    {
+      "code": "21",
+      "name": "سكيكدة",
+      "searchName": "Skikda"
+    },
+    {
+      "code": "22",
+      "name": "سيدي بلعباس",
+      "searchName": "Sidi Bel Abbes"
+    },
+    {
+      "code": "23",
+      "name": "عنابة",
+      "searchName": "Annaba"
+    },
+    {
+      "code": "24",
+      "name": "قالمة",
+      "searchName": "Guelma"
+    },
+    {
+      "code": "25",
+      "name": "قسنطينة",
+      "searchName": "Constantine"
+    },
+    {
+      "code": "26",
+      "name": "المدية",
+      "searchName": "Medea"
+    },
+    {
+      "code": "27",
+      "name": "مستغانم",
+      "searchName": "Mostaganem"
+    },
+    {
+      "code": "28",
+      "name": "المسيلة",
+      "searchName": "M'Sila"
+    },
+    {
+      "code": "29",
+      "name": "معسكر",
+      "searchName": "Mascara"
+    },
+    {
+      "code": "30",
+      "name": "ورقلة",
+      "searchName": "Ouargla"
+    },
+    {
+      "code": "31",
+      "name": "وهران",
+      "searchName": "Oran"
+    },
+    {
+      "code": "32",
+      "name": "البيض",
+      "searchName": "El Bayadh"
+    },
+    {
+      "code": "33",
+      "name": "إليزي",
+      "searchName": "Illizi"
+    },
+    {
+      "code": "34",
+      "name": "برج بوعريريج",
+      "searchName": "Bordj Bou Arreridj"
+    },
+    {
+      "code": "35",
+      "name": "بومرداس",
+      "searchName": "Boumerdes"
+    },
+    {
+      "code": "36",
+      "name": "الطارف",
+      "searchName": "El Tarf"
+    },
+    {
+      "code": "37",
+      "name": "تندوف",
+      "searchName": "Tindouf"
+    },
+    {
+      "code": "38",
+      "name": "تيسمسيلت",
+      "searchName": "Tissemsilt"
+    },
+    {
+      "code": "39",
+      "name": "الوادي",
+      "searchName": "El Oued"
+    },
+    {
+      "code": "40",
+      "name": "خنشلة",
+      "searchName": "Khenchela"
+    },
+    {
+      "code": "41",
+      "name": "سوق أهراس",
+      "searchName": "Souk Ahras"
+    },
+    {
+      "code": "42",
+      "name": "تيبازة",
+      "searchName": "Tipaza"
+    },
+    {
+      "code": "43",
+      "name": "ميلة",
+      "searchName": "Mila"
+    },
+    {
+      "code": "44",
+      "name": "عين الدفلى",
+      "searchName": "Ain Defla"
+    },
+    {
+      "code": "45",
+      "name": "النعامة",
+      "searchName": "Naama"
+    },
+    {
+      "code": "46",
+      "name": "عين تموشنت",
+      "searchName": "Ain Temouchent"
+    },
+    {
+      "code": "47",
+      "name": "غرداية",
+      "searchName": "Ghardaia"
+    },
+    {
+      "code": "48",
+      "name": "غليزان",
+      "searchName": "Relizane"
+    },
+    {
+      "code": "49",
+      "name": "تيميمون",
+      "searchName": "Timimoun"
+    },
+    {
+      "code": "50",
+      "name": "برج باجي مختار",
+      "searchName": "Bordj Baji Mokhtar"
+    },
+    {
+      "code": "51",
+      "name": "أولاد جلال",
+      "searchName": "Ouled Djellal"
+    },
+    {
+      "code": "52",
+      "name": "بني عباس",
+      "searchName": "Beni Abbes"
+    },
+    {
+      "code": "53",
+      "name": "عين صالح",
+      "searchName": "In Salah"
+    },
+    {
+      "code": "54",
+      "name": "عين قزام",
+      "searchName": "In Guezzam"
+    },
+    {
+      "code": "55",
+      "name": "تقرت",
+      "searchName": "Touggourt"
+    },
+    {
+      "code": "56",
+      "name": "جانت",
+      "searchName": "Djanet"
+    },
+    {
+      "code": "57",
+      "name": "المغير",
+      "searchName": "El Mghair"
+    },
+    {
+      "code": "58",
+      "name": "المنيعة",
+      "searchName": "El Menia"
+    },
+    {
+      "code": "59",
+      "name": "آفلو",
+      "searchName": "Aflou"
+    },
+    {
+      "code": "60",
+      "name": "بريكة",
+      "searchName": "Barika"
+    },
+    {
+      "code": "61",
+      "name": "القنطرة",
+      "searchName": "El Kantara"
+    },
+    {
+      "code": "62",
+      "name": "بئر العاتر",
+      "searchName": "Bir El Ater"
+    },
+    {
+      "code": "63",
+      "name": "العريشة",
+      "searchName": "El Aricha"
+    },
+    {
+      "code": "64",
+      "name": "قصر الشلالة",
+      "searchName": "Ksar Chellala"
+    },
+    {
+      "code": "65",
+      "name": "عين وسارة",
+      "searchName": "Ain Oussera"
+    },
+    {
+      "code": "66",
+      "name": "مسعد",
+      "searchName": "Messaad"
+    },
+    {
+      "code": "67",
+      "name": "قصر البخاري",
+      "searchName": "Ksar El Boukhari"
+    },
+    {
+      "code": "68",
+      "name": "بوسعادة",
+      "searchName": "Bou Saada"
+    },
+    {
+      "code": "69",
+      "name": "الأبيض سيدي الشيخ",
+      "searchName": "El Abiodh Sidi Cheikh"
+    }
+  ]
+}
