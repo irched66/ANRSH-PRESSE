@@ -1,0 +1,129 @@
+name: Download licensed province background photos
+
+on:
+  push:
+    branches:
+      - feature/algeria-69-wilaya-backgrounds
+    paths:
+      - .github/workflows/download-province-backgrounds.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Find and download openly licensed province photos
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python - <<'PY'
+          import concurrent.futures, html, json, os, re, time, urllib.parse, urllib.request
+          from pathlib import Path
+
+          provinces = [
+            ("01","أدرار","Adrar"),("02","الشلف","Chlef"),("03","الأغواط","Laghouat"),("04","أم البواقي","Oum El Bouaghi"),("05","باتنة","Batna"),("06","بجاية","Bejaia"),("07","بسكرة","Biskra"),("08","بشار","Bechar"),("09","البليدة","Blida"),("10","البويرة","Bouira"),("11","تمنراست","Tamanrasset"),("12","تبسة","Tebessa"),("13","تلمسان","Tlemcen"),("14","تيارت","Tiaret"),("15","تيزي وزو","Tizi Ouzou"),("16","الجزائر","Algiers"),("17","الجلفة","Djelfa"),("18","جيجل","Jijel"),("19","سطيف","Setif"),("20","سعيدة","Saida"),("21","سكيكدة","Skikda"),("22","سيدي بلعباس","Sidi Bel Abbes"),("23","عنابة","Annaba"),("24","قالمة","Guelma"),("25","قسنطينة","Constantine"),("26","المدية","Medea"),("27","مستغانم","Mostaganem"),("28","المسيلة","M'Sila"),("29","معسكر","Mascara"),("30","ورقلة","Ouargla"),("31","وهران","Oran"),("32","البيض","El Bayadh"),("33","إليزي","Illizi"),("34","برج بوعريريج","Bordj Bou Arreridj"),("35","بومرداس","Boumerdes"),("36","الطارف","El Tarf"),("37","تندوف","Tindouf"),("38","تيسمسيلت","Tissemsilt"),("39","الوادي","El Oued"),("40","خنشلة","Khenchela"),("41","سوق أهراس","Souk Ahras"),("42","تيبازة","Tipaza"),("43","ميلة","Mila"),("44","عين الدفلى","Ain Defla"),("45","النعامة","Naama"),("46","عين تموشنت","Ain Temouchent"),("47","غرداية","Ghardaia"),("48","غليزان","Relizane"),("49","تيميمون","Timimoun"),("50","برج باجي مختار","Bordj Baji Mokhtar"),("51","أولاد جلال","Ouled Djellal"),("52","بني عباس","Beni Abbes"),("53","عين صالح","In Salah"),("54","عين قزام","In Guezzam"),("55","تقرت","Touggourt"),("56","جانت","Djanet"),("57","المغير","El Mghair"),("58","المنيعة","El Menia"),("59","آفلو","Aflou"),("60","بريكة","Barika"),("61","القنطرة","El Kantara"),("62","بئر العاتر","Bir El Ater"),("63","العريشة","El Aricha"),("64","قصر الشلالة","Ksar Chellala"),("65","عين وسارة","Ain Oussera"),("66","مسعد","Messaad"),("67","قصر البخاري","Ksar El Boukhari"),("68","بوسعادة","Bou Saada"),("69","الأبيض سيدي الشيخ","El Abiodh Sidi Cheikh")
+          ]
+          out = Path("assets/province-backgrounds")
+          out.mkdir(parents=True, exist_ok=True)
+          headers = {"User-Agent":"ANRSH-PRESSE/1.0 (province photo backgrounds; contact via Wikimedia Commons file pages)"}
+
+          def get_json(url):
+              req=urllib.request.Request(url,headers=headers)
+              for attempt in range(3):
+                  try:
+                      with urllib.request.urlopen(req,timeout=35) as r:
+                          return json.loads(r.read().decode("utf-8"))
+                  except Exception:
+                      if attempt == 2:
+                          raise
+                      time.sleep(2 * (attempt + 1))
+
+          def one(p):
+              code, ar, en = p
+              queries = [f"{en} Algeria", f"{en} Algeria landscape", f"{en} Algeria city view"]
+              for query in queries:
+                  params={"action":"query","list":"search","srsearch":query,"srnamespace":6,"srlimit":10,"format":"json"}
+                  api="https://commons.wikimedia.org/w/api.php?"+urllib.parse.urlencode(params)
+                  try:
+                      hits=get_json(api).get("query",{}).get("search",[])
+                  except Exception as e:
+                      print(f"Search API error for {en}: {type(e).__name__}: {e}")
+                      continue
+                  for hit in hits:
+                      title=hit.get("title","")
+                      snippet=re.sub(r"<[^>]+>"," ",html.unescape(hit.get("snippet","")))
+                      hay=(title+" "+snippet).casefold()
+                      terms=[x.casefold() for x in en.split() if len(x)>2]
+                      if not any(t in hay for t in terms): continue
+                      # Reject maps, locator graphics, logos and other non-photographic results.
+                      if any(x in hay for x in ("locator map", "administrative map", "blank map", "coat of arms", "flag of", "logo of")): continue
+                      if title.lower().endswith((".svg", ".djvu", ".pdf")): continue
+                      try:
+                          info=get_json("https://commons.wikimedia.org/w/api.php?"+urllib.parse.urlencode({
+                            "action":"query","titles":title,"prop":"imageinfo","iiprop":"url|extmetadata","iiurlwidth":1800,"format":"json"
+                          }))
+                          pages=info.get("query",{}).get("pages",{})
+                          page=next(iter(pages.values()))
+                          ii=page.get("imageinfo",[{}])[0]
+                          meta=ii.get("extmetadata",{})
+                          license_name=html.unescape(re.sub(r"<[^>]+>","",meta.get("LicenseShortName",{}).get("value",""))).strip()
+                          license_url=meta.get("LicenseUrl",{}).get("value","")
+                          normalized=license_name.strip().upper()
+                          allowed=bool((re.match(r"^CC BY(?:-SA)?(?:\s|$)",normalized) and "NC" not in normalized and "ND" not in normalized) or re.search(r"CC0|PUBLIC DOMAIN|^PD-[A-Z]",normalized))
+                          if not allowed or not ii.get("thumburl") or not license_url: continue
+                          mime=ii.get("mime","").lower()
+                          if mime not in ("image/jpeg","image/png","image/webp"): continue
+                          req=urllib.request.Request(ii["thumburl"],headers=headers)
+                          with urllib.request.urlopen(req,timeout=45) as resp:
+                              data=resp.read(12*1024*1024+1)
+                              ctype=resp.headers.get("Content-Type","").lower()
+                          if len(data)<12000 or len(data)>12*1024*1024 or not ctype.startswith("image/"): continue
+                          ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}.get(ctype.split(";")[0],"jpg")
+                          filename=f"{code}-{re.sub(r'[^a-z0-9]+','-',en.lower()).strip('-')}.{ext}"
+                          (out/filename).write_bytes(data)
+                          return {"code":code,"label":ar,"file":filename,"source":ii.get("descriptionurl",""),"license":license_name,"licenseUrl":license_url,"author":html.unescape(re.sub(r"<[^>]+>","",meta.get("Artist",{}).get("value",""))).strip(),"title":title}
+                      except Exception as e:
+                          print(f"Candidate rejected for {en} ({title}): {type(e).__name__}: {e}")
+                          continue
+              return None
+
+          # Preserve earlier verified photos when a later search is incomplete.
+          previous=[]
+          try:
+              old_manifest=json.loads((out/"manifest.json").read_text(encoding="utf-8"))
+              for item in old_manifest.get("images",[]):
+                  if item.get("file") and (out/item["file"]).is_file() and not item["file"].lower().endswith(".svg"):
+                      previous.append(item)
+          except Exception:
+              pass
+
+          found=list(previous)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+              for result in pool.map(one,provinces):
+                  if result and not any(x["code"] == result["code"] for x in found):
+                      found.append(result)
+          found.sort(key=lambda x:int(x["code"]))
+          missing=[{"code":c,"name":a,"searchName":e} for c,a,e in provinces if not any(x["code"]==c for x in found)]
+          manifest={"source":"Wikimedia Commons","generated":"${{ github.run_id }}","totalProvinces":69,"downloadedCount":len(found),"images":found,"missing":missing}
+          (out/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(f"Downloaded {len(found)} licensed photos; {len(missing)} provinces need a photo.")
+          print("Missing:", ", ".join(x["name"] for x in missing))
+          PY
+      - name: Commit downloaded images and attribution manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/province-backgrounds
+          if git diff --cached --quiet; then
+            echo "No licensed images were downloaded."
+          else
+            git commit -m "Download licensed province background photos"
+            git push origin HEAD:${{ github.ref_name }}
+          fi
