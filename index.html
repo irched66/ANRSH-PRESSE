@@ -1366,6 +1366,12 @@ setInterval(updateClock, 1000);
     document.body.style.setProperty("background-position","center center","important");
     document.body.style.setProperty("background-attachment","fixed","important");
     document.body.dataset.sacredBackground=scene.label;index=i;
+    let caption=document.getElementById("anrsh-background-caption");
+    if(scene.source){
+      if(!caption){caption=document.createElement("a");caption.id="anrsh-background-caption";caption.target="_blank";caption.rel="noopener noreferrer";caption.style.cssText="position:fixed;left:12px;bottom:12px;z-index:8;max-width:70vw;padding:7px 11px;border-radius:18px;background:rgba(23,50,77,.78);color:#fff;font:12px/1.5 system-ui;text-decoration:none;backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.12)";document.body.appendChild(caption);}
+      caption.href=scene.source;caption.textContent=scene.label+" · مصدر الصورة";caption.title=[scene.author||"",scene.license||""].filter(Boolean).join(" — ");
+      caption.hidden=false;
+    }else if(caption){caption.hidden=true;}
     document.documentElement.dataset.anrshBackgroundReady="1";
   }
   function schedule(){if(timer)clearTimeout(timer);nextChangeAt=Date.now()+ROTATION_MS;timer=setTimeout(advance,ROTATION_MS);}
