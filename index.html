@@ -1530,88 +1530,30 @@ const form=document.getElementById("anrsh-google-search");if(form)form.addEventL
 
 
 <style>
-/* <!-- ANRSH-TOUCH-DRAG-ROBOT: the label and mascot move together as one control -->
+/* <!-- ANRSH-TOUCH-DRAG-ROBOT: robust touch + mouse drag; label and robot stay together -->
 <style id="anrsh-touch-drag-robot-style">
 #anrshAssistantOpen{display:none!important}
-#anrshAssistantDraggable{
- position:fixed;right:12px;bottom:72px;left:auto;top:auto;
- z-index:100000;display:flex;flex-direction:column;align-items:center;gap:3px;
- width:112px;padding:0;border:0;background:transparent;box-shadow:none;
- cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
- -webkit-tap-highlight-color:transparent;
-}
-#anrshAssistantDraggable .anrsh-ask-bubble{
- display:block;padding:6px 13px;border:1px solid #f2a34a;border-radius:18px;
- background:linear-gradient(135deg,#17324d,#244b68);color:#fff;
- font:bold 14px/1.2 system-ui,sans-serif;white-space:nowrap;
- box-shadow:0 3px 10px #10283c55;pointer-events:none;
-}
-#anrshAssistantDraggable img{
- display:block;width:100%;height:104px;object-fit:contain;
- pointer-events:none;filter:drop-shadow(0 6px 8px #51290055);
-}
-#anrshAssistantDraggable.dragging{cursor:grabbing}
-#anrshAssistantDraggable.dragging .anrsh-ask-bubble{box-shadow:0 5px 14px #0005}
-@media(max-width:600px){
- #anrshAssistantDraggable{width:92px;right:8px;bottom:68px}
- #anrshAssistantDraggable img{height:88px}
- #anrshAssistantDraggable .anrsh-ask-bubble{font-size:13px;padding:5px 11px}
-}
+#anrshAssistantDraggable{all:initial!important;position:fixed!important;right:12px!important;bottom:72px!important;left:auto;top:auto;z-index:2147483000!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:3px!important;width:112px!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;cursor:grab!important;touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;pointer-events:auto!important}
+#anrshAssistantDraggable .anrsh-ask-bubble{display:block!important;padding:6px 13px!important;border:1px solid #f2a34a!important;border-radius:18px!important;background:linear-gradient(135deg,#17324d,#244b68)!important;color:#fff!important;font:bold 14px/1.2 system-ui,sans-serif!important;white-space:nowrap!important;box-shadow:0 3px 10px #10283c55!important;pointer-events:none!important}
+#anrshAssistantDraggable img{display:block!important;width:100%!important;height:104px!important;object-fit:contain!important;pointer-events:none!important;filter:drop-shadow(0 6px 8px #51290055)!important}
+#anrshAssistantDraggable.dragging{cursor:grabbing!important}
+@media(max-width:600px){#anrshAssistantDraggable{width:92px!important;right:8px!important;bottom:68px!important}#anrshAssistantDraggable img{height:88px!important}#anrshAssistantDraggable .anrsh-ask-bubble{font-size:13px!important;padding:5px 11px!important}}
 </style>
 <script>
-(()=> {
- const original=document.getElementById('anrshAssistantOpen');
- if(!original||document.getElementById('anrshAssistantDraggable'))return;
- const source=original.querySelector('img');
- if(!source)return;
- const control=document.createElement('button');
- control.type='button';control.id='anrshAssistantDraggable';
- control.setAttribute('aria-label','اسحب الروبوت وفقاعة اسألني معاً، أو اضغط لفتح المساعد');
- control.innerHTML='<span class="anrsh-ask-bubble">اسألني</span>';
- const mascot=source.cloneNode(true);
- mascot.alt='روبوت ANRSH';
- mascot.removeAttribute('id');
- control.appendChild(mascot);
- document.body.appendChild(control);
- let dragging=false,moved=false,suppressClick=false,startX=0,startY=0,baseX=0,baseY=0;
- const clamp=(v,min,max)=>Math.min(Math.max(v,min),Math.max(min,max));
- const bounds=()=>({maxX:Math.max(0,innerWidth-control.offsetWidth),maxY:Math.max(0,innerHeight-control.offsetHeight)});
- control.addEventListener('pointerdown',e=>{
-   if(e.pointerType==='mouse'&&e.button!==0)return;
-   const r=control.getBoundingClientRect();
-   dragging=true;moved=false;startX=e.clientX;startY=e.clientY;baseX=r.left;baseY=r.top;
-   control.classList.add('dragging');
-   try{control.setPointerCapture(e.pointerId)}catch(_){}
-   e.preventDefault();
- });
- control.addEventListener('pointermove',e=>{
-   if(!dragging)return;
-   const dx=e.clientX-startX,dy=e.clientY-startY;
-   if(Math.abs(dx)+Math.abs(dy)>5)moved=true;
-   const b=bounds();
-   control.style.left=clamp(baseX+dx,0,b.maxX)+'px';
-   control.style.top=clamp(baseY+dy,0,b.maxY)+'px';
-   control.style.right='auto';control.style.bottom='auto';
-   e.preventDefault();
- });
- const finish=()=>{
-   if(!dragging)return;
-   dragging=false;control.classList.remove('dragging');
-   if(moved){suppressClick=true;setTimeout(()=>{suppressClick=false},350)}
- };
- control.addEventListener('pointerup',finish);
- control.addEventListener('pointercancel',finish);
- control.addEventListener('click',e=>{
-   if(suppressClick){e.preventDefault();e.stopPropagation();return}
-   const panel=document.getElementById('anrshAssistantPanel');
-   if(panel)panel.classList.toggle('open');
- });
- addEventListener('resize',()=>{
-   const r=control.getBoundingClientRect(),b=bounds();
-   control.style.left=clamp(r.left,0,b.maxX)+'px';
-   control.style.top=clamp(r.top,0,b.maxY)+'px';
-   control.style.right='auto';control.style.bottom='auto';
- });
+(()=>{const original=document.getElementById('anrshAssistantOpen');if(!original||document.getElementById('anrshAssistantDraggable'))return;const source=original.querySelector('img');if(!source)return;const control=document.createElement('button');control.type='button';control.id='anrshAssistantDraggable';control.setAttribute('aria-label','اسحب الروبوت وفقاعة اسألني معاً، أو اضغط لفتح المساعد');control.innerHTML='<span class="anrsh-ask-bubble">اسألني</span>';const mascot=source.cloneNode(true);mascot.alt='روبوت ANRSH';mascot.removeAttribute('id');control.appendChild(mascot);document.body.appendChild(control);
+let active=false,moved=false,suppressClick=false,startX=0,startY=0,baseX=0,baseY=0,pointerId=null;
+const clamp=(v,min,max)=>Math.min(Math.max(v,min),Math.max(min,max));
+const limits=()=>({x:Math.max(0,innerWidth-control.offsetWidth),y:Math.max(0,innerHeight-control.offsetHeight)});
+const start=(x,y,id)=>{const r=control.getBoundingClientRect();active=true;moved=false;pointerId=id;startX=x;startY=y;baseX=r.left;baseY=r.top;control.classList.add('dragging')};
+const move=(x,y,id,e)=>{if(!active||(pointerId!==null&&id!==undefined&&id!==pointerId))return;const dx=x-startX,dy=y-startY;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;const b=limits();control.style.setProperty('left',clamp(baseX+dx,0,b.x)+'px','important');control.style.setProperty('top',clamp(baseY+dy,0,b.y)+'px','important');control.style.setProperty('right','auto','important');control.style.setProperty('bottom','auto','important');if(e&&e.cancelable)e.preventDefault()};
+const end=()=>{if(!active)return;active=false;pointerId=null;control.classList.remove('dragging');if(moved){suppressClick=true;window.setTimeout(()=>{suppressClick=false},500)}};
+control.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;start(e.clientX,e.clientY,e.pointerId);if(e.cancelable)e.preventDefault()});
+window.addEventListener('pointermove',e=>move(e.clientX,e.clientY,e.pointerId,e),{passive:false});window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
+control.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;const t=e.touches[0];start(t.clientX,t.clientY,'touch')},{passive:false});
+window.addEventListener('touchmove',e=>{if(!active||pointerId!=='touch'||e.touches.length!==1)return;const t=e.touches[0];move(t.clientX,t.clientY,'touch',e)},{passive:false});
+window.addEventListener('touchend',()=>{if(pointerId==='touch')end()});window.addEventListener('touchcancel',()=>{if(pointerId==='touch')end()});
+control.addEventListener('click',e=>{if(suppressClick){e.preventDefault();e.stopImmediatePropagation();return}const panel=document.getElementById('anrshAssistantPanel');if(panel)panel.classList.toggle('open')});
+window.addEventListener('resize',()=>{const r=control.getBoundingClientRect(),b=limits();control.style.setProperty('left',clamp(r.left,0,b.x)+'px','important');control.style.setProperty('top',clamp(r.top,0,b.y)+'px','important');control.style.setProperty('right','auto','important');control.style.setProperty('bottom','auto','important')});
 })();
 </script>
 </body></html>
