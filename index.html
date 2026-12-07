@@ -443,19 +443,23 @@ const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: red
 async function render(){
  const current=++request,[nameAr,nameFr,nameEn]=places[index];
  ar.textContent=nameAr;fr.textContent=nameFr;en.textContent=nameEn;count.textContent=String(index+1).padStart(2,"0")+" / 69";
- const query=nameFr+" Algeria landmark monument landscape";
- const api="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(query)+"&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=1800&format=json&origin=*";
+ const query=nameEn+" Algeria landmark monument";
+ const params=new URLSearchParams({q:query,license_type:"commercial",aspect_ratio:"wide",page_size:"12"});
+ const api="https://api.openverse.org/v1/images/?"+params.toString();
  try{
   const response=await fetch(api,{mode:"cors",credentials:"omit",cache:"force-cache"});
-  if(!response.ok)throw new Error("Commons unavailable");
-  const data=await response.json(),pages=Object.values(data.query?.pages||{}).filter(p=>p.imageinfo?.[0]?.thumburl||p.imageinfo?.[0]?.url);
-  if(!pages.length)throw new Error("No image found");
-  const page=pages.find(p=>!(/\.svg$/i).test(p.title||""))||pages[0],info=page.imageinfo[0],image=info.thumburl||info.url;
+  if(!response.ok)throw new Error("Openverse unavailable");
+  const data=await response.json();
+  const results=(data.results||[]).filter(item=>item.url||item.thumbnail);
+  if(!results.length)throw new Error("No Openverse image found");
+  const preferred=results.find(item=>item.width&&item.height&&item.width/item.height>=1.25)||results[0];
+  const image=preferred.url||preferred.thumbnail;
   if(current!==request)return;
   root.style.setProperty("--wilaya-image",'url("'+image.replace(/["\\]/g,"")+'")');
-  credit.href="https://commons.wikimedia.org/wiki/"+encodeURIComponent(page.title.replace(/ /g,"_"));
-  credit.textContent="Wikimedia Commons";
- }catch(error){if(current===request){root.style.setProperty("--wilaya-image","linear-gradient(120deg,#102d35,#315b52)");credit.href="https://commons.wikimedia.org/";credit.textContent="Wikimedia Commons";}}
+  credit.href=preferred.foreign_landing_url||preferred.detail_url||"https://openverse.org/";
+  const creator=preferred.creator?(" · "+preferred.creator):"";
+  credit.textContent="الصورة: "+(preferred.title||nameEn)+creator+" — Openverse";
+ }catch(error){if(current===request){root.style.setProperty("--wilaya-image","linear-gradient(120deg,#102d35,#315b52)");credit.href="https://openverse.org/";credit.textContent="تعذر تحميل الصورة — Openverse";}}
 }
 function move(step){index=(index+step+places.length)%places.length;render();}
 document.getElementById("wilaya-prev").addEventListener("click",()=>move(-1));
