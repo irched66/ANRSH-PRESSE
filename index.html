@@ -1553,7 +1553,18 @@ const text=document.getElementById("dailyDuaText"),source=document.getElementByI
 function render(){const dua=duas[duaIndex];if(text){text.textContent=dua[currentLang]||dua.ar;text.lang=currentLang;text.dir=currentLang==="ar"?"rtl":"ltr";}if(source)source.textContent=dua.src;if(copy){const labels={ar:"نسخ الدعاء",fr:"Copier l’invocation",en:"Copy supplication"};copy.textContent=labels[currentLang]||labels.ar;}}
 render();
 document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{currentLang=b.dataset.lang||"ar";render();}));
-window.setInterval(()=>{duaIndex=(duaIndex+1)%duas.length;render();},10*60*1000);
+let nextDuaAt=Date.now()+10*60*1000;
+function rotateDuaWhenDue(){
+ const now=Date.now();
+ if(now<nextDuaAt)return;
+ const steps=1+Math.floor((now-nextDuaAt)/(10*60*1000));
+ duaIndex=(duaIndex+steps)%duas.length;
+ nextDuaAt+=steps*10*60*1000;
+ render();
+}
+window.setInterval(rotateDuaWhenDue,15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)rotateDuaWhenDue();});
+window.addEventListener("pageshow",rotateDuaWhenDue);
 if(copy)copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(duas[duaIndex].ar);copy.textContent="✓ تم النسخ";}catch(e){copy.textContent="حدد الدعاء لنسخه";}});
 const form=document.getElementById("anrsh-google-search");if(form)form.addEventListener("submit",e=>{e.preventDefault();const q=document.getElementById("anrshGoogleQuery").value.trim();if(q)window.open("https://www.google.com/search?q="+encodeURIComponent(q),"_blank","noopener,noreferrer");});
 })();
