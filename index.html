@@ -396,6 +396,75 @@ body.night .anrsh-weekly-archive-tools input{background:#1b3029;color:#fff;borde
 @media(max-width:650px){.anrsh-weekly-archive-grid{grid-template-columns:1fr}.anrsh-weekly-archive-tools input{flex-basis:100%}}
 </style></head>
 <body>
+
+<style id="anrsh-69-wilayas-style">
+#anrsh-69-wilayas{position:relative;isolation:isolate;min-height:clamp(220px,34vw,390px);display:flex;align-items:flex-end;overflow:hidden;background:linear-gradient(120deg,#102d35,#315b52);color:#fff}
+#anrsh-69-wilayas:before{content:"";position:absolute;inset:0;z-index:-2;background-image:var(--wilaya-image,linear-gradient(120deg,#102d35,#315b52));background-size:cover;background-position:center;transform:scale(1.025);transition:background-image .7s ease}
+#anrsh-69-wilayas:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#061a21c9,#061a2180 48%,#061a2130),linear-gradient(0deg,#061a21a8,transparent 75%)}
+#anrsh-69-wilayas .wilaya-inner{width:min(1160px,90%);margin:0 auto;padding:24px 0 25px;display:flex;align-items:end;justify-content:space-between;gap:18px}
+#anrsh-69-wilayas .wilaya-kicker{font-size:12px;letter-spacing:2px;color:#ffd58c;font-weight:800}
+#anrsh-69-wilayas h2{font-size:clamp(28px,5vw,54px);line-height:1.2;margin:5px 0;color:#fff;text-shadow:0 2px 12px #0008}
+#anrsh-69-wilayas .wilaya-name-fr{font-size:clamp(14px,2vw,19px);color:#f5ead5;margin:0}
+#anrsh-69-wilayas .wilaya-name-en{font-size:12px;color:#ffffffc9;margin:3px 0 0}
+#anrsh-69-wilayas .wilaya-controls{display:flex;align-items:center;gap:8px;flex:none}
+#anrsh-69-wilayas button{width:44px;height:44px;border:1px solid #fff9;border-radius:50%;background:#102d35c9;color:#fff;font-size:22px;cursor:pointer}
+#anrsh-69-wilayas button:focus-visible{outline:3px solid #ffd58c;outline-offset:3px}
+#anrsh-69-wilayas .wilaya-count{min-width:62px;text-align:center;font-size:13px;color:#fff;font-weight:700}
+#anrsh-69-wilayas .wilaya-credit{position:absolute;inset-inline-start:5%;top:12px;font-size:10px;color:#fff;background:#061a2177;padding:4px 8px;border-radius:6px}
+#anrsh-69-wilayas .wilaya-credit a{color:#ffe0a4;text-decoration:underline}
+@media(max-width:600px){#anrsh-69-wilayas{min-height:230px}#anrsh-69-wilayas .wilaya-inner{width:92%;padding:22px 0 18px;align-items:flex-end}#anrsh-69-wilayas .wilaya-controls{gap:5px}#anrsh-69-wilayas button{width:40px;height:40px}#anrsh-69-wilayas .wilaya-count{min-width:48px;font-size:11px}#anrsh-69-wilayas .wilaya-credit{top:8px}}
+@media(prefers-reduced-motion:reduce){#anrsh-69-wilayas:before{transition:none}}
+</style>
+<section id="anrsh-69-wilayas" aria-label="الجزائر في 69 ولاية">
+  <div class="wilaya-credit">صور المعالم: <a id="wilaya-photo-source" href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a></div>
+  <div class="wilaya-inner">
+    <div>
+      <div class="wilaya-kicker">الجزائر • 69 ولاية • ALGERIA</div>
+      <h2 id="wilaya-name-ar">الجزائر</h2>
+      <p class="wilaya-name-fr" id="wilaya-name-fr">Alger</p>
+      <p class="wilaya-name-en" id="wilaya-name-en">Algiers</p>
+    </div>
+    <div class="wilaya-controls" aria-label="التنقل بين الولايات">
+      <button type="button" id="wilaya-prev" aria-label="الولاية السابقة">‹</button>
+      <span class="wilaya-count" id="wilaya-count" aria-live="polite">16 / 69</span>
+      <button type="button" id="wilaya-next" aria-label="الولاية التالية">›</button>
+    </div>
+  </div>
+</section>
+<script id="anrsh-69-wilayas-script">
+(()=>{"use strict";
+const root=document.getElementById("anrsh-69-wilayas");if(!root)return;
+const places=[
+["أدرار","Adrar","Adrar"],["الشلف","Chlef","Chlef"],["الأغواط","Laghouat","Laghouat"],["أم البواقي","Oum El Bouaghi","Oum El Bouaghi"],["باتنة","Batna","Batna"],["بجاية","Béjaïa","Bejaia"],["بسكرة","Biskra","Biskra"],["بشار","Béchar","Bechar"],["البليدة","Blida","Blida"],["البويرة","Bouira","Bouira"],["تمنراست","Tamanrasset","Tamanrasset"],["تبسة","Tébessa","Tebessa"],["تلمسان","Tlemcen","Tlemcen"],["تيارت","Tiaret","Tiaret"],["تيزي وزو","Tizi Ouzou","Tizi Ouzou"],["الجزائر","Alger","Algiers"],["الجلفة","Djelfa","Djelfa"],["جيجل","Jijel","Jijel"],["سطيف","Sétif","Setif"],["سعيدة","Saïda","Saida"],["سكيكدة","Skikda","Skikda"],["سيدي بلعباس","Sidi Bel Abbès","Sidi Bel Abbes"],["عنابة","Annaba","Annaba"],["قالمة","Guelma","Guelma"],["قسنطينة","Constantine","Constantine"],["المدية","Médéa","Medea"],["مستغانم","Mostaganem","Mostaganem"],["المسيلة","M'Sila","M'Sila"],["معسكر","Mascara","Mascara"],["ورقلة","Ouargla","Ouargla"],["وهران","Oran","Oran"],["البيض","El Bayadh","El Bayadh"],["إليزي","Illizi","Illizi"],["برج بوعريريج","Bordj Bou Arréridj","Bordj Bou Arreridj"],["بومرداس","Boumerdès","Boumerdes"],["الطارف","El Tarf","El Tarf"],["تندوف","Tindouf","Tindouf"],["تيسمسيلت","Tissemsilt","Tissemsilt"],["الوادي","El Oued","El Oued"],["خنشلة","Khenchela","Khenchela"],["سوق أهراس","Souk Ahras","Souk Ahras"],["تيبازة","Tipaza","Tipaza"],["ميلة","Mila","Mila"],["عين الدفلى","Aïn Defla","Ain Defla"],["النعامة","Naâma","Naama"],["عين تموشنت","Aïn Témouchent","Ain Temouchent"],["غرداية","Ghardaïa","Ghardaia"],["غليزان","Relizane","Relizane"],["تيميمون","Timimoun","Timimoun"],["برج باجي مختار","Bordj Badji Mokhtar","Bordj Badji Mokhtar"],["أولاد جلال","Ouled Djellal","Ouled Djellal"],["بني عباس","Béni Abbès","Beni Abbes"],["عين صالح","In Salah","In Salah"],["عين قزام","In Guezzam","In Guezzam"],["تقرت","Touggourt","Touggourt"],["جانت","Djanet","Djanet"],["المغير","El M'Ghair","El M'Ghair"],["المنيعة","El Meniaa","El Meniaa"],["أفلو","Aflou","Aflou"],["بريكة","Barika","Barika"],["القنطرة","El Kantara","El Kantara"],["بئر العاتر","Bir El Ater","Bir El Ater"],["العريشة","El Aricha","El Aricha"],["قصر الشلالة","Ksar Chellala","Ksar Chellala"],["عين وسارة","Aïn Oussera","Ain Oussera"],["مسعد","Messaad","Messaad"],["قصر البخاري","Ksar El Boukhari","Ksar El Boukhari"],["بوسعادة","Bou Saâda","Bou Saada"],["الأبيض سيدي الشيخ","El Abiodh Sidi Cheikh","El Abiodh Sidi Cheikh"]
+];
+const ar=document.getElementById("wilaya-name-ar"),fr=document.getElementById("wilaya-name-fr"),en=document.getElementById("wilaya-name-en"),count=document.getElementById("wilaya-count"),credit=document.getElementById("wilaya-photo-source");
+let index=Math.floor(Date.now()/18000)%places.length,request=0;
+const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+async function render(){
+ const current=++request,[nameAr,nameFr,nameEn]=places[index];
+ ar.textContent=nameAr;fr.textContent=nameFr;en.textContent=nameEn;count.textContent=String(index+1).padStart(2,"0")+" / 69";
+ const query=nameFr+" Algeria landmark monument landscape";
+ const api="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(query)+"&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=1800&format=json&origin=*";
+ try{
+  const response=await fetch(api,{mode:"cors",credentials:"omit",signal:AbortSignal.timeout(9000)});
+  if(!response.ok)throw new Error("Commons unavailable");
+  const data=await response.json(),pages=Object.values(data.query?.pages||{}).filter(p=>p.imageinfo?.[0]?.thumburl||p.imageinfo?.[0]?.url);
+  if(!pages.length)throw new Error("No image found");
+  const page=pages.find(p=>!(/\.svg$/i).test(p.title||""))||pages[0],info=page.imageinfo[0],image=info.thumburl||info.url;
+  if(current!==request)return;
+  root.style.setProperty("--wilaya-image",'url("'+image.replace(/["\\]/g,"")+'")');
+  credit.href="https://commons.wikimedia.org/wiki/"+encodeURIComponent(page.title.replace(/ /g,"_"));
+  credit.textContent="Wikimedia Commons";
+ }catch(error){if(current===request){root.style.setProperty("--wilaya-image","linear-gradient(120deg,#102d35,#315b52)");credit.href="https://commons.wikimedia.org/";credit.textContent="Wikimedia Commons";}}
+}
+function move(step){index=(index+step+places.length)%places.length;render();}
+document.getElementById("wilaya-prev").addEventListener("click",()=>move(-1));
+document.getElementById("wilaya-next").addEventListener("click",()=>move(1));
+render();
+if(!reduced)window.setInterval(()=>move(1),18000);
+})();
+</script>
+
 <div class="top"><div><b>ANRSH</b> · الجمعية الوطنية لمتقاعدي سوناطراك</div></div>
 <section class="anrsh-2027" id="anrsh-2027-countdown" aria-label="العد التنازلي لعام 2027">
  <div class="anrsh-2027-head"><div class="anrsh-2027-kicker">✦ ANRSH MAGAZINE · FUTURE 2027</div><span class="anrsh-2027-live" data-i18n="live">العدّ التنازلي مباشر</span></div>
