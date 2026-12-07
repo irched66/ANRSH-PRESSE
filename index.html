@@ -1552,10 +1552,12 @@ const duas=[
 {ar:"حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ",fr:"Allah nous suffit ; Il est le meilleur Garant.",en:"Allah is sufficient for us, and He is the best Disposer of affairs.",src:"سورة آل عمران، الآية 173"},
 {ar:"اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",fr:"Ô Allah, aide-moi à T’évoquer, à Te remercier et à T’adorer de la meilleure manière.",en:"O Allah, help me remember You, thank You, and worship You well.",src:"سنن أبي داود والنسائي"}
 ];
-const now=new Date(),day=Math.floor((now-new Date(now.getFullYear(),0,0))/86400000),dua=duas[day%duas.length];
 const text=document.getElementById("dailyDuaText"),source=document.getElementById("dailyDuaSource");
-function render(lang){if(text){text.textContent=dua[lang]||dua.ar;text.lang=lang;text.dir=lang==="ar"?"rtl":"ltr";}if(source)source.textContent=dua.src;}
-render("ar");
+let currentIndex=-1,currentLang="ar",dua=duas[0];
+function render(lang){currentLang=lang||"ar";if(text){text.textContent=dua[currentLang]||dua.ar;text.lang=currentLang;text.dir=currentLang==="ar"?"rtl":"ltr";}if(source)source.textContent=dua.src;}
+function rotateDua(){let next=Math.floor(Date.now()/(5*60*1000))%duas.length;if(next===currentIndex)next=(currentIndex+1)%duas.length;currentIndex=next;dua=duas[currentIndex];render(currentLang);}
+rotateDua();
+setInterval(rotateDua,5*60*1000);
 document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>render(b.dataset.lang||"ar")));
 const copy=document.getElementById("dailyDuaCopy");if(copy)copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(dua.ar);copy.textContent="✓ تم النسخ";}catch(e){copy.textContent="حدد الدعاء لنسخه";}});
 const form=document.getElementById("anrsh-google-search");if(form)form.addEventListener("submit",e=>{e.preventDefault();const q=document.getElementById("anrshGoogleQuery").value.trim();if(q)window.open("https://www.google.com/search?q="+encodeURIComponent(q),"_blank","noopener,noreferrer");});
