@@ -36,5 +36,7 @@ render();setInterval(()=>{current=(current+1)%prayers.length;render();if(copy)co
 if(copy){copy.addEventListener("click",async e=>{e.stopImmediatePropagation();try{await navigator.clipboard.writeText(prayers[current].ar);copy.textContent="✓ تم النسخ";}catch(_){copy.textContent="حدد الدعاء لنسخه";}},true);}
 }
 
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();let tries=0;const retry=setInterval(()=>{init();if(document.getElementById("anrsh-robot-float")||++tries>30)clearInterval(retry)},250);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+let tries=0;const retry=setInterval(()=>{init();if(document.getElementById("anrsh-robot-float")||++tries>40)clearInterval(retry)},250);
+setupRotatingDua();
 })();
