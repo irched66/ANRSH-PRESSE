@@ -1,24 +1,35 @@
 {
   "source": "Wikimedia Commons",
-  "generated": "47914247076",
+  "generated": "restored-verified-files-2026-12-07",
   "totalProvinces": 69,
-  "downloadedCount": 0,
-  "images": [],
+  "downloadedCount": 2,
+  "images": [
+    {
+      "code": "02",
+      "label": "الشلف",
+      "file": "02-chlef.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Gare_de_Chlef_(Chlef_railway_station),_Chlef,_Algeria_November_1985.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "author": "Dieter Enz",
+      "title": "Gare de Chlef (Chlef railway station), Chlef, Algeria November 1985.jpg"
+    },
+    {
+      "code": "03",
+      "label": "الأغواط",
+      "file": "03-laghouat.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Panels-Laghouat-Algeria-2.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "author": "Jemo2200",
+      "title": "Panels-Laghouat-Algeria-2.jpg"
+    }
+  ],
   "missing": [
     {
       "code": "01",
       "name": "أدرار",
       "searchName": "Adrar"
-    },
-    {
-      "code": "02",
-      "name": "الشلف",
-      "searchName": "Chlef"
-    },
-    {
-      "code": "03",
-      "name": "الأغواط",
-      "searchName": "Laghouat"
     },
     {
       "code": "04",
