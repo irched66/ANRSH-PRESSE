@@ -87,6 +87,24 @@ CREATE INDEX IF NOT EXISTS idx_editor_sessions_expiry ON editor_sessions(expires
 
 
 -- فضاء الإعلانات التجارية والخدماتية في ANRSH PRESSE
+CREATE TABLE IF NOT EXISTS uploaded_videos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  object_key TEXT NOT NULL UNIQUE,
+  file_name TEXT NOT NULL,
+  content_type TEXT NOT NULL,
+  file_size INTEGER NOT NULL,
+  title_ar TEXT NOT NULL,
+  title_fr TEXT,
+  title_en TEXT,
+  description_ar TEXT,
+  description_fr TEXT,
+  description_en TEXT,
+  status TEXT NOT NULL DEFAULT 'published' CHECK (status IN ('draft','pending','published','rejected')),
+  created_by INTEGER,
+  published_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_uploaded_videos_public ON uploaded_videos(status, created_at DESC);
 CREATE TABLE IF NOT EXISTS advertisements (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   title_ar TEXT NOT NULL,
