@@ -1710,4 +1710,17 @@ const form=document.getElementById("anrsh-google-search");if(form)form.addEventL
 })();
 </script>
 
+
+
+<!-- ANRSH HONESTY PATCH: hide inactive assistant until verified AI service is live -->
+<style id="anrsh-inactive-assistant-hidden">
+  .anrsh-assistant-ticker,
+  #anrshAssistantOpen,
+  #anrshAssistantPanel,
+  #anrshAssistantDraggable {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+</style>
 </body></html>
