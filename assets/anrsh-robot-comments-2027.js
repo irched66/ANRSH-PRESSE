@@ -1,53 +1,21 @@
-/* ANRSH PRESSE — use the existing draggable robot as the single AI entry point */
-(()=>{"use strict";
-if(window.__ANRSH_ROBOT_COMMENTS_2027__)return;window.__ANRSH_ROBOT_COMMENTS_2027__=true;
-const css=document.createElement("style");css.id="anrsh-robot-comments-2027-style";
-css.textContent=`
-/* Keep one robot only; hide the separate assistant launcher */
-#anrsh-companion .ac-launch{display:none!important}
-#anrsh-companion{z-index:99990!important}
-#anrshAssistantDraggable{display:flex!important;bottom:18px!important;right:12px!important;z-index:2147483000!important;animation:anrsh-robot-float 2.8s ease-in-out infinite;box-shadow:0 6px 22px #10283c35!important}
-#anrshAssistantDraggable img{width:84px!important;height:84px!important}
-#anrshAssistantDraggable .anrsh-ask-bubble{font-size:17px!important;padding:8px 14px!important}
-@keyframes anrsh-robot-float{0%,100%{margin-bottom:0}50%{margin-bottom:7px}}
-@media(prefers-reduced-motion:reduce){#anrshAssistantDraggable{animation:none}}
+(()=>{"use strict";if(window.__ANRSH_ROBOT_COMMENTS_2027__)return;window.__ANRSH_ROBOT_COMMENTS_2027__=true;
+const css=document.createElement("style");css.textContent=`
+#anrshAssistantOpen{display:none!important}
+#anrsh-robot-float{position:fixed!important;right:12px!important;bottom:14px!important;left:auto!important;top:auto!important;z-index:2147483646!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:2px!important;width:76px!important;padding:5px!important;margin:0!important;border:1px solid #d5b66f!important;border-radius:18px!important;background:linear-gradient(145deg,#fff,#f3ead4)!important;box-shadow:0 7px 24px #07182755!important;cursor:grab!important;touch-action:none!important;user-select:none!important}
+#anrsh-robot-float img{display:block!important;width:62px!important;height:62px!important;object-fit:contain!important;pointer-events:none!important}
+#anrsh-robot-float span{display:block!important;color:#17324d!important;font:900 12px Tahoma,Arial,sans-serif!important;pointer-events:none!important}
+#anrsh-robot-float:active{cursor:grabbing!important}#anrsh-robot-float{animation:anrsh-robot-bob 2.6s ease-in-out infinite}
+@keyframes anrsh-robot-bob{0%,100%{margin-bottom:0}50%{margin-bottom:7px}}@media(prefers-reduced-motion:reduce){#anrsh-robot-float{animation:none}}
+#anrshAssistantPanel.open{display:block!important;visibility:visible!important;opacity:1!important}
 #publicComments.reader-comments-bottom{margin:8px auto!important;padding:6px 5%!important;background:transparent!important;border:0!important;box-shadow:none!important}
 #publicComments .reader-comments-fold{max-width:1100px;margin:0 auto;border:1px solid #d5b66f;border-radius:12px;background:#fff;box-shadow:0 3px 12px #193d2c10;overflow:hidden}
 #publicComments .reader-comments-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px;padding:7px 12px;cursor:pointer;list-style:none;color:#17324d;font-weight:800}
-#publicComments .reader-comments-fold>summary::-webkit-details-marker{display:none}
-#publicComments .reader-comments-fold>summary:after{content:"＋";font-size:20px;color:#b9822c}
-#publicComments .reader-comments-fold[open]>summary:after{content:"−"}
-#publicComments .reader-comments-fold>summary small{font-size:11px;font-weight:500;color:#647383}
-#publicComments .reader-comments-content{padding:8px 12px 12px;border-top:1px solid #eee3ce}
-#publicComments .reader-comments-content .hint{font-size:12px;margin:4px 0 8px}
-#publicComments #commentForm{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#publicComments #commentForm input,#publicComments #commentForm textarea{margin:0!important;min-width:0}
-#publicComments #commentForm textarea{grid-column:1/-1}
-#publicComments #commentForm button{justify-self:start}
-#publicComments #commentStatus{grid-column:1/-1;margin:0}
-@media(max-width:520px){#publicComments #commentForm{grid-template-columns:1fr}}
-body.night #publicComments .reader-comments-fold{background:#1b2b24;border-color:#d5b66f}
-body.night #publicComments .reader-comments-fold>summary{color:#ffbd72}
+#publicComments .reader-comments-fold>summary::-webkit-details-marker{display:none}#publicComments .reader-comments-fold>summary:after{content:"＋";font-size:20px;color:#b9822c}#publicComments .reader-comments-fold[open]>summary:after{content:"−"}
+#publicComments .reader-comments-fold>summary small{font-size:11px;font-weight:500;color:#647383}#publicComments .reader-comments-content{padding:8px 12px 12px;border-top:1px solid #eee3ce}
+#publicComments .reader-comments-content .hint{font-size:12px;margin:4px 0 8px}#publicComments #commentForm{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#publicComments #commentForm input,#publicComments #commentForm textarea{margin:0!important;min-width:0}#publicComments #commentForm textarea{grid-column:1/-1}#publicComments #commentForm button{justify-self:start}#publicComments #commentStatus{grid-column:1/-1;margin:0}
+@media(max-width:520px){#publicComments #commentForm{grid-template-columns:1fr}}body.night #publicComments .reader-comments-fold{background:#1b2b24;border-color:#d5b66f}body.night #publicComments .reader-comments-fold>summary{color:#ffbd72}
 `;document.head.appendChild(css);
-function wire(){
- const robot=document.getElementById("anrshAssistantDraggable");
- const companion=document.getElementById("anrsh-companion");
- if(robot&&companion&&!robot.dataset.aiBridge){
-  robot.dataset.aiBridge="1";
-  robot.setAttribute("aria-label","اسحب الروبوت لتحريكه أو اضغط لفتح اسألني");
-  const bubble=robot.querySelector(".anrsh-ask-bubble");if(bubble)bubble.textContent="🤖 اسألني";
-  robot.addEventListener("click",e=>{
-   if(robot.dataset.dragJustEnded==="1"){robot.dataset.dragJustEnded="0";return;}
-   e.preventDefault();e.stopImmediatePropagation();
-   companion.classList.toggle("open");
-   const panel=companion.querySelector(".ac-panel");if(panel)panel.setAttribute("aria-hidden",String(!companion.classList.contains("open")));
-   const input=companion.querySelector("input");if(companion.classList.contains("open")&&input)setTimeout(()=>input.focus(),80);
-  },true);
-  robot.addEventListener("pointerup",()=>{if(robot.classList.contains("dragging"))robot.dataset.dragJustEnded="1";setTimeout(()=>{robot.dataset.dragJustEnded="0"},400);},true);
- }
- const fold=document.querySelector("#publicComments .reader-comments-fold");
- if(fold){fold.removeAttribute("open");fold.querySelector("summary")?.setAttribute("aria-label","فتح أو إغلاق تعليقات القراء");}
-}
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",wire,{once:true});else wire();
-new MutationObserver(wire).observe(document.documentElement,{childList:true,subtree:true});
+function init(){const source=document.getElementById("anrshAssistantOpen"),panel=document.getElementById("anrshAssistantPanel");if(source&&panel&&!document.getElementById("anrsh-robot-float")){source.style.setProperty("display","none","important");const robot=document.createElement("button");robot.type="button";robot.id="anrsh-robot-float";robot.setAttribute("aria-label","اسحب الروبوت لتحريكه أو اضغط لفتح المساعد");const img=source.querySelector("img");if(img){const clone=img.cloneNode(true);clone.alt="روبوت ANRSH";robot.appendChild(clone)}else{const emoji=document.createElement("span");emoji.textContent="🤖";emoji.style.fontSize="48px";robot.appendChild(emoji)}const label=document.createElement("span");label.textContent="اسألني";robot.appendChild(label);document.body.appendChild(robot);let down=false,moved=false,sx=0,sy=0,left=0,top=0;robot.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;down=true;moved=false;sx=e.clientX;sy=e.clientY;const b=robot.getBoundingClientRect();left=b.left;top=b.top;robot.setPointerCapture(e.pointerId);e.preventDefault()});robot.addEventListener("pointermove",e=>{if(!down)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;if(!moved)return;const x=Math.max(3,Math.min(innerWidth-robot.offsetWidth-3,left+dx)),y=Math.max(3,Math.min(innerHeight-robot.offsetHeight-3,top+dy));robot.style.left=x+"px";robot.style.top=y+"px";robot.style.right="auto";robot.style.bottom="auto";e.preventDefault()});robot.addEventListener("pointerup",()=>{if(!down)return;down=false;if(moved){robot.dataset.moved="1";setTimeout(()=>delete robot.dataset.moved,400)}});robot.addEventListener("pointercancel",()=>down=false);robot.addEventListener("click",()=>{if(robot.dataset.moved==="1")return;panel.classList.toggle("open");const input=panel.querySelector("input");if(panel.classList.contains("open")&&input)setTimeout(()=>input.focus(),80)})}const fold=document.querySelector("#publicComments .reader-comments-fold");if(fold)fold.removeAttribute("open")}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();let tries=0;const retry=setInterval(()=>{init();if(document.getElementById("anrsh-robot-float")||++tries>30)clearInterval(retry)},250);
 })();
