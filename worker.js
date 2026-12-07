@@ -339,8 +339,8 @@ export default {
       }
 
       if(url.pathname==="/api/admin/videos"&&request.method==="GET"){
-        const editor=await requireEditor(request,env.DB);
-        await ensureVideoTable(env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
+        const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
+        await ensureVideoTable(env.DB);
         if(!isChief(editor))return response({error:"إدارة الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
         const rows=await env.DB.prepare("SELECT id,file_name,content_type,file_size,title_ar,title_fr,title_en,description_ar,description_fr,description_en,status,created_at FROM uploaded_videos ORDER BY created_at DESC LIMIT 100").all();
         return response({videos:rows.results||[]},200,origin);
@@ -388,6 +388,7 @@ export default {
       if(/^\/api\/admin\/uploaded-videos\/\d+$/.test(url.pathname)&&request.method==="DELETE"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         if(!isChief(editor))return response({error:"حذف الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
+        await ensureVideoTable(env.DB);
         const id=Number(url.pathname.split("/")[4]),row=await env.DB.prepare("SELECT object_key FROM uploaded_videos WHERE id=?").bind(id).first();
         if(row?.object_key&&env.SUPABASE_URL&&env.SUPABASE_SERVICE_ROLE_KEY)await fetch(env.SUPABASE_URL.replace(/\/$/,"")+"/storage/v1/object/anrsh-presse-videos/"+row.object_key,{method:"DELETE",headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY}}).catch(()=>{});
         await env.DB.prepare("DELETE FROM uploaded_videos WHERE id=?").bind(id).run();
