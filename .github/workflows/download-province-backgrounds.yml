@@ -64,7 +64,7 @@ jobs:
                           license_name=html.unescape(re.sub(r"<[^>]+>","",meta.get("LicenseShortName",{}).get("value",""))).strip()
                           license_url=meta.get("LicenseUrl",{}).get("value","")
                           normalized=license_name.strip().upper()
-                          allowed=bool((re.match(r"^CC BY(?:-SA)?(?:\\s|$)",normalized) and "NC" not in normalized and "ND" not in normalized) or re.search(r"CC0|PUBLIC DOMAIN|^PD-[A-Z]",normalized))
+                          allowed=bool((re.match(r"^CC BY(?:-SA)?(?:\s|$)",normalized) and "NC" not in normalized and "ND" not in normalized) or re.search(r"CC0|PUBLIC DOMAIN|^PD-[A-Z]",normalized))
                           if not allowed or not ii.get("thumburl") or not license_url: continue
                           req=urllib.request.Request(ii["thumburl"],headers=headers)
                           with urllib.request.urlopen(req,timeout=45) as resp:
