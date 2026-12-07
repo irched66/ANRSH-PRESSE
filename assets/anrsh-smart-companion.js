@@ -12,9 +12,9 @@ const css=`
 #anrsh-smart-robot{position:fixed;right:14px;bottom:16px;z-index:2147483000;font-family:Tahoma,Arial,sans-serif;direction:rtl;touch-action:none;user-select:none;-webkit-user-select:none}
 #anrsh-smart-robot .as-launch{display:flex;align-items:center;gap:9px;border:1px solid #e5bd69;border-radius:24px;padding:8px 12px;background:linear-gradient(145deg,#fffdf6,#eaf3f8);box-shadow:0 8px 24px #071b2d44;cursor:grab;color:#17324d;min-height:96px}
 #anrsh-smart-robot .as-bot{position:relative;width:76px;height:78px;flex:none;pointer-events:none;animation:as-float 2.4s ease-in-out infinite}
-#anrsh-smart-robot .as-head{position:absolute;left:13px;top:1px;width:52px;height:43px;border:3px solid #d7a94f;border-radius:17px 17px 14px 14px;background:linear-gradient(145deg,#fff,#dcecf4);box-shadow:inset 0 -5px 0 #d6e4ec}
-#anrsh-smart-robot .as-head:before{content:"";position:absolute;left:20px;top:-10px;width:8px;height:9px;border-radius:8px 8px 0 0;background:#d7a94f}
-#anrsh-smart-robot .as-head:after{content:"";position:absolute;left:23px;top:-16px;width:7px;height:7px;border-radius:50%;background:#f28c28;box-shadow:0 0 8px #f28c28}
+#anrsh-smart-robot .as-bot .as-head{position:absolute;left:13px;top:1px;width:52px;height:43px;border:3px solid #d7a94f;border-radius:17px 17px 14px 14px;background:linear-gradient(145deg,#fff,#dcecf4);box-shadow:inset 0 -5px 0 #d6e4ec}
+#anrsh-smart-robot .as-bot .as-head:before{content:"";position:absolute;left:20px;top:-10px;width:8px;height:9px;border-radius:8px 8px 0 0;background:#d7a94f}
+#anrsh-smart-robot .as-bot .as-head:after{content:"";position:absolute;left:23px;top:-16px;width:7px;height:7px;border-radius:50%;background:#f28c28;box-shadow:0 0 8px #f28c28}
 #anrsh-smart-robot .as-eyes{position:absolute;left:10px;top:13px;width:7px;height:9px;border-radius:50%;background:#17324d;box-shadow:19px 0 #17324d}
 #anrsh-smart-robot .as-mouth{position:absolute;left:18px;top:29px;width:13px;height:5px;border-bottom:2px solid #17324d;border-radius:50%}
 #anrsh-smart-robot .as-body{position:absolute;left:19px;top:47px;width:40px;height:28px;border:3px solid #d7a94f;border-radius:10px 10px 13px 13px;background:linear-gradient(135deg,#244b68,#17324d)}
@@ -25,8 +25,8 @@ const css=`
 #anrsh-smart-robot .as-label small{font-size:10px;color:#63788a}
 #anrsh-smart-robot .as-panel{display:none;position:absolute;right:0;bottom:108px;width:min(380px,calc(100vw - 24px));max-height:min(70vh,620px);background:#fff;color:#1b2d3b;border:2px solid #d7ae5d;border-radius:18px;box-shadow:0 14px 42px #071b2d55;overflow:hidden;direction:rtl;user-select:text}
 #anrsh-smart-robot .as-panel.open{display:flex;flex-direction:column}
-#anrsh-smart-robot .as-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:linear-gradient(120deg,#17324d,#285a78);color:white}
-#anrsh-smart-robot .as-head strong{font-size:15px}
+#anrsh-smart-robot .as-panel > .as-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:linear-gradient(120deg,#17324d,#285a78);color:white}
+#anrsh-smart-robot .as-panel > .as-head strong{font-size:15px}
 #anrsh-smart-robot button{font-family:inherit}
 #anrsh-smart-robot .as-close{border:0;background:transparent;color:white;font-size:25px;cursor:pointer;min-width:40px;min-height:40px}
 #anrsh-smart-robot .as-provider{padding:5px 12px;background:#f7f1e4;color:#765b27;font-size:10px;text-align:center}
