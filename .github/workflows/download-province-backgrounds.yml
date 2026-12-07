@@ -41,7 +41,7 @@ jobs:
 
           def one(p):
               code, ar, en = p
-              queries = [f'"{en}" Algeria', f'"{en}" Algeria landmark']
+              queries = [f'"{en}" Algeria', f'"{en}" Algeria landscape', f'"{en}" Province Algeria', f'"{en}" Algeria tourism', f'"{en}" Algeria nature', f'"{en}" Algeria city view']
               for query in queries:
                   params={"action":"query","list":"search","srsearch":query,"srnamespace":6,"srlimit":18,"format":"json"}
                   api="https://commons.wikimedia.org/w/api.php?"+urllib.parse.urlencode(params)
@@ -53,6 +53,9 @@ jobs:
                       hay=(title+" "+snippet).casefold()
                       terms=[x.casefold() for x in en.split() if len(x)>2]
                       if not any(t in hay for t in terms): continue
+                      # Reject maps, locator graphics, logos and other non-photographic results.
+                      if any(x in hay for x in ("locator map", "administrative map", "blank map", "coat of arms", "flag of", "logo of")): continue
+                      if title.lower().endswith((".svg", ".djvu", ".pdf")): continue
                       try:
                           info=get_json("https://commons.wikimedia.org/w/api.php?"+urllib.parse.urlencode({
                             "action":"query","titles":title,"prop":"imageinfo","iiprop":"url|extmetadata","iiurlwidth":1800,"format":"json"
@@ -66,6 +69,8 @@ jobs:
                           normalized=license_name.strip().upper()
                           allowed=bool((re.match(r"^CC BY(?:-SA)?(?:\s|$)",normalized) and "NC" not in normalized and "ND" not in normalized) or re.search(r"CC0|PUBLIC DOMAIN|^PD-[A-Z]",normalized))
                           if not allowed or not ii.get("thumburl") or not license_url: continue
+                          mime=ii.get("mime","").lower()
+                          if mime not in ("image/jpeg","image/png","image/webp"): continue
                           req=urllib.request.Request(ii["thumburl"],headers=headers)
                           with urllib.request.urlopen(req,timeout=45) as resp:
                               data=resp.read(12*1024*1024+1)
