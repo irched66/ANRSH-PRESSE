@@ -43,7 +43,7 @@ jobs:
           db.executescript(sql)
           db.executescript(sql)
           names = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-          required = {"articles", "article_images", "breaking_news", "editors", "editor_sessions", "comments", "visits"}
+          required = {"articles", "article_images", "breaking_news", "editors", "editor_sessions", "comments", "visits", "private_messages", "advertisements", "uploaded_videos"}
           missing = required - names
           if missing:
               raise SystemExit("Missing schema tables: " + ", ".join(sorted(missing)))
