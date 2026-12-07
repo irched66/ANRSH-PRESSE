@@ -1571,38 +1571,48 @@ const form=document.getElementById("anrsh-google-search");if(form)form.addEventL
 (()=>{
  const original=document.getElementById("anrshAssistantOpen");
  const panel=document.getElementById("anrshAssistantPanel");
- const comments=document.getElementById("publicComments");
- if(!original||!panel||!comments||document.getElementById("anrshAssistantDraggable"))return;
+ if(!original||!panel)return;
  const source=original.querySelector("img");if(!source)return;
- const control=document.createElement("button");control.type="button";control.id="anrshAssistantDraggable";
- control.setAttribute("aria-label","اسحب الروبوت وفقاعة اسألني معاً أو اضغط لفتح المساعد");
- const bubble=document.createElement("span");bubble.className="anrsh-ask-bubble";bubble.textContent="🤖 اسألني!";
- const mascot=source.cloneNode(true);mascot.alt="روبوت ANRSH";mascot.draggable=false;
- control.append(bubble,mascot);
- const form=comments.querySelector("#commentForm");comments.insertBefore(control,form||comments.firstChild);
- let pointer=null,startX=0,startY=0,dx=0,dy=0,dragged=false,suppressClick=false;
- const apply=(x,y)=>{dx=x;dy=y;control.style.transform="translate("+x+"px,"+y+"px)";};
- try{const saved=JSON.parse(localStorage.getItem("anrsh_robot_comment_position")||"null");if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y))apply(saved.x,saved.y);}catch(_){}
- control.addEventListener("pointerdown",e=>{
+ let installed=false;
+ const install=()=>{
+  const comments=document.getElementById("publicComments");
+  if(installed||!comments||document.getElementById("anrshAssistantDraggable"))return;
+  const control=document.createElement("button");control.type="button";control.id="anrshAssistantDraggable";
+  control.setAttribute("aria-label","اسحب الروبوت وفقاعة اسألني معاً أو اضغط لفتح المساعد");
+  const bubble=document.createElement("span");bubble.className="anrsh-ask-bubble";bubble.textContent="🤖 اسألني!";
+  const mascot=source.cloneNode(true);mascot.alt="روبوت ANRSH";mascot.draggable=false;
+  control.append(bubble,mascot);
+  const form=comments.querySelector("#commentForm");comments.insertBefore(control,form||comments.firstChild);
+  let pointer=null,startX=0,startY=0,dx=0,dy=0,dragged=false,suppressClick=false;
+  const apply=(x,y)=>{dx=x;dy=y;control.style.transform="translate("+x+"px,"+y+"px)";};
+  try{const saved=JSON.parse(localStorage.getItem("anrsh_robot_comment_position")||"null");if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y))apply(saved.x,saved.y);}catch(_){}
+  control.addEventListener("pointerdown",e=>{
    if(e.pointerType==="mouse"&&e.button!==0)return;
    pointer=e.pointerId;startX=e.clientX-dx;startY=e.clientY-dy;dragged=false;
    try{control.setPointerCapture(pointer)}catch(_){}
    e.preventDefault();
- });
- control.addEventListener("pointermove",e=>{
+  });
+  control.addEventListener("pointermove",e=>{
    if(pointer!==e.pointerId)return;
    const x=e.clientX-startX,y=e.clientY-startY;
    if(Math.abs(x-dx)+Math.abs(y-dy)>5)dragged=true;
    if(dragged){apply(x,y);e.preventDefault();}
- });
- const finish=e=>{
+  });
+  const finish=e=>{
    if(pointer===null||(e&&e.pointerId!==undefined&&e.pointerId!==pointer))return;
    const wasDragged=dragged;pointer=null;control.classList.remove("dragging");
    if(wasDragged){try{localStorage.setItem("anrsh_robot_comment_position",JSON.stringify({x:dx,y:dy}));}catch(_){}suppressClick=true;setTimeout(()=>{suppressClick=false},350);}
+  };
+  control.addEventListener("pointerdown",()=>control.classList.add("dragging"));
+  control.addEventListener("pointerup",finish);control.addEventListener("pointercancel",finish);control.addEventListener("lostpointercapture",finish);
+  control.addEventListener("click",e=>{if(suppressClick){e.preventDefault();e.stopImmediatePropagation();return;}panel.classList.toggle("open");});
+  installed=true;
  };
- control.addEventListener("pointerdown",()=>control.classList.add("dragging"));
- control.addEventListener("pointerup",finish);control.addEventListener("pointercancel",finish);control.addEventListener("lostpointercapture",finish);
- control.addEventListener("click",e=>{if(suppressClick){e.preventDefault();e.stopImmediatePropagation();return;}panel.classList.toggle("open");});
+ install();
+ if(!installed){
+  const observer=new MutationObserver(()=>{install();if(installed)observer.disconnect();});
+  observer.observe(document.body,{childList:true,subtree:true});
+ }
 })();
 </script>
 
