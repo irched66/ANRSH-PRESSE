@@ -398,90 +398,60 @@ body.night .anrsh-weekly-archive-tools input{background:#1b3029;color:#fff;borde
 <body>
 
 <style id="anrsh-69-wilayas-style">
-#anrsh-69-wilayas{position:relative;isolation:isolate;min-height:clamp(220px,34vw,390px);display:flex;align-items:flex-end;overflow:hidden;background:linear-gradient(120deg,#102d35,#315b52);color:#fff}
-#anrsh-69-wilayas:before{content:"";position:absolute;inset:0;z-index:0;background-image:var(--wilaya-image,linear-gradient(120deg,#102d35,#315b52));background-size:cover;background-position:center;transform:scale(1.025);transition:background-image .7s ease}
-#anrsh-69-wilayas:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#061a21c9,#061a2180 48%,#061a2130),linear-gradient(0deg,#061a21a8,transparent 75%)}
-#anrsh-69-wilayas .wilaya-inner{position:relative;z-index:2;width:min(1160px,90%);margin:0 auto;padding:24px 0 25px;display:flex;align-items:end;justify-content:space-between;gap:18px}
-#anrsh-69-wilayas .wilaya-kicker{font-size:12px;letter-spacing:2px;color:#ffd58c;font-weight:800}
-#anrsh-69-wilayas h2{font-size:clamp(28px,5vw,54px);line-height:1.2;margin:5px 0;color:#fff;text-shadow:0 2px 12px #0008}
-#anrsh-69-wilayas .wilaya-name-fr{font-size:clamp(14px,2vw,19px);color:#f5ead5;margin:0}
-#anrsh-69-wilayas .wilaya-name-en{font-size:12px;color:#ffffffc9;margin:3px 0 0}
+#anrsh-69-wilayas{position:relative;isolation:isolate;min-height:clamp(260px,42vw,470px);display:flex;align-items:flex-end;overflow:hidden;background:#102d35;color:#fff}
+#anrsh-69-wilayas:before{content:"";position:absolute;inset:0;z-index:0;background-image:var(--wilaya-image,linear-gradient(120deg,#102d35,#315b52));background-size:cover;background-position:center;transform:scale(1.02);transition:background-image .8s ease}
+#anrsh-69-wilayas:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#061a21a8,#061a2150 55%,#061a2120),linear-gradient(0deg,#061a21b8,transparent 75%)}
+#anrsh-69-wilayas .wilaya-inner{position:relative;z-index:2;width:min(1160px,92%);margin:0 auto;padding:28px 0 26px;display:flex;align-items:flex-end;justify-content:space-between;gap:18px}
+#anrsh-69-wilayas .wilaya-kicker{font-size:12px;letter-spacing:1.5px;color:#ffe0a4;font-weight:800}
+#anrsh-69-wilayas h2{font-size:clamp(27px,5vw,52px);line-height:1.2;margin:7px 0;color:#fff;text-shadow:0 2px 12px #0009}
+#anrsh-69-wilayas .wilaya-name-fr,#anrsh-69-wilayas .wilaya-name-en{display:none!important}
 #anrsh-69-wilayas .wilaya-controls{display:flex;align-items:center;gap:8px;flex:none}
-#anrsh-69-wilayas button{width:44px;height:44px;border:1px solid #fff9;border-radius:50%;background:#102d35c9;color:#fff;font-size:22px;cursor:pointer}
+#anrsh-69-wilayas button{width:46px;height:46px;border:1px solid #fff9;border-radius:50%;background:#102d35d9;color:#fff;font-size:23px;cursor:pointer}
 #anrsh-69-wilayas button:focus-visible{outline:3px solid #ffd58c;outline-offset:3px}
-#anrsh-69-wilayas .wilaya-count{min-width:62px;text-align:center;font-size:13px;color:#fff;font-weight:700}
-#anrsh-69-wilayas .wilaya-credit{position:absolute;z-index:3;inset-inline-start:5%;top:12px;font-size:10px;color:#fff;background:#061a2177;padding:4px 8px;border-radius:6px}
+#anrsh-69-wilayas .wilaya-count{min-width:58px;text-align:center;font-size:12px;color:#fff;font-weight:700}
+#anrsh-69-wilayas .wilaya-credit{position:absolute;z-index:3;top:12px;left:12px;font-size:10px;color:#fff;background:#061a21a8;padding:6px 9px;border-radius:6px;max-width:85%;line-height:1.6}
 #anrsh-69-wilayas .wilaya-credit a{color:#ffe0a4;text-decoration:underline}
-@media(max-width:600px){#anrsh-69-wilayas{min-height:230px}#anrsh-69-wilayas .wilaya-inner{width:92%;padding:22px 0 18px;align-items:flex-end}#anrsh-69-wilayas .wilaya-controls{gap:5px}#anrsh-69-wilayas button{width:40px;height:40px}#anrsh-69-wilayas .wilaya-count{min-width:48px;font-size:11px}#anrsh-69-wilayas .wilaya-credit{top:8px}}
-@media(prefers-reduced-motion:reduce){#anrsh-69-wilayas:before{transition:none}}
+@media(max-width:600px){#anrsh-69-wilayas{min-height:250px}#anrsh-69-wilayas .wilaya-inner{padding:24px 0 18px}#anrsh-69-wilayas .wilaya-controls{gap:5px}#anrsh-69-wilayas button{width:42px;height:42px}#anrsh-69-wilayas .wilaya-count{min-width:48px}}
 </style>
-<section id="anrsh-69-wilayas" aria-label="الجزائر في 69 ولاية">
-  <div class="wilaya-credit">صور المعالم: <a id="wilaya-photo-source" href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a></div>
+<section id="anrsh-69-wilayas" aria-label="معرض صور الجزائر وتراثها">
+  <div class="wilaya-credit">مصدر الصور وحقوقها: <a id="wilaya-photo-source" href="https://dzsta.com/credits-photos/" target="_blank" rel="noopener noreferrer">Sittelle Travel Agency</a></div>
   <div class="wilaya-inner">
     <div>
-      <div class="wilaya-kicker">الجزائر • 69 ولاية • ALGERIA</div>
-      <h2 id="wilaya-name-ar">الجزائر</h2>
-      <p class="wilaya-name-fr" id="wilaya-name-fr">Alger</p>
-      <p class="wilaya-name-en" id="wilaya-name-en">Algiers</p>
+      <div class="wilaya-kicker">ANRSH MAGAZINE · ALGERIA</div>
+      <h2>الجزائر… أرض التاريخ والجمال</h2>
     </div>
-    <div class="wilaya-controls" aria-label="التنقل بين الولايات">
-      <button type="button" id="wilaya-prev" aria-label="الولاية السابقة">‹</button>
-      <span class="wilaya-count" id="wilaya-count" aria-live="polite">16 / 69</span>
-      <button type="button" id="wilaya-next" aria-label="الولاية التالية">›</button>
+    <div class="wilaya-controls" aria-label="التنقل بين الصور">
+      <button type="button" id="wilaya-prev" aria-label="الصورة السابقة">‹</button>
+      <span class="wilaya-count" id="wilaya-count" aria-live="polite">01 / 06</span>
+      <button type="button" id="wilaya-next" aria-label="الصورة التالية">›</button>
     </div>
   </div>
 </section>
 <script id="anrsh-69-wilayas-script">
 (()=>{"use strict";
 const root=document.getElementById("anrsh-69-wilayas");if(!root)return;
-const places=[
-["أدرار","Adrar","Adrar"],["الشلف","Chlef","Chlef"],["الأغواط","Laghouat","Laghouat"],["أم البواقي","Oum El Bouaghi","Oum El Bouaghi"],["باتنة","Batna","Batna"],["بجاية","Béjaïa","Bejaia"],["بسكرة","Biskra","Biskra"],["بشار","Béchar","Bechar"],["البليدة","Blida","Blida"],["البويرة","Bouira","Bouira"],["تمنراست","Tamanrasset","Tamanrasset"],["تبسة","Tébessa","Tebessa"],["تلمسان","Tlemcen","Tlemcen"],["تيارت","Tiaret","Tiaret"],["تيزي وزو","Tizi Ouzou","Tizi Ouzou"],["الجزائر","Alger","Algiers"],["الجلفة","Djelfa","Djelfa"],["جيجل","Jijel","Jijel"],["سطيف","Sétif","Setif"],["سعيدة","Saïda","Saida"],["سكيكدة","Skikda","Skikda"],["سيدي بلعباس","Sidi Bel Abbès","Sidi Bel Abbes"],["عنابة","Annaba","Annaba"],["قالمة","Guelma","Guelma"],["قسنطينة","Constantine","Constantine"],["المدية","Médéa","Medea"],["مستغانم","Mostaganem","Mostaganem"],["المسيلة","M'Sila","M'Sila"],["معسكر","Mascara","Mascara"],["ورقلة","Ouargla","Ouargla"],["وهران","Oran","Oran"],["البيض","El Bayadh","El Bayadh"],["إليزي","Illizi","Illizi"],["برج بوعريريج","Bordj Bou Arréridj","Bordj Bou Arreridj"],["بومرداس","Boumerdès","Boumerdes"],["الطارف","El Tarf","El Tarf"],["تندوف","Tindouf","Tindouf"],["تيسمسيلت","Tissemsilt","Tissemsilt"],["الوادي","El Oued","El Oued"],["خنشلة","Khenchela","Khenchela"],["سوق أهراس","Souk Ahras","Souk Ahras"],["تيبازة","Tipaza","Tipaza"],["ميلة","Mila","Mila"],["عين الدفلى","Aïn Defla","Ain Defla"],["النعامة","Naâma","Naama"],["عين تموشنت","Aïn Témouchent","Ain Temouchent"],["غرداية","Ghardaïa","Ghardaia"],["غليزان","Relizane","Relizane"],["تيميمون","Timimoun","Timimoun"],["برج باجي مختار","Bordj Badji Mokhtar","Bordj Badji Mokhtar"],["أولاد جلال","Ouled Djellal","Ouled Djellal"],["بني عباس","Béni Abbès","Beni Abbes"],["عين صالح","In Salah","In Salah"],["عين قزام","In Guezzam","In Guezzam"],["تقرت","Touggourt","Touggourt"],["جانت","Djanet","Djanet"],["المغير","El M'Ghair","El M'Ghair"],["المنيعة","El Meniaa","El Meniaa"],["أفلو","Aflou","Aflou"],["بريكة","Barika","Barika"],["القنطرة","El Kantara","El Kantara"],["بئر العاتر","Bir El Ater","Bir El Ater"],["العريشة","El Aricha","El Aricha"],["قصر الشلالة","Ksar Chellala","Ksar Chellala"],["عين وسارة","Aïn Oussera","Ain Oussera"],["مسعد","Messaad","Messaad"],["قصر البخاري","Ksar El Boukhari","Ksar El Boukhari"],["بوسعادة","Bou Saâda","Bou Saada"],["الأبيض سيدي الشيخ","El Abiodh Sidi Cheikh","El Abiodh Sidi Cheikh"]
+const photos=[
+ {url:"https://dzsta.com/wp-content/uploads/2026/10/sittelle-alger-real-1-768x432.webp",author:"Yassine Boukhenifra",license:"Pexels License"},
+ {url:"https://dzsta.com/wp-content/uploads/2026/10/sittelle-constantine-real-2-1-768x512.webp",author:"Adel Kara",license:"Pexels License"},
+ {url:"https://dzsta.com/wp-content/uploads/2026/10/sittelle-biskra-real-1-768x511.webp",author:"Noureddine Metatla",license:"Pexels License"},
+ {url:"https://dzsta.com/wp-content/uploads/2026/10/sittelle-tipaza-real-1-768x512.webp",author:"Rachid Benabdellah",license:"CC BY-SA 4.0"},
+ {url:"https://dzsta.com/wp-content/uploads/2026/10/sittelle-oued-souf-real-1-768x512.webp",author:"Habib Kaki",license:"CC BY-SA 4.0"},
+ {url:"https://dzsta.com/wp-content/uploads/2026/10/sittelle-djanet-real-2-1-768x512-perf-v1.webp",author:"raouf bedrani",license:"Pexels License"}
 ];
-const curated={
-"Alger":{url:"https://dzsta.com/wp-content/uploads/2026/10/sittelle-alger-real-1-768x432.webp",creator:"Yassine Boukhenifra",license:"Pexels License",page:"https://dzsta.com/credits-photos/"},
-"Constantine":{url:"https://dzsta.com/wp-content/uploads/2026/10/sittelle-constantine-real-2-1-768x512.webp",creator:"Adel Kara",license:"Pexels License",page:"https://dzsta.com/credits-photos/"},
-"Biskra":{url:"https://dzsta.com/wp-content/uploads/2026/10/sittelle-biskra-real-1-768x511.webp",creator:"Noureddine Metatla",license:"Pexels License",page:"https://dzsta.com/credits-photos/"},
-"Tipaza":{url:"https://dzsta.com/wp-content/uploads/2026/10/sittelle-tipaza-real-1-768x512.webp",creator:"Rachid Benabdellah",license:"CC BY-SA 4.0",page:"https://dzsta.com/credits-photos/"},
-"El Oued":{url:"https://dzsta.com/wp-content/uploads/2026/10/sittelle-oued-souf-real-1-768x512.webp",creator:"Habib Kaki",license:"CC BY-SA 4.0",page:"https://dzsta.com/credits-photos/"},
-"Djanet":{url:"https://dzsta.com/wp-content/uploads/2026/10/sittelle-djanet-real-2-1-768x512-perf-v1.webp",creator:"raouf bedrani",license:"Pexels License",page:"https://dzsta.com/credits-photos/"}
-};
-const ar=document.getElementById("wilaya-name-ar"),fr=document.getElementById("wilaya-name-fr"),en=document.getElementById("wilaya-name-en"),count=document.getElementById("wilaya-count"),credit=document.getElementById("wilaya-photo-source");
-let index=Math.floor(Date.now()/(10*60*1000))%places.length,request=0;
-const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-async function render(){
- const current=++request,[nameAr,nameFr,nameEn]=places[index];
- ar.textContent=nameAr;fr.textContent=nameFr;en.textContent=nameEn;count.textContent=String(index+1).padStart(2,"0")+" / 69";
- const fixed=curated[nameEn];
- if(fixed){
-  const probe=new Image();
-  probe.onload=()=>{if(current!==request)return;root.style.setProperty("--wilaya-image",'url("'+fixed.url+'")');credit.href=fixed.page;credit.textContent="الصورة: "+fixed.creator+" — "+fixed.license+" · Sittelle";};
-  probe.onerror=()=>{if(current===request){root.style.setProperty("--wilaya-image","linear-gradient(120deg,#102d35,#315b52)");credit.href=fixed.page;credit.textContent="تعذر تحميل صورة "+nameAr+" — Sittelle";}};
-  probe.src=fixed.url;
-  return;
- }
- const query=nameEn+" Algeria landmark monument";
- const params=new URLSearchParams({q:query,license_type:"commercial",aspect_ratio:"wide",page_size:"12"});
- const api="https://api.openverse.org/v1/images/?"+params.toString();
- try{
-  const response=await fetch(api,{mode:"cors",credentials:"omit",cache:"force-cache"});
-  if(!response.ok)throw new Error("Openverse unavailable");
-  const data=await response.json();
-  const results=(data.results||[]).filter(item=>item.url||item.thumbnail);
-  if(!results.length)throw new Error("No Openverse image found");
-  const preferred=results.find(item=>item.width&&item.height&&item.width/item.height>=1.25)||results[0];
-  const image=preferred.url||preferred.thumbnail;
-  if(current!==request)return;
-  const probe=new Image();
-  probe.onload=()=>{if(current!==request)return;root.style.setProperty("--wilaya-image",'url("'+image.replace(/["\\]/g,"")+'")');credit.href=preferred.foreign_landing_url||preferred.detail_url||"https://openverse.org/";credit.textContent="الصورة: "+(preferred.title||nameEn)+(preferred.creator?" · "+preferred.creator:"")+" — Openverse";};
-  probe.onerror=()=>{if(current===request){root.style.setProperty("--wilaya-image","linear-gradient(120deg,#102d35,#315b52)");credit.href="https://openverse.org/";credit.textContent="لا تتوفر صورة موثوقة حالياً — Openverse";}};
-  probe.src=image;
- }catch(error){if(current===request){root.style.setProperty("--wilaya-image","linear-gradient(120deg,#102d35,#315b52)");credit.href="https://openverse.org/";credit.textContent="لا تتوفر صورة موثوقة حالياً — Openverse";}}
+const count=document.getElementById("wilaya-count"),credit=document.getElementById("wilaya-photo-source");
+let index=Math.floor(Date.now()/(10*60*1000))%photos.length,request=0;
+function render(){
+ const current=++request,photo=photos[index],probe=new Image();
+ count.textContent=String(index+1).padStart(2,"0")+" / "+String(photos.length).padStart(2,"0");
+ probe.onload=()=>{if(current!==request)return;root.style.setProperty("--wilaya-image",'url("'+photo.url+'")');credit.href="https://dzsta.com/credits-photos/";credit.textContent=photo.author+" — "+photo.license+" · Sittelle";};
+ probe.onerror=()=>{if(current!==request)return;root.style.setProperty("--wilaya-image","linear-gradient(120deg,#102d35,#315b52)");credit.href="https://dzsta.com/credits-photos/";credit.textContent="تعذر تحميل الصورة؛ مصدر الصور: Sittelle";};
+ probe.src=photo.url;
 }
-function move(step){index=(index+step+places.length)%places.length;render();}
+function move(step){index=(index+step+photos.length)%photos.length;render();}
 document.getElementById("wilaya-prev").addEventListener("click",()=>move(-1));
 document.getElementById("wilaya-next").addEventListener("click",()=>move(1));
 render();
-if(!reduced)window.setInterval(()=>move(1),10*60*1000);
+window.setInterval(()=>move(1),10*60*1000);
 })();
 </script>
 
