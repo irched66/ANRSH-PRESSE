@@ -14,7 +14,7 @@ permissions:
 jobs:
   download:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,9 +47,9 @@ jobs:
 
           def one(p):
               code, ar, en = p
-              queries = [f"{en} Algeria", f"{en} Algeria landscape", f"{en} wilaya Algeria", f"{en} Algeria tourism", f"{en} Algeria nature", f"{en} Algeria city view", f"{en} Algeria photos"]
+              queries = [f"{en} Algeria", f"{en} Algeria landscape", f"{en} Algeria city view"]
               for query in queries:
-                  params={"action":"query","list":"search","srsearch":query,"srnamespace":6,"srlimit":18,"format":"json"}
+                  params={"action":"query","list":"search","srsearch":query,"srnamespace":6,"srlimit":10,"format":"json"}
                   api="https://commons.wikimedia.org/w/api.php?"+urllib.parse.urlencode(params)
                   try:
                       hits=get_json(api).get("query",{}).get("search",[])
@@ -105,7 +105,7 @@ jobs:
               pass
 
           found=list(previous)
-          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
               for result in pool.map(one,provinces):
                   if result and not any(x["code"] == result["code"] for x in found):
                       found.append(result)
