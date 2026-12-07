@@ -373,8 +373,8 @@ export default {
         return response({ok:true,object_key:objectKey,token:signedToken,upload_url:uploadUrl,expires_in:7200},200,origin);
       }
       if(url.pathname==="/api/admin/videos/complete"&&request.method==="POST"){
-        const editor=await requireEditor(request,env.DB);
-        await ensureVideoTable(env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
+        const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
+        await ensureVideoTable(env.DB);
         if(!isChief(editor))return response({error:"نشر الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
         const p=await jsonBody(request),key=clean(p?.object_key,300),fileName=clean(p?.file_name,255),type=clean(p?.content_type,100).toLowerCase(),size=Number(p?.file_size||0),title=clean(p?.title_ar,240);
         if(!/^uploads\/[A-Za-z0-9._-]+$/.test(key)||!fileName||!title||!Number.isFinite(size)||size<=0||size>52428800)return response({error:"بيانات الفيديو غير مكتملة أو غير صالحة."},400,origin);
