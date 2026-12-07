@@ -1639,7 +1639,7 @@ const form=document.getElementById("anrsh-google-search");if(form)form.addEventL
 })();
 </script>
 
-\n<style id="anrsh-compact-comments-and-visible-robot">\n.reader-comments-bottom{padding:10px 5%!important;margin:12px auto!important;background:transparent!important;border:0!important;box-shadow:none!important}.reader-comments-fold{max-width:1100px;margin:0 auto;border:1px solid #d5b66f;border-radius:12px;background:#fff;box-shadow:0 4px 14px #193d2c12;overflow:hidden}.reader-comments-fold summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:10px 16px;cursor:pointer;list-style:none;color:#17324d;font-weight:800}.reader-comments-fold summary::-webkit-details-marker{display:none}.reader-comments-fold summary:after{content:"＋";font-size:22px;color:#b9822c}.reader-comments-fold[open] summary:after{content:"−"}.reader-comments-fold summary small{font-weight:500;color:#647383}.reader-comments-content{padding:0 16px 16px}.reader-comments-content .hint{font-size:13px;color:#647383;margin:5px 0 10px}body.night .reader-comments-fold{background:#1b2b24;border-color:#d5b66f}body.night .reader-comments-fold summary{color:#ffbd72}\n#anrshAssistantDraggable{bottom:18px!important;right:12px!important;z-index:2147483000!important;animation:anrsh-robot-float 2.8s ease-in-out infinite;box-shadow:0 6px 22px #10283c35!important}#anrshAssistantDraggable img{width:84px!important;height:84px!important}#anrshAssistantDraggable .anrsh-ask-bubble{font-size:17px!important;padding:8px 14px!important}@keyframes anrsh-robot-float{0%,100%{margin-bottom:0}50%{margin-bottom:7px}}@media(prefers-reduced-motion:reduce){#anrshAssistantDraggable{animation:none}}\n</style>\n<script src="./assets/anrsh-robot-comments-2027.js?v=20261207-3" defer></script>
+\n<style id="anrsh-compact-comments-and-visible-robot">\n.reader-comments-bottom{padding:10px 5%!important;margin:12px auto!important;background:transparent!important;border:0!important;box-shadow:none!important}.reader-comments-fold{max-width:1100px;margin:0 auto;border:1px solid #d5b66f;border-radius:12px;background:#fff;box-shadow:0 4px 14px #193d2c12;overflow:hidden}.reader-comments-fold summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:10px 16px;cursor:pointer;list-style:none;color:#17324d;font-weight:800}.reader-comments-fold summary::-webkit-details-marker{display:none}.reader-comments-fold summary:after{content:"＋";font-size:22px;color:#b9822c}.reader-comments-fold[open] summary:after{content:"−"}.reader-comments-fold summary small{font-weight:500;color:#647383}.reader-comments-content{padding:0 16px 16px}.reader-comments-content .hint{font-size:13px;color:#647383;margin:5px 0 10px}body.night .reader-comments-fold{background:#1b2b24;border-color:#d5b66f}body.night .reader-comments-fold summary{color:#ffbd72}\n#anrshAssistantDraggable{bottom:18px!important;right:12px!important;z-index:2147483000!important;animation:anrsh-robot-float 2.8s ease-in-out infinite;box-shadow:0 6px 22px #10283c35!important}#anrshAssistantDraggable img{width:84px!important;height:84px!important}#anrshAssistantDraggable .anrsh-ask-bubble{font-size:17px!important;padding:8px 14px!important}@keyframes anrsh-robot-float{0%,100%{margin-bottom:0}50%{margin-bottom:7px}}@media(prefers-reduced-motion:reduce){#anrshAssistantDraggable{animation:none}}\n</style>\n<script src="./assets/anrsh-robot-comments-2027.js?v=20261207-4" defer></script>
 
 <style id="anrsh-living-robot-v1">
 #anrshAssistantDraggable{
@@ -1722,4 +1722,17 @@ const form=document.getElementById("anrsh-google-search");if(form)form.addEventL
   }
 </style>
 <style id="anrsh-disable-all-inactive-assistants">#anrsh-companion,.anrsh-archive-finder,.anrsh-assistant-ticker,#anrshAssistantOpen,#anrshAssistantPanel,#anrshAssistantDraggable{display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
+
+<!-- ANRSH FINAL ROBOT REMOVAL: keep assistant widgets out of the public magazine -->
+<style id="anrsh-remove-all-assistant-widgets">
+.anrsh-assistant-ticker,#anrshAssistantOpen,#anrshAssistantPanel,#anrshAssistantDraggable,#anrsh-robot-float,#anrsh-companion,.anrsh-archive-finder{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+</style>
+<script id="anrsh-remove-all-assistant-widgets-script">
+(()=>{"use strict";
+const selectors=".anrsh-assistant-ticker,#anrshAssistantOpen,#anrshAssistantPanel,#anrshAssistantDraggable,#anrsh-robot-float,#anrsh-companion,.anrsh-archive-finder";
+const remove=()=>document.querySelectorAll(selectors).forEach(el=>el.remove());
+remove();
+if(document.body){const observer=new MutationObserver(remove);observer.observe(document.body,{childList:true,subtree:true});}
+})();
+</script>
 </body></html>
