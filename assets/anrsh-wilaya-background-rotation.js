@@ -4,24 +4,31 @@ const places=[{"ar":"أدرار","en":"Adrar"},{"ar":"الشلف","en":"Chlef"},
 const INTERVAL=10*60*1000,API="https://commons.wikimedia.org/w/api.php";
 let index=0,timer=null,busy=false;
 try{const saved=Number(localStorage.getItem("anrsh_wilaya_bg_index"));if(Number.isInteger(saved)&&saved>=0&&saved<places.length)index=saved;}catch(_){}
-function apply(url,place){
- const probe=new Image();probe.onload=()=>{
-  const safe=JSON.stringify(url);
-  document.body.style.setProperty("background-image",'linear-gradient(rgba(244,242,235,.52),rgba(244,242,235,.52)),url('+safe+')','important');
-  document.body.style.setProperty("background-size","cover","important");
-  document.body.style.setProperty("background-position","center","important");
-  document.body.style.setProperty("background-attachment","fixed","important");
-  const cover=document.querySelector(".cover");
-  if(cover)cover.style.setProperty("background-image",'linear-gradient(110deg,rgba(7,22,31,.68),rgba(13,59,48,.62)),url('+safe+')','important');
-  document.documentElement.dataset.anrshWilayaBackground=place.en;
-  const label=document.getElementById("anrshWilayaBackgroundLabel")||document.createElement("div");
-  label.id="anrshWilayaBackgroundLabel";label.textContent="خلفية من ولاية "+place.ar;
-  label.setAttribute("aria-live","polite");
-  label.style.cssText="position:fixed;left:8px;bottom:8px;z-index:9000;padding:5px 9px;border-radius:12px;background:#102b43d9;color:#fff;font:12px Tahoma,Arial,sans-serif;pointer-events:none";
-  if(!label.isConnected)document.body.appendChild(label);
-  try{localStorage.setItem("anrsh_wilaya_bg_index",String(index));}catch(_){}
+function applyCandidates(candidates,place){
+ let candidateIndex=0;
+ const tryNext=()=>{
+  if(candidateIndex>=candidates.length){console.warn("ANRSH: no usable Commons image for",place.en);return;}
+  const url=candidates[candidateIndex++],probe=new Image();
+  probe.onload=()=>{
+   const safe=JSON.stringify(url);
+   document.body.style.setProperty("background-image",'linear-gradient(rgba(244,242,235,.58),rgba(244,242,235,.58)),url('+safe+')','important');
+   document.body.style.setProperty("background-size","cover","important");
+   document.body.style.setProperty("background-position","center","important");
+   document.body.style.setProperty("background-attachment","fixed","important");
+   const cover=document.querySelector(".cover");
+   if(cover)cover.style.setProperty("background-image",'linear-gradient(110deg,rgba(7,22,31,.70),rgba(13,59,48,.66)),url('+safe+')','important');
+   document.documentElement.dataset.anrshWilayaBackground=place.en;
+   const label=document.getElementById("anrshWilayaBackgroundLabel")||document.createElement("div");
+   label.id="anrshWilayaBackgroundLabel";label.textContent="خلفية من ولاية "+place.ar;
+   label.setAttribute("aria-live","polite");
+   label.style.cssText="position:fixed;left:8px;bottom:8px;z-index:9000;padding:5px 9px;border-radius:12px;background:#102b43d9;color:#fff;font:12px Tahoma,Arial,sans-serif;pointer-events:none";
+   if(!label.isConnected)document.body.appendChild(label);
+   try{localStorage.setItem("anrsh_wilaya_bg_index",String(index));}catch(_){}
+  };
+  probe.onerror=tryNext;
+  probe.src=url;
  };
- probe.onerror=()=>{};probe.src=url;
+ tryNext();
 }
 async function loadOne(){
  if(busy)return;busy=true;const place=places[index];
@@ -33,7 +40,7 @@ async function loadOne(){
   const data=await response.json(),pages=Object.values(data.query&&data.query.pages||{});
   const candidates=pages.map(x=>x.imageinfo&&x.imageinfo[0]&&(x.imageinfo[0].thumburl||x.imageinfo[0].url)).filter(Boolean);
   if(!candidates.length)throw Error("No image for "+place.en);
-  apply(candidates[0],place);
+  applyCandidates(candidates,place);
  }catch(error){console.warn("ANRSH wilaya background:",place.en,error);}
  finally{index=(index+1)%places.length;busy=false;schedule();}
 }
