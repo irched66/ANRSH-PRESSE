@@ -1479,15 +1479,15 @@ body .anrsh-2027-progress span{background:linear-gradient(90deg,#f28c28,#ffd19b)
 body.night .nav{background:#102b43!important}
 body.night .card,body.night .article-card{background:#182a39!important;border-color:#344554!important}
 
-/* ANRSH TOP FLOATING SERVICES */
-.anrsh-assistant-ticker{top:0!important;bottom:auto!important}
-.anrsh-assistant-open{top:64px!important;bottom:auto!important}
-.anrsh-assistant-panel{top:210px!important;bottom:auto!important}
-.anrsh-cnr-download{top:64px!important;bottom:auto!important}
+/* ANRSH TOP FLOATING SERVICES - force fixed top placement */
+html body .anrsh-assistant-ticker{position:fixed!important;top:0!important;bottom:auto!important;left:0!important;right:0!important}
+html body button#anrshAssistantOpen.anrsh-assistant-open{position:fixed!important;top:72px!important;bottom:auto!important;right:12px!important;z-index:99999!important}
+html body section#anrshAssistantPanel.anrsh-assistant-panel{position:fixed!important;top:215px!important;bottom:auto!important;right:12px!important;z-index:99998!important}
+html body a.anrsh-cnr-download{position:fixed!important;top:72px!important;bottom:auto!important;left:12px!important;z-index:99997!important}
 @media(max-width:600px){
- .anrsh-assistant-open{top:61px!important;bottom:auto!important}
- .anrsh-assistant-panel{top:190px!important;bottom:auto!important}
- .anrsh-cnr-download{top:61px!important;bottom:auto!important}
+ html body button#anrshAssistantOpen.anrsh-assistant-open{top:68px!important;bottom:auto!important;right:6px!important}
+ html body section#anrshAssistantPanel.anrsh-assistant-panel{top:195px!important;bottom:auto!important;right:8px!important}
+ html body a.anrsh-cnr-download{top:68px!important;bottom:auto!important;left:6px!important}
 }
 </style>
 
