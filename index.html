@@ -1553,16 +1553,24 @@ const text=document.getElementById("dailyDuaText"),source=document.getElementByI
 function render(){const dua=duas[duaIndex];if(text){text.textContent=dua[currentLang]||dua.ar;text.lang=currentLang;text.dir=currentLang==="ar"?"rtl":"ltr";}if(source)source.textContent=dua.src;if(copy){const labels={ar:"نسخ الدعاء",fr:"Copier l’invocation",en:"Copy supplication"};copy.textContent=labels[currentLang]||labels.ar;}}
 render();
 document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{currentLang=b.dataset.lang||"ar";render();}));
-let nextDuaAt=Date.now()+10*60*1000;
+const DUA_ROTATION_MS=10*60*1000;
+let nextDuaAt=Date.now()+DUA_ROTATION_MS;
+let duaRotationTimer=null;
 function rotateDuaWhenDue(){
  const now=Date.now();
- if(now<nextDuaAt)return;
- const steps=1+Math.floor((now-nextDuaAt)/(10*60*1000));
- duaIndex=(duaIndex+steps)%duas.length;
- nextDuaAt+=steps*10*60*1000;
- render();
+ if(now>=nextDuaAt){
+  const steps=1+Math.floor((now-nextDuaAt)/DUA_ROTATION_MS);
+  duaIndex=(duaIndex+steps)%duas.length;
+  nextDuaAt+=steps*DUA_ROTATION_MS;
+  render();
+ }
+ scheduleDuaRotation();
 }
-window.setInterval(rotateDuaWhenDue,15000);
+function scheduleDuaRotation(){
+ if(duaRotationTimer!==null)window.clearTimeout(duaRotationTimer);
+ duaRotationTimer=window.setTimeout(rotateDuaWhenDue,Math.max(250,nextDuaAt-Date.now()));
+}
+scheduleDuaRotation();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)rotateDuaWhenDue();});
 window.addEventListener("pageshow",rotateDuaWhenDue);
 if(copy)copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(duas[duaIndex].ar);copy.textContent="✓ تم النسخ";}catch(e){copy.textContent="حدد الدعاء لنسخه";}});
