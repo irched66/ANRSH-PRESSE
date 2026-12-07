@@ -18,24 +18,6 @@ const css=document.createElement("style");css.textContent=`
 `;document.head.appendChild(css);
 function init(){const source=document.getElementById("anrshAssistantOpen"),panel=document.getElementById("anrshAssistantPanel");if(source&&panel&&!document.getElementById("anrshAssistantDraggable")){source.style.setProperty("display","none","important");const robot=document.createElement("button");robot.type="button";robot.id="anrshAssistantDraggable";robot.setAttribute("aria-label","اسحب الروبوت لتحريكه أو اضغط لفتح المساعد");const img=source.querySelector("img");if(img){const clone=img.cloneNode(true);clone.alt="روبوت ANRSH";robot.appendChild(clone)}else{const emoji=document.createElement("span");emoji.textContent="🤖";emoji.style.fontSize="48px";robot.appendChild(emoji)}const label=document.createElement("span");label.textContent="اسألني";robot.appendChild(label);document.body.appendChild(robot);robot.style.setProperty("touch-action","none","important");robot.style.setProperty("pointer-events","auto","important");try{const p=JSON.parse(localStorage.getItem("anrsh_robot_comment_position")||"null");if(p&&Number.isFinite(p.left)&&Number.isFinite(p.top)){robot.style.left=p.left+"px";robot.style.top=p.top+"px";robot.style.right="auto";robot.style.bottom="auto"}}catch(_){}const fold=document.querySelector("#publicComments .reader-comments-fold");if(fold)fold.removeAttribute("open")}}
 
-function setupRotatingDua(){const text=document.getElementById("dailyDuaText"),source=document.getElementById("dailyDuaSource"),copy=document.getElementById("dailyDuaCopy");if(!text||!source)return;
-const prayers=[
-{ar:"رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",src:"سورة البقرة: 201"},
-{ar:"رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي",src:"سورة طه: 25–26"},
-{ar:"رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِن لَّدُنكَ رَحْمَةً",src:"سورة آل عمران: 8"},
-{ar:"اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ",src:"سنن أبي داود"},
-{ar:"رَبِّ زِدْنِي عِلْمًا",src:"سورة طه: 114"},
-{ar:"اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",src:"سنن أبي داود والنسائي"},
-{ar:"رَبَّنَا اغْفِرْ لَنَا وَلِإِخْوَانِنَا الَّذِينَ سَبَقُونَا بِالْإِيمَانِ",src:"سورة الحشر: 10"},
-{ar:"اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى",src:"صحيح مسلم"},
-{ar:"رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ الَّتِي أَنْعَمْتَ عَلَيَّ",src:"سورة النمل: 19"},
-{ar:"اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",src:"الصلاة على النبي ﷺ"}
-];
-let current=0;const render=()=>{const item=prayers[current];text.textContent=item.ar;text.lang="ar";text.dir="rtl";source.textContent=item.src;};
-render();setInterval(()=>{current=(current+1)%prayers.length;render();if(copy)copy.textContent="نسخ الدعاء";},600000);
-if(copy){copy.addEventListener("click",async e=>{e.stopImmediatePropagation();try{await navigator.clipboard.writeText(prayers[current].ar);copy.textContent="✓ تم النسخ";}catch(_){copy.textContent="حدد الدعاء لنسخه";}},true);}
-}
-
-if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",init,{once:true});document.addEventListener("DOMContentLoaded",setupRotatingDua,{once:true});}else{init();setupRotatingDua();}
+if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",init,{once:true});}else{init();}
 let tries=0;const retry=setInterval(()=>{init();if(document.getElementById("anrshAssistantDraggable")||++tries>40)clearInterval(retry)},250);
 })();
