@@ -4,10 +4,6 @@ const localPhotos=[
  ["./assets/FB_IMG_1796731508918.jpg","مشاهد من الجزائر","Vues d’Algérie","Scenes of Algeria"],
  ["./assets/Gemini_Generated_Image_u5wea4u5wea4u5we.jpeg","جمال الطبيعة الجزائرية","Beauté de la nature algérienne","Algerian natural beauty"],
  ["./assets/images%20(18).jpeg","ذاكرة المدن الجزائرية","Mémoire des villes algériennes","Memories of Algerian cities"],
- ["./assets/editor-allaoua.jpg","من أرشيف المجلة","Archives du magazine","Magazine archive"],
- ["./assets/editor-allaoua.webp","من أرشيف المجلة","Archives du magazine","Magazine archive"],
- ["./assets/president-portrait.svg","رئاسة الجمعية","Présidence de l’association","Association leadership"],
- ["./assets/issue-01-cover.svg","غلاف العدد الأول","Couverture du premier numéro","First issue cover"]
 ];
 const words={
  ar:{folder:"📁 بلادي الجزائر",sub:"أرض التاريخ والجمال",open:"فتح الألبوم",close:"إغلاق الألبوم",count:"صورة",loading:"جارٍ جمع صور المجلة…",empty:"لا توجد صور متاحة حالياً",photo:"صورة من المجلة",closeView:"إغلاق ✕",prev:"السابق",next:"التالي"},
