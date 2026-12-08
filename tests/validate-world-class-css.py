@@ -48,9 +48,9 @@ print("PASS: responsive, accessibility, gallery and reading styles present")
 print("PASS: memorial and congratulations sections, categories and image upload are wired")
 
 robot_features = {
-    "draggable reader robot": r'function ensureANRSHRobot\\(',
+    "draggable reader robot": r'function ensureANRSHRobot\(',
     "AI chat endpoint wiring": r'/api/ai/ask',
-    "touch and pointer movement": r'addEventListener\\("pointermove"',
+    "touch and pointer movement": r'addEventListener\("pointermove"',
     "honest unavailable response": r'لم أُنشئ إجابة تخمينية',
 }
 for label, pattern in robot_features.items():
