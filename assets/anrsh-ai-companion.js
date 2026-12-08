@@ -25,7 +25,7 @@ function boot(){
  const history=[];
  const add=(role,value,sources=[])=>{const bubble=document.createElement("div");bubble.className="anrsh-ai-message "+role;bubble.textContent=value;messages.appendChild(bubble);if(sources.length){const s=document.createElement("div");s.className="anrsh-ai-sources";s.textContent=(lang()==="ar"?"مصادر من المجلة: ":lang()==="fr"?"Sources du magazine : ":"Magazine sources: ")+sources.join("، ");bubble.appendChild(s);}messages.scrollTop=messages.scrollHeight;return bubble;};
  add("assistant",t.welcome);
- robot.addEventListener("click",()=>panel.classList.toggle("open"));
+
  panel.querySelector("#anrshAiClose").addEventListener("click",()=>panel.classList.remove("open"));
  form.addEventListener("submit",async e=>{
   e.preventDefault();const question=input.value.trim();if(question.length<2||send.disabled)return;
@@ -48,7 +48,7 @@ function boot(){
  robot.addEventListener("pointermove",e=>{if(active!==e.pointerId)return;const x=e.clientX-startX,y=e.clientY-startY;if(Math.abs(x-offsetX)+Math.abs(y-offsetY)>7)moved=true;if(moved){offsetX=x;offsetY=y;root.style.transform="translate("+x+"px,"+y+"px)";e.preventDefault();}});
  const end=e=>{if(active===null||(e&&e.pointerId!==undefined&&e.pointerId!==active))return;if(moved){try{localStorage.setItem("anrsh_ai_robot_position",JSON.stringify({x:offsetX,y:offsetY}));}catch(_){}}active=null;robot.classList.remove("dragging");};
  robot.addEventListener("pointerup",end);robot.addEventListener("pointercancel",end);robot.addEventListener("lostpointercapture",end);
- robot.addEventListener("click",e=>{if(moved){e.preventDefault();e.stopImmediatePropagation();moved=false;}});
+ robot.addEventListener("click",e=>{if(moved){e.preventDefault();e.stopImmediatePropagation();moved=false;return;}panel.classList.toggle("open");});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
 })();
