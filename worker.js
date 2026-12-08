@@ -219,6 +219,8 @@ export default {
         const question = clean(payload?.question, 1800);
         const requested = clean(payload?.language, 2).toLowerCase();
         const language = ["ar","fr","en"].includes(requested) ? requested : "ar";
+        const requestedProvider = clean(payload?.provider, 20).toLowerCase();
+        const selectedProvider = ["chatgpt","openai","claude","gemini"].includes(requestedProvider) ? (requestedProvider === "openai" ? "chatgpt" : requestedProvider) : "auto";
         if (question.length < 2) return response({error: language==="fr"?"Veuillez saisir une question.":language==="en"?"Please enter a question.":"يرجى كتابة السؤال."},400,origin);
         const words = question.toLocaleLowerCase().split(/[\s،؛,.!?؟]+/).filter(x=>x.length>2).slice(0,12);
         let articles = [];
@@ -259,7 +261,7 @@ export default {
           }
           return "";
         };
-        const openAIAnswer = env.OPENAI_API_KEY ? await tryProvider("OpenAI", async () => {
+        const openAIAnswer = (selectedProvider === "auto" || selectedProvider === "chatgpt") && env.OPENAI_API_KEY ? await tryProvider("OpenAI", async () => {
           const r = await fetch("https://api.openai.com/v1/chat/completions", {
             method:"POST", headers:{"authorization":"Bearer "+env.OPENAI_API_KEY,"content-type":"application/json"},
             body:JSON.stringify({model:env.OPENAI_MODEL||"gpt-4.1-mini",messages,max_tokens:900,temperature:0.25}),
@@ -268,8 +270,8 @@ export default {
           if(!r.ok) throw new Error("HTTP "+r.status);
           return extractText(await r.json());
         }) : "";
-        if(openAIAnswer) return response({ok:true,answer:openAIAnswer,language,sources:relevant.map(a=>a.title).filter(Boolean)},200,origin);
-        const claudeAnswer = env.ANTHROPIC_API_KEY ? await tryProvider("Claude", async () => {
+        if(openAIAnswer) return response({ok:true,provider:"chatgpt",answer:openAIAnswer,language,sources:relevant.map(a=>a.title).filter(Boolean)},200,origin);
+        const claudeAnswer = (selectedProvider === "auto" || selectedProvider === "claude") && env.ANTHROPIC_API_KEY ? await tryProvider("Claude", async () => {
           const r = await fetch("https://api.anthropic.com/v1/messages", {
             method:"POST", headers:{"x-api-key":env.ANTHROPIC_API_KEY,"anthropic-version":"2023-06-01","content-type":"application/json"},
             body:JSON.stringify({model:env.CLAUDE_MODEL||"claude-sonnet-4-5",system:messages[0].content,messages:messages.slice(1),max_tokens:900,temperature:0.25}),
@@ -278,8 +280,8 @@ export default {
           if(!r.ok) throw new Error("HTTP "+r.status);
           return extractText(await r.json());
         }) : "";
-        if(claudeAnswer) return response({ok:true,answer:claudeAnswer,language,sources:relevant.map(a=>a.title).filter(Boolean)},200,origin);
-        const geminiAnswer = env.GEMINI_API_KEY ? await tryProvider("Gemini", async () => {
+        if(claudeAnswer) return response({ok:true,provider:"claude",answer:claudeAnswer,language,sources:relevant.map(a=>a.title).filter(Boolean)},200,origin);
+        const geminiAnswer = (selectedProvider === "auto" || selectedProvider === "gemini") && env.GEMINI_API_KEY ? await tryProvider("Gemini", async () => {
           const model=env.GEMINI_MODEL||"gemini-2.5-flash";
           const contents=messages.slice(1).map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]}));
           const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(env.GEMINI_API_KEY), {
@@ -290,13 +292,14 @@ export default {
           if(!r.ok) throw new Error("HTTP "+r.status);
           return extractText(await r.json());
         }) : "";
-        if(geminiAnswer) return response({ok:true,answer:geminiAnswer,language,sources:relevant.map(a=>a.title).filter(Boolean)},200,origin);
-        const fallbackAnswer = env.AI && typeof env.AI.run==="function" ? await tryProvider("Cloudflare",async()=>{
+        if(geminiAnswer) return response({ok:true,provider:"gemini",answer:geminiAnswer,language,sources:relevant.map(a=>a.title).filter(Boolean)},200,origin);
+        const fallbackAnswer = selectedProvider === "auto" && env.AI && typeof env.AI.run==="function" ? await tryProvider("Cloudflare",async()=>{
           const result=await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast",{messages,max_tokens:900,temperature:0.25});
           return extractText(result);
         }) : "";
-        if(fallbackAnswer) return response({ok:true,answer:fallbackAnswer,language,sources:relevant.map(a=>a.title).filter(Boolean)},200,origin);
+        if(fallbackAnswer) return response({ok:true,provider:"cloudflare",answer:fallbackAnswer,language,sources:relevant.map(a=>a.title).filter(Boolean)},200,origin);
         console.error("ANRSH_AI_ALL_PROVIDERS_FAILED",providerErrors.join(" | "));
+        if (selectedProvider !== "auto") return response({error:language==="fr"?"Ce fournisseur IA n’est pas configuré ou est temporairement indisponible.":language==="en"?"This AI provider is not configured or is temporarily unavailable.":"هذا المزوّد غير مهيأ أو غير متاح مؤقتاً. أضف مفتاحه السري في إعدادات الخادم أو جرّب لاحقاً.",provider:selectedProvider},503,origin);
         return response({error:language==="fr"?"Le service de réponse est temporairement indisponible. Réessayez plus tard.":language==="en"?"The answer service is temporarily unavailable. Please try again later.":"خدمة الإجابة غير متاحة مؤقتاً. يرجى إعادة المحاولة لاحقاً."},502,origin);
       }
 
