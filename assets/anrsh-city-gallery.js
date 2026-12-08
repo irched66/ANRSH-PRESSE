@@ -4,6 +4,8 @@ const localPhotos=[
  ["./assets/FB_IMG_1796731508918.jpg","مشاهد من الجزائر","Vues d’Algérie","Scenes of Algeria"],
  ["./assets/Gemini_Generated_Image_u5wea4u5wea4u5we.jpeg","جمال الطبيعة الجزائرية","Beauté de la nature algérienne","Algerian natural beauty"],
  ["./assets/images%20(18).jpeg","ذاكرة المدن الجزائرية","Mémoire des villes algériennes","Memories of Algerian cities"],
+ ["https://www.premier-ministre.gov.dz/storage/items/spm_gallery_699dcdde40419.jpeg","من تاريخ سوناطراك ومسيرة الطاقة الجزائرية","Histoire de SONATRACH et de l’énergie en Algérie","SONATRACH and Algeria’s energy history"],
+ ["https://imagesdefense.gouv.fr/media/catalog/product/cache/cd2692fc7d9ab1675277705532ebbce4/5/9/5996127_1_1.jpg","24 فبراير 1971 – محطة من تاريخ الجزائر","24 février 1971 – une date de l’histoire algérienne","24 February 1971 – a milestone in Algerian history"],
 ];
 const words={
  ar:{folder:"📁 بلادي الجزائر",sub:"أرض التاريخ والجمال",open:"فتح الألبوم",close:"إغلاق الألبوم",count:"صورة",loading:"جارٍ جمع صور المجلة…",empty:"لا توجد صور متاحة حالياً",photo:"صورة من المجلة",closeView:"إغلاق ✕",prev:"السابق",next:"التالي"},
