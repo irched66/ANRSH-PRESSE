@@ -19,7 +19,7 @@
 #anrshAssistantDraggable .anrsh-ask-bubble{display:block!important;padding:7px 11px!important;border-radius:18px!important;background:linear-gradient(135deg,#17324d,#244b68)!important;color:#fff!important;font:900 13px Tahoma,Arial,sans-serif!important;white-space:nowrap!important;pointer-events:none!important}
 #anrshAssistantDraggable img{display:block!important;width:62px!important;height:62px!important;object-fit:contain!important;pointer-events:none!important}
 #anrshAssistantOpen{display:none!important}
-@keyframes anrshAiFloat{0%,100%{filter:drop-shadow(0 3px 5px #17324d22)}50%{filter:drop-shadow(0 7px 10px #f28c2855);transform:translateY(-4px)}}
+@keyframes anrshAiFloat{0%,100%{filter:drop-shadow(0 3px 5px #17324d22)}50%{filter:drop-shadow(0 7px 10px #f28c2855)}}
 @keyframes anrshAiPanelIn{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
 @media(max-width:600px){#anrshAssistantPanel{right:8px!important;bottom:76px!important;width:calc(100vw - 16px)!important;max-height:76vh!important}#anrshAssistantDraggable{right:8px!important;bottom:66px!important;padding:6px 9px!important}#anrshAssistantDraggable img{width:52px!important;height:52px!important}#anrshAssistantPanel .anrsh-assistant-body{padding:10px}}
 @media(prefers-reduced-motion:reduce){#anrshAssistantDraggable,#anrshAssistantPanel.open{animation:none!important}}
