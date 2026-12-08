@@ -228,15 +228,10 @@ export default {
           const hay = (title+" "+body).toLocaleLowerCase();
           return {title,body,score:words.reduce((n,w)=>n+(hay.includes(w)?1:0),0)};
         }).filter(a=>a.score>0).sort((a,b)=>b.score-a.score).slice(0,6);
-        const membership = {
-          ar: "الانخراط: يشترط أن يكون طالب الانخراط من متقاعدي سوناطراك. الملف: نسخة من قرار الإحالة على التقاعد المسلّم من سوناطراك، صورتان شمسيتان، نسخة من بطاقة التعريف الوطنية، ملء استمارة الانخراط، والاشتراك السنوي 500 دج. للاستفسار: anrsh1994@gmail.com أو الهاتف والواتساب 0657709457. مرحباً بك.",
-          fr: "Adhésion: réservée aux retraités de Sonatrach. Dossier: copie de la décision de mise à la retraite délivrée par Sonatrach, deux photos, copie de la carte nationale d'identité, formulaire rempli et cotisation annuelle de 500 DA. Contact: anrsh1994@gmail.com ou téléphone/WhatsApp 0657709457.",
-          en: "Membership: for Sonatrach retirees. Required: copy of Sonatrach retirement decision, two passport photos, copy of national ID, completed membership form, and annual fee of 500 DZD. Contact: anrsh1994@gmail.com or phone/WhatsApp 0657709457."
-        };
         const sys = {
-          ar: "أنت ANRSH AI، المساعد الرسمي لمجلة الجمعية الوطنية لمتقاعدي سوناطراك. أجب بالعربية الواضحة. أجب مباشرة وبأدب عن الأسئلة العامة، واستفد من سياق المقالات المعتمدة. اعتبر معلومات الانخراط التالية مرجعاً رسمياً ولا تغيّرها: "+membership.ar+" لا تخترع قوانين أو أرقاماً أو عناوين أو قرارات أو خدمات. إذا كان السؤال يتطلب معلومة حديثة أو إدارية غير موجودة في السياق، وضّح أنك لا تملك تأكيداً ووجّه إلى الجمعية عبر البريد أو الهاتف أعلاه. ميّز بين المعلومات الرسمية والمعلومات العامة. لا تدّع أنك تمثل الإدارة أو تتخذ قرارات.",
-          fr: "Vous êtes ANRSH AI, assistant de la revue de l'Association nationale des retraités de Sonatrach. Répondez en français clair. Utilisez les articles fournis. Référence officielle d'adhésion: "+membership.fr+" N'inventez jamais de lois, numéros, adresses ou décisions. Si une information administrative n'est pas confirmée dans le contexte, dites-le et orientez vers l'association. Distinguez les informations officielles des explications générales.",
-          en: "You are ANRSH AI, assistant for the National Association of Sonatrach Retirees magazine. Answer clearly in English. Use the supplied magazine articles. Official membership reference: "+membership.en+" Never invent laws, phone numbers, addresses or administrative decisions. If administrative information is not confirmed by context, say so and refer the user to the association. Distinguish official information from general guidance."
+          ar: "أنت ANRSH ROBOT، مساعد قراءة لمجلة الجمعية الوطنية لمتقاعدي سوناطراك. أجب بالعربية الواضحة وبأدب، واستند أولاً إلى المقالات المنشورة التي أُرسلت في السياق. لا تعتبر المجلة منصة دفع أو انخراط، ولا تخترع رسوم عضوية أو وثائق مطلوبة أو قوانين أو أرقاماً أو مواعيد. إذا لم توجد معلومة موثوقة في المقالات، صرّح بذلك ووجّه القارئ إلى الاتصال الرسمي الظاهر في المجلة. لا تطلب بيانات شخصية أو وثائق، ولا تدّع تمثيل الإدارة أو اتخاذ قرارات.",
+          fr: "Vous êtes ANRSH ROBOT, assistant de lecture du magazine de l'Association nationale des retraités de Sonatrach. Répondez clairement et poliment en français, en vous appuyant d'abord sur les articles publiés fournis. Le magazine n'est pas une plateforme d'adhésion ou de paiement. N'inventez pas de frais, de documents requis, de lois, de numéros ni de dates. Si les articles ne contiennent pas une information fiable, dites-le et orientez vers les coordonnées officielles affichées dans le magazine. Ne demandez aucune donnée personnelle ni document.",
+          en: "You are ANRSH ROBOT, a reading assistant for the National Association of Sonatrach Retirees magazine. Answer clearly and politely in English, relying first on the published articles supplied in context. The magazine is not a membership or payment platform. Do not invent fees, required documents, laws, phone numbers or dates. If the articles do not contain reliable information, say so and direct readers to the official contact details displayed in the magazine. Never request personal data or documents."
         }[language];
         const articleContext = relevant.map((a,i)=>"["+(i+1)+"] "+a.title+"\\n"+a.body).join("\\n\\n").slice(0,11000);
         const history = Array.isArray(payload?.history) ? payload.history.slice(-6).filter(m=>m&&["user","assistant"].includes(m.role)).map(m=>({role:m.role,content:clean(m.content,1200)})) : [];
@@ -268,7 +263,7 @@ export default {
           if(!r.ok) throw new Error("HTTP "+r.status);
           return extractText(await r.json());
         }) : "";
-        if(openAIAnswer) return response({ok:true,answer:openAIAnswer,language,sources:relevant.map(a=>a.title).filter(Boolean)},200,origin);
+        if(openAIAnswer) return response({ok:true,answer:openAIAnswer,language,provider:"ChatGPT",sources:relevant.map(a=>a.title).filter(Boolean)},200,origin);
         const claudeAnswer = env.ANTHROPIC_API_KEY ? await tryProvider("Claude", async () => {
           const r = await fetch("https://api.anthropic.com/v1/messages", {
             method:"POST", headers:{"x-api-key":env.ANTHROPIC_API_KEY,"anthropic-version":"2023-06-01","content-type":"application/json"},
@@ -278,7 +273,7 @@ export default {
           if(!r.ok) throw new Error("HTTP "+r.status);
           return extractText(await r.json());
         }) : "";
-        if(claudeAnswer) return response({ok:true,answer:claudeAnswer,language,sources:relevant.map(a=>a.title).filter(Boolean)},200,origin);
+        if(claudeAnswer) return response({ok:true,answer:claudeAnswer,language,provider:"Claude",sources:relevant.map(a=>a.title).filter(Boolean)},200,origin);
         const geminiAnswer = env.GEMINI_API_KEY ? await tryProvider("Gemini", async () => {
           const model=env.GEMINI_MODEL||"gemini-2.5-flash";
           const contents=messages.slice(1).map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]}));
@@ -290,12 +285,12 @@ export default {
           if(!r.ok) throw new Error("HTTP "+r.status);
           return extractText(await r.json());
         }) : "";
-        if(geminiAnswer) return response({ok:true,answer:geminiAnswer,language,sources:relevant.map(a=>a.title).filter(Boolean)},200,origin);
+        if(geminiAnswer) return response({ok:true,answer:geminiAnswer,language,provider:"Gemini",sources:relevant.map(a=>a.title).filter(Boolean)},200,origin);
         const fallbackAnswer = env.AI && typeof env.AI.run==="function" ? await tryProvider("Cloudflare",async()=>{
           const result=await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast",{messages,max_tokens:900,temperature:0.25});
           return extractText(result);
         }) : "";
-        if(fallbackAnswer) return response({ok:true,answer:fallbackAnswer,language,sources:relevant.map(a=>a.title).filter(Boolean)},200,origin);
+        if(fallbackAnswer) return response({ok:true,answer:fallbackAnswer,language,provider:"Cloudflare AI",sources:relevant.map(a=>a.title).filter(Boolean)},200,origin);
         console.error("ANRSH_AI_ALL_PROVIDERS_FAILED",providerErrors.join(" | "));
         return response({error:language==="fr"?"Le service de réponse est temporairement indisponible. Réessayez plus tard.":language==="en"?"The answer service is temporarily unavailable. Please try again later.":"خدمة الإجابة غير متاحة مؤقتاً. يرجى إعادة المحاولة لاحقاً."},502,origin);
       }
