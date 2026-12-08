@@ -20,6 +20,18 @@ function boot(){
  const mast=document.querySelector(".mast");if(mast&&section!==mast.nextElementSibling)mast.insertAdjacentElement("afterend",section);
  section.classList.add("gallery-visible");section.hidden=false;section.style.display="block";
  const title=strip.querySelector(".anrsh-history-strip-title");if(title)title.innerHTML='🇩🇿 <span data-album-folder></span> <small data-album-sub></small>';
+ // Cinematic slideshow: one album photo every 60 seconds, with manual controls.
+ const cinema=document.createElement("section");cinema.className="anrsh-algeria-cinema";cinema.setAttribute("aria-label","عرض سينمائي لصور الجزائر");
+ const cinemaImg=document.createElement("img");cinemaImg.className="anrsh-cinema-image";cinemaImg.alt="بلادي الجزائر – أرض التاريخ والجمال";
+ const cinemaShade=document.createElement("div");cinemaShade.className="anrsh-cinema-shade";
+ const cinemaCaption=document.createElement("div");cinemaCaption.className="anrsh-cinema-caption";
+ const cinemaTitle=document.createElement("strong");cinemaTitle.textContent="🇩🇿 بلادي الجزائر";
+ const cinemaSub=document.createElement("span");cinemaSub.textContent="أرض التاريخ والجمال";
+ const cinemaControls=document.createElement("div");cinemaControls.className="anrsh-cinema-controls";
+ const cinemaPrev=document.createElement("button"),cinemaToggle=document.createElement("button"),cinemaNext=document.createElement("button");
+ cinemaPrev.type=cinemaToggle.type=cinemaNext.type="button";cinemaPrev.textContent="‹";cinemaToggle.textContent="Ⅱ";cinemaNext.textContent="›";
+ cinemaPrev.setAttribute("aria-label","الصورة السابقة");cinemaToggle.setAttribute("aria-label","إيقاف أو تشغيل العرض");cinemaNext.setAttribute("aria-label","الصورة التالية");
+ cinemaControls.append(cinemaPrev,cinemaToggle,cinemaNext);cinemaCaption.append(cinemaTitle,cinemaSub);cinema.append(cinemaImg,cinemaShade,cinemaCaption,cinemaControls);strip.insertBefore(cinema,strip.firstChild);
  const folder=document.createElement("button");folder.type="button";folder.className="anrsh-algeria-folder";folder.setAttribute("aria-expanded","false");
  const gridLabel=document.createElement("div");gridLabel.className="anrsh-algeria-album-grid";gridLabel.hidden=true;
  const status=document.createElement("p");status.className="anrsh-algeria-status";status.textContent=lang().loading;
@@ -30,12 +42,24 @@ function boot(){
  function add(src,title){if(!src||typeof src!=="string")return;const key=src.trim();if(!key||seen.has(key))return;seen.add(key);all.push({src:key,title:title||lang().photo});}
  originals.forEach(x=>add(x.src,x.title));
  localPhotos.forEach(x=>add(x[0],x[1]));
+ let cinemaIndex=0,cinemaTimer=null,cinemaPlaying=true;
+ function showCinema(index){
+  if(!all.length)return;
+  cinemaIndex=(index+all.length)%all.length;const item=all[cinemaIndex];
+  cinemaImg.classList.add("is-changing");
+  const nextImage=new Image();nextImage.onload=()=>{cinemaImg.src=item.src;cinemaImg.alt=item.title;cinemaTitle.textContent="🇩🇿 "+item.title;cinemaSub.textContent=(cinemaIndex+1)+" / "+all.length+" · تتجدد الصورة كل دقيقة";requestAnimationFrame(()=>cinemaImg.classList.remove("is-changing"));};
+  nextImage.onerror=()=>{cinemaImg.classList.remove("is-changing");if(all.length>1)showCinema(cinemaIndex+1);};nextImage.src=item.src;
+ }
+ function stopCinema(){if(cinemaTimer){clearInterval(cinemaTimer);cinemaTimer=null;}cinemaPlaying=false;cinemaToggle.textContent="▶";}
+ function startCinema(){if(cinemaTimer)clearInterval(cinemaTimer);cinemaPlaying=true;cinemaToggle.textContent="Ⅱ";cinemaTimer=setInterval(()=>showCinema(cinemaIndex+1),60000);}
+ cinemaPrev.addEventListener("click",()=>showCinema(cinemaIndex-1));cinemaNext.addEventListener("click",()=>showCinema(cinemaIndex+1));cinemaToggle.addEventListener("click",()=>cinemaPlaying?stopCinema():startCinema());
  function render(){
   const w=lang();folder.innerHTML='<span class="anrsh-folder-icon">🇩🇿</span><span><strong data-folder-name></strong><small data-folder-sub></small></span><span class="anrsh-folder-count">'+all.length+' '+w.count+'</span><span class="anrsh-folder-action" data-folder-action></span>';
   folder.querySelector("[data-folder-name]").textContent=w.folder;folder.querySelector("[data-folder-sub]").textContent=w.sub;folder.querySelector("[data-folder-action]").textContent=folder.getAttribute("aria-expanded")==="true"?w.close:w.open;
   if(title){title.querySelector("[data-album-folder]").textContent=w.folder.replace("📁 ","");title.querySelector("[data-album-sub]").textContent=w.sub;}
   status.textContent=all.length?w.loading:w.empty;
   grid.replaceChildren();
+  if(all.length){if(!cinemaImg.src)showCinema(0);else{cinemaSub.textContent=(cinemaIndex+1)+" / "+all.length+" · تتجدد الصورة كل دقيقة";}}
   all.forEach((item,index)=>{const b=document.createElement("button");b.type="button";b.className="anrsh-memory-merged-photo";b.setAttribute("aria-label",item.title);const img=document.createElement("img");img.src=item.src;img.alt=item.title;img.loading="lazy";img.decoding="async";img.onerror=()=>{b.remove();};const cap=document.createElement("span");cap.textContent=item.title;b.append(img,cap);b.addEventListener("click",()=>openAlbumPhoto(index));grid.append(b);});
   status.textContent=all.length?all.length+" "+w.count:w.empty;
  }
@@ -55,6 +79,15 @@ function boot(){
  }
  folder.addEventListener("click",()=>{const open=folder.getAttribute("aria-expanded")!=="true";folder.setAttribute("aria-expanded",String(open));grid.hidden=!open;status.hidden=!open;folder.querySelector("[data-folder-action]").textContent=open?lang().close:lang().open;});
  const style=document.createElement("style");style.textContent=
+ "#photo-gallery .anrsh-algeria-cinema{position:relative;width:100%;height:clamp(230px,48vw,510px);max-height:510px;overflow:hidden;border-radius:18px;margin:8px 0 18px;background:#071a17;box-shadow:0 12px 32px #06181255;isolation:isolate}"+
+ "#photo-gallery .anrsh-cinema-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1;transform:scale(1);transition:opacity 1.4s ease,transform 8s ease}"+
+ "#photo-gallery .anrsh-cinema-image.is-changing{opacity:.12;transform:scale(1.045)}"+
+ "#photo-gallery .anrsh-cinema-shade{position:absolute;inset:0;background:linear-gradient(0deg,#061812d9 0%,#06181235 45%,#06181208 100%);pointer-events:none}"+
+ "#photo-gallery .anrsh-cinema-caption{position:absolute;inset:auto 20px 22px 20px;display:flex;flex-direction:column;gap:5px;color:white;text-shadow:0 2px 8px #000;font-size:clamp(16px,3vw,26px)}"+
+ "#photo-gallery .anrsh-cinema-caption span{font-size:13px;color:#ffe4b5}"+
+ "#photo-gallery .anrsh-cinema-controls{position:absolute;top:14px;inset-inline-end:14px;display:flex;gap:8px}"+
+ "#photo-gallery .anrsh-cinema-controls button{width:40px;height:40px;border:1px solid #ffffff88;border-radius:50%;background:#06181299;color:#fff;font-size:24px;cursor:pointer;backdrop-filter:blur(5px)}"+
+ "#photo-gallery .anrsh-algeria-folder{width:100%;display:flex;align-items:center;gap:12px;text-align:start;padding:14px 16px;margin:10px 0;border:1px solid #d5b66f;border-radius:14px;background:linear-gradient(120deg,#123d32,#1d5360);color:#fff;cursor:pointer;box-shadow:0 5px 18px #17392c22}"+
  "#photo-gallery .anrsh-algeria-folder{width:100%;display:flex;align-items:center;gap:12px;text-align:start;padding:14px 16px;margin:10px 0;border:1px solid #d5b66f;border-radius:14px;background:linear-gradient(120deg,#123d32,#1d5360);color:#fff;cursor:pointer;box-shadow:0 5px 18px #17392c22}"+
  "#photo-gallery .anrsh-folder-icon{font-size:28px}#photo-gallery .anrsh-folder-count{margin-inline-start:auto;color:#ffe0a4;font-size:12px;white-space:nowrap}"+
  "#photo-gallery .anrsh-folder-action{padding:7px 11px;border-radius:8px;background:#f2a34a;color:#17324d;font-weight:800;font-size:12px;white-space:nowrap}"+
