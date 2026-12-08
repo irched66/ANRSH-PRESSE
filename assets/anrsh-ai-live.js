@@ -19,7 +19,7 @@ function init(){
  let robot=$("anrshAssistantDraggable")||$("anrshAssistantOpen");
  if(robot){
   const fresh=robot.cloneNode(true);fresh.id="anrshAssistantDraggable";fresh.type="button";
-  fresh.removeAttribute("style");fresh.setAttribute("aria-label","افتح مساعد ANRSH الذكي");
+  fresh.removeAttribute("style");fresh.dataset.livingReady="1";fresh.setAttribute("aria-label","افتح مساعد ANRSH الذكي");
   fresh.innerHTML='<span class="anrsh-ask-bubble">🤖 ANRSH AI</span><img src="./assets/anrsh-assistant.svg?v=20261208-3" alt="روبوت ANRSH">';
   robot.replaceWith(fresh);robot=fresh;
   let sx=0,sy=0,ox=0,oy=0,pointer=null,moved=false;
