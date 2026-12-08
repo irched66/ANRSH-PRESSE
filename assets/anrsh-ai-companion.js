@@ -8,8 +8,8 @@ const copy={
 const lang=()=>{const x=(document.documentElement.lang||"ar").slice(0,2).toLowerCase();return copy[x]?x:"ar"};
 function boot(){
  if(!document.body||document.getElementById("anrshAiCompanion"))return;
- const t=copy[lang()];
- const root=document.createElement("div");root.id="anrshAiCompanion";
+ let currentLang=lang(),t=copy[currentLang];
+ const root=document.createElement("div");root.id="anrshAiCompanion";root.dir=currentLang==="ar"?"rtl":"ltr";
  const robot=document.createElement("button");robot.type="button";robot.id="anrshAiRobot";robot.setAttribute("aria-label",t.ask);
  robot.innerHTML='<span></span><img src="./assets/anrsh-assistant.svg?v=anr20261207" alt="ANRSH assistant">';
  robot.querySelector("span").textContent=t.ask;
@@ -21,6 +21,8 @@ function boot(){
  panel.querySelector("#anrshAiSend").textContent=t.send;
  panel.querySelector("#anrshAiPrivacy").textContent=t.privacy;
  root.append(robot);document.body.append(panel,root);
+ const refreshLanguage=()=>{const next=lang();if(next===currentLang)return;currentLang=next;t=copy[next];root.dir=next==="ar"?"rtl":"ltr";robot.setAttribute("aria-label",t.ask);robot.querySelector("span").textContent=t.ask;panel.setAttribute("aria-label",t.title);panel.querySelector("#anrshAiHeader strong").textContent=t.title;panel.querySelector("#anrshAiClose").setAttribute("aria-label",t.close);panel.querySelector("#anrshAiProviderRow label").textContent=t.provider;input.placeholder=t.placeholder;send.textContent=t.send;panel.querySelector("#anrshAiPrivacy").textContent=t.privacy;};
+ const languageObserver=new MutationObserver(refreshLanguage);languageObserver.observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
  const messages=panel.querySelector("#anrshAiMessages"),form=panel.querySelector("#anrshAiForm"),input=panel.querySelector("#anrshAiQuestion"),send=panel.querySelector("#anrshAiSend"),provider=panel.querySelector("#anrshAiProvider");
  const history=[];
  const add=(role,value,sources=[])=>{const bubble=document.createElement("div");bubble.className="anrsh-ai-message "+role;bubble.textContent=value;messages.appendChild(bubble);if(sources.length){const s=document.createElement("div");s.className="anrsh-ai-sources";s.textContent=(lang()==="ar"?"مصادر من المجلة: ":lang()==="fr"?"Sources du magazine : ":"Magazine sources: ")+sources.join("، ");bubble.appendChild(s);}messages.scrollTop=messages.scrollHeight;return bubble;};
