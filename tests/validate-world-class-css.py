@@ -67,3 +67,12 @@ if "world-class-2027-preview.anrsh-presse.pages.dev" not in worker:
 
 print("PASS: draggable reader robot, safe fallback, three AI providers and preview CORS are wired")
 
+if 'id="anrshRobotProvider"' not in html or 'provider:providerChoice' not in html:
+    sys.exit("FAIL: missing reader-side AI provider selector")
+for choice in ['providerPreference==="chatgpt"', 'providerPreference==="claude"', 'providerPreference==="gemini"']:
+    if choice not in worker:
+        sys.exit("FAIL: missing explicit provider routing: " + choice)
+
+print("PASS: reader can choose automatic, ChatGPT, Claude or Gemini")
+
+
