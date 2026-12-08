@@ -16,7 +16,7 @@ const words={
 };
 const lang=()=>words[(document.documentElement.lang||"ar").slice(0,2)]||words.ar;
 function boot(){
- const section=document.getElementById("photo-gallery"),strip=section&&section.querySelector(".anrsh-history-strip"),grid=strip&&strip.querySelector(".anrsh-history-strip-photos");
+ const section=document.getElementById("anrsh-69-wilayas")||document.getElementById("photo-gallery"),strip=section&&section.querySelector(".anrsh-history-strip"),grid=strip&&strip.querySelector(".anrsh-history-strip-photos");
  if(!section||!strip||!grid||grid.dataset.allAlbum==="1")return;grid.dataset.allAlbum="1";
  const title=strip.querySelector(".anrsh-history-strip-title");if(title)title.innerHTML='🇩🇿 <span data-album-folder></span> <small data-album-sub></small>';
  const folder=document.createElement("button");folder.type="button";folder.className="anrsh-algeria-folder";folder.setAttribute("aria-expanded","false");
