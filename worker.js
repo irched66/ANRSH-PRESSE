@@ -230,11 +230,6 @@ export default {
           const hay = (title+" "+body).toLocaleLowerCase();
           return {title,body,score:words.reduce((n,w)=>n+(hay.includes(w)?1:0),0)};
         }).filter(a=>a.score>0).sort((a,b)=>b.score-a.score).slice(0,6);
-        const contact = {
-          ar: "للتواصل مع الجمعية: الهاتف والواتساب 0657709457. لا تؤكد شروط الانخراط أو الوثائق أو الرسوم إلا إذا وردت في مقال منشور ومعتمد.",
-          fr: "Pour contacter l’association : téléphone et WhatsApp 0657709457. Ne confirmez aucune condition d’adhésion, pièce justificative ou cotisation sauf si elle figure dans un article publié et approuvé.",
-          en: "To contact the association: phone and WhatsApp 0657709457. Do not confirm membership conditions, required documents, or fees unless they appear in an approved published article."
-        };
         const sys = {
           ar: "أنت مساعد مجلة ANRSH التابعة للجمعية الوطنية لمتقاعدي سوناطراك. أجب بالعربية الواضحة. أجب بأدب وباختصار، واستفد من سياق المقالات المنشورة والمعتمدة فقط عند الحديث عن أخبار الجمعية. لا تخترع قوانين أو أرقاماً أو عناوين أو قرارات أو خدمات أو شروط انخراط أو وثائق أو رسوماً. إذا كان السؤال يتطلب معلومة حديثة أو إدارية غير موجودة في المقالات المعتمدة، وضّح أنك لا تملك تأكيداً ووجّه إلى الجمعية عبر الهاتف والواتساب 0657709457. ميّز بين المعلومات الرسمية والمعلومات العامة. لا تدّع أنك تمثل الإدارة أو تتخذ قرارات.",
           fr: "Vous êtes l’assistant du magazine ANRSH de l’Association nationale des retraités de Sonatrach. Répondez en français clair et brièvement. Pour les actualités de l’association, utilisez uniquement les articles publiés et approuvés. N’inventez jamais de lois, numéros, adresses, décisions, services, conditions d’adhésion, pièces justificatives ou cotisations. Si une information administrative récente n’est pas confirmée dans les articles approuvés, dites-le et orientez vers l’association au 0657709457. Distinguez les informations officielles des explications générales et ne prétendez pas représenter l’administration.",
