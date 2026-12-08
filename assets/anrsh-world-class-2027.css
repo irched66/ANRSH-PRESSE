@@ -1,0 +1,98 @@
+/* ANRSH MAGAZINE — World Class 2027 visual refinement
+   Additive presentation layer only: no article, media, API, database or editor data changes. */
+:root{
+  --wc-ink:#172b3a;
+  --wc-navy:#10283d;
+  --wc-blue:#17324d;
+  --wc-orange:#f28c28;
+  --wc-gold:#f2a34a;
+  --wc-paper:#f7f8fa;
+  --wc-line:rgba(23,50,77,.11);
+  --wc-shadow:0 18px 48px rgba(16,40,61,.10);
+  --wc-radius:20px;
+}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{color:var(--wc-ink);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img{max-width:100%}
+a,button{ -webkit-tap-highlight-color:transparent }
+:focus-visible{outline:3px solid var(--wc-orange)!important;outline-offset:3px}
+.top{backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.12)}
+.mast{isolation:isolate;position:relative;box-shadow:0 14px 34px rgba(9,31,49,.14)}
+.mastin{max-width:1320px}
+.mast h1{font-weight:900;letter-spacing:-.035em}
+.seal{transition:transform .35s ease,box-shadow .35s ease}
+.seal:hover{transform:rotate(-5deg) scale(1.035);box-shadow:0 0 0 9px rgba(242,163,74,.12),inset 0 0 0 5px #ffffff18}
+.breaking{min-height:48px;box-shadow:0 8px 22px rgba(16,40,61,.10)}
+.nav{background:rgba(255,255,255,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--wc-line)}
+.navin{max-width:1320px;scrollbar-width:thin;scrollbar-color:rgba(23,50,77,.25) transparent}
+.nav a{font-weight:700;transition:background .2s ease,color .2s ease,transform .2s ease}
+.nav a:hover{background:#fff2e6;color:#9a4d0b;transform:translateY(-1px)}
+.wrap{max-width:1320px}
+.cover{min-height:clamp(390px,48vw,570px);border-radius:24px;border:1px solid rgba(242,163,74,.62);box-shadow:var(--wc-shadow);background-position:center;background-size:cover}
+.covertext{max-width:760px}
+.cover h2{font-weight:900;letter-spacing:-.025em;text-wrap:balance;text-shadow:0 4px 22px rgba(0,0,0,.24)}
+.cover p{max-width:58ch;line-height:1.95}
+.coverart{overflow:hidden}
+.covermark,.cover-slide{transition:transform .45s ease,box-shadow .45s ease}
+.covermark:hover,.cover-slide:hover{transform:scale(1.035);box-shadow:0 18px 46px rgba(0,0,0,.35)}
+.section{scroll-margin-top:100px}
+.head{align-items:center;border-bottom-color:rgba(242,140,40,.55)}
+.head h2{font-weight:900;letter-spacing:-.02em}
+.grid,.feature-grid{gap:clamp(12px,1.6vw,20px)}
+.card,.feature-card,.article-card,.utilitybox{border:1px solid var(--wc-line);border-radius:var(--wc-radius);box-shadow:0 8px 28px rgba(16,40,61,.055);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.card:hover,.feature-card:hover,.article-card:hover{transform:translateY(-4px);border-color:rgba(242,140,40,.42);box-shadow:0 18px 38px rgba(16,40,61,.11)}
+.article-card{padding:clamp(14px,2vw,22px);border-top:4px solid var(--wc-orange);background:rgba(255,255,255,.97)}
+.article-title-button{font-weight:900;letter-spacing:-.015em;text-wrap:pretty}
+.article-card-image{border-radius:14px;background:#e9eef2}
+.article-card-image img{transition:transform .55s cubic-bezier(.2,.7,.2,1);object-fit:cover}
+.article-card-image:hover img{transform:scale(1.045)}
+.article-image-count{backdrop-filter:blur(10px);background:rgba(16,40,61,.88);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.article-reading-page{background:rgba(9,25,38,.94);backdrop-filter:blur(10px)}
+.article-reading-shell{border:1px solid rgba(242,163,74,.35);border-radius:22px;box-shadow:0 28px 90px rgba(0,0,0,.32)}
+.article-hero-image{object-fit:cover}
+.article-reading-content{max-width:900px;margin:auto}
+.article-reading-content h1{font-weight:900;letter-spacing:-.025em;text-wrap:balance}
+.article-reading-body{line-height:2.05;max-width:72ch;margin-inline:auto}
+.article-back,.btn,.toolbtn,.article-gallery-open,.install{transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.article-back:hover,.btn:hover,.toolbtn:hover,.article-gallery-open:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(16,40,61,.14)}
+.message{border-radius:22px;box-shadow:var(--wc-shadow);border-color:var(--wc-line)}
+.portrait{box-shadow:0 8px 24px rgba(16,40,61,.14)}
+.utilitybar{max-width:1320px}
+.utilitybox{min-height:76px}
+.toolsbar input,.toolbtn{border-radius:12px}
+#photo-gallery .magazine-gallery-card{border-radius:18px;border-color:var(--wc-line);box-shadow:0 8px 28px rgba(16,40,61,.07)}
+#photo-gallery .magazine-gallery-card img{transition:transform .5s ease}
+#photo-gallery .magazine-gallery-card:hover img{transform:scale(1.04)}
+.gallery-dialog{border-radius:20px;box-shadow:0 24px 80px rgba(0,0,0,.42)}
+footer{border-top:4px solid var(--wc-orange)}
+body.night .nav{background:rgba(20,35,48,.94);border-color:#ffffff18}
+body.night .card,body.night .feature-card,body.night .article-card,body.night .utilitybox,body.night .message{border-color:#ffffff1c;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+body.night .article-reading-page{background:rgba(5,13,20,.97)}
+@media(min-width:1100px){
+  .article-card-image img{height:230px}
+  .cover{grid-template-columns:1.15fr .85fr}
+}
+@media(max-width:760px){
+  html{scroll-padding-top:70px}
+  .wrap{margin:18px auto;padding-inline:4%}
+  .cover{min-height:0;border-radius:18px;grid-template-columns:1fr}
+  .coverart{min-height:210px;grid-row:1}
+  .covertext{padding:22px}
+  .cover h2{font-size:clamp(30px,8vw,44px)}
+  .head{align-items:flex-start}
+  .head h2{font-size:21px}
+  .article-card{border-radius:16px}
+  .article-card-image img{height:clamp(165px,48vw,220px)}
+  .article-reading-content{padding:22px 18px}
+  .article-reading-body{font-size:17px;line-height:1.95}
+  .message{padding:16px;gap:14px}
+  .utilitybar{padding-inline:4%}
+}
+@media(hover:none){
+  .card:hover,.feature-card:hover,.article-card:hover{transform:none}
+  .article-card-image:hover img,#photo-gallery .magazine-gallery-card:hover img{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
