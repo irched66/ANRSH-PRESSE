@@ -79,25 +79,25 @@ function boot(){
  }
  folder.addEventListener("click",()=>{const open=folder.getAttribute("aria-expanded")!=="true";folder.setAttribute("aria-expanded",String(open));grid.hidden=!open;status.hidden=!open;folder.querySelector("[data-folder-action]").textContent=open?lang().close:lang().open;});
  const style=document.createElement("style");style.textContent=
- "#photo-gallery .anrsh-algeria-cinema{position:relative;width:100%;height:clamp(230px,48vw,510px);max-height:510px;overflow:hidden;border-radius:18px;margin:8px 0 18px;background:#071a17;box-shadow:0 12px 32px #06181255;isolation:isolate}"+
- "#photo-gallery .anrsh-cinema-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1;transform:scale(1);transition:opacity 1.4s ease,transform 8s ease}"+
- "#photo-gallery .anrsh-cinema-image.is-changing{opacity:.12;transform:scale(1.045)}"+
- "#photo-gallery .anrsh-cinema-shade{position:absolute;inset:0;background:linear-gradient(0deg,#061812d9 0%,#06181235 45%,#06181208 100%);pointer-events:none}"+
- "#photo-gallery .anrsh-cinema-caption{position:absolute;inset:auto 20px 22px 20px;display:flex;flex-direction:column;gap:5px;color:white;text-shadow:0 2px 8px #000;font-size:clamp(16px,3vw,26px)}"+
- "#photo-gallery .anrsh-cinema-caption span{font-size:13px;color:#ffe4b5}"+
- "#photo-gallery .anrsh-cinema-controls{position:absolute;top:14px;inset-inline-end:14px;display:flex;gap:8px}"+
- "#photo-gallery .anrsh-cinema-controls button{width:40px;height:40px;border:1px solid #ffffff88;border-radius:50%;background:#06181299;color:#fff;font-size:24px;cursor:pointer;backdrop-filter:blur(5px)}"+
- "#photo-gallery .anrsh-algeria-folder{width:100%;display:flex;align-items:center;gap:12px;text-align:start;padding:14px 16px;margin:10px 0;border:1px solid #d5b66f;border-radius:14px;background:linear-gradient(120deg,#123d32,#1d5360);color:#fff;cursor:pointer;box-shadow:0 5px 18px #17392c22}"+
- "#photo-gallery .anrsh-algeria-folder{width:100%;display:flex;align-items:center;gap:12px;text-align:start;padding:14px 16px;margin:10px 0;border:1px solid #d5b66f;border-radius:14px;background:linear-gradient(120deg,#123d32,#1d5360);color:#fff;cursor:pointer;box-shadow:0 5px 18px #17392c22}"+
- "#photo-gallery .anrsh-folder-icon{font-size:28px}#photo-gallery .anrsh-folder-count{margin-inline-start:auto;color:#ffe0a4;font-size:12px;white-space:nowrap}"+
- "#photo-gallery .anrsh-folder-action{padding:7px 11px;border-radius:8px;background:#f2a34a;color:#17324d;font-weight:800;font-size:12px;white-space:nowrap}"+
- "#photo-gallery .anrsh-algeria-folder strong,#photo-gallery .anrsh-algeria-folder small{display:block}#photo-gallery .anrsh-algeria-folder small{font-size:11px;color:#e4eadf}"+
- "#photo-gallery .anrsh-algeria-status{color:var(--muted);font-size:12px;margin:6px 2px}"+
- "#photo-gallery .anrsh-history-strip-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}#photo-gallery .anrsh-history-strip-photos[hidden]{display:none!important}"+
- "#photo-gallery .anrsh-history-strip-photos button{display:block;min-width:0;width:100%;padding:0;border:1px solid #d8c99e;border-radius:10px;overflow:hidden;background:#fff;cursor:pointer;text-align:center}"+
- "#photo-gallery .anrsh-history-strip-photos button img{display:block;width:100%;height:135px;object-fit:cover}"+
- "#photo-gallery .anrsh-history-strip-photos button span{display:block;padding:7px;font-weight:700;font-size:12px;color:#17324d}"+
- "@media(max-width:600px){#photo-gallery .anrsh-folder-count{display:none}#photo-gallery .anrsh-history-strip-photos{grid-template-columns:repeat(2,minmax(0,1fr))}}";
+ "#anrsh-69-wilayas .anrsh-algeria-cinema{position:relative;width:100%;height:clamp(230px,48vw,510px);max-height:510px;overflow:hidden;border-radius:18px;margin:8px 0 18px;background:#071a17;box-shadow:0 12px 32px #06181255;isolation:isolate}"+
+ "#anrsh-69-wilayas .anrsh-cinema-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1;transform:scale(1);transition:opacity 1.4s ease,transform 8s ease}"+
+ "#anrsh-69-wilayas .anrsh-cinema-image.is-changing{opacity:.12;transform:scale(1.045)}"+
+ "#anrsh-69-wilayas .anrsh-cinema-shade{position:absolute;inset:0;background:linear-gradient(0deg,#061812d9 0%,#06181235 45%,#06181208 100%);pointer-events:none}"+
+ "#anrsh-69-wilayas .anrsh-cinema-caption{position:absolute;inset:auto 20px 22px 20px;display:flex;flex-direction:column;gap:5px;color:white;text-shadow:0 2px 8px #000;font-size:clamp(16px,3vw,26px)}"+
+ "#anrsh-69-wilayas .anrsh-cinema-caption span{font-size:13px;color:#ffe4b5}"+
+ "#anrsh-69-wilayas .anrsh-cinema-controls{position:absolute;top:14px;inset-inline-end:14px;display:flex;gap:8px}"+
+ "#anrsh-69-wilayas .anrsh-cinema-controls button{width:40px;height:40px;border:1px solid #ffffff88;border-radius:50%;background:#06181299;color:#fff;font-size:24px;cursor:pointer;backdrop-filter:blur(5px)}"+
+ "#anrsh-69-wilayas .anrsh-algeria-folder{width:100%;display:flex;align-items:center;gap:12px;text-align:start;padding:14px 16px;margin:10px 0;border:1px solid #d5b66f;border-radius:14px;background:linear-gradient(120deg,#123d32,#1d5360);color:#fff;cursor:pointer;box-shadow:0 5px 18px #17392c22}"+
+ "#anrsh-69-wilayas .anrsh-algeria-folder{width:100%;display:flex;align-items:center;gap:12px;text-align:start;padding:14px 16px;margin:10px 0;border:1px solid #d5b66f;border-radius:14px;background:linear-gradient(120deg,#123d32,#1d5360);color:#fff;cursor:pointer;box-shadow:0 5px 18px #17392c22}"+
+ "#anrsh-69-wilayas .anrsh-folder-icon{font-size:28px}#anrsh-69-wilayas .anrsh-folder-count{margin-inline-start:auto;color:#ffe0a4;font-size:12px;white-space:nowrap}"+
+ "#anrsh-69-wilayas .anrsh-folder-action{padding:7px 11px;border-radius:8px;background:#f2a34a;color:#17324d;font-weight:800;font-size:12px;white-space:nowrap}"+
+ "#anrsh-69-wilayas .anrsh-algeria-folder strong,#anrsh-69-wilayas .anrsh-algeria-folder small{display:block}#anrsh-69-wilayas .anrsh-algeria-folder small{font-size:11px;color:#e4eadf}"+
+ "#anrsh-69-wilayas .anrsh-algeria-status{color:var(--muted);font-size:12px;margin:6px 2px}"+
+ "#anrsh-69-wilayas .anrsh-history-strip-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}#anrsh-69-wilayas .anrsh-history-strip-photos[hidden]{display:none!important}"+
+ "#anrsh-69-wilayas .anrsh-history-strip-photos button{display:block;min-width:0;width:100%;padding:0;border:1px solid #d8c99e;border-radius:10px;overflow:hidden;background:#fff;cursor:pointer;text-align:center}"+
+ "#anrsh-69-wilayas .anrsh-history-strip-photos button img{display:block;width:100%;height:135px;object-fit:cover}"+
+ "#anrsh-69-wilayas .anrsh-history-strip-photos button span{display:block;padding:7px;font-weight:700;font-size:12px;color:#17324d}"+
+ "@media(max-width:600px){#anrsh-69-wilayas .anrsh-folder-count{display:none}#anrsh-69-wilayas .anrsh-history-strip-photos{grid-template-columns:repeat(2,minmax(0,1fr))}}";
  document.head.append(style);
  folder.setAttribute("aria-expanded","true");grid.hidden=false;status.hidden=false;render();startCinema();
  // Include every image attached to a published article, including images stored in the magazine API.
