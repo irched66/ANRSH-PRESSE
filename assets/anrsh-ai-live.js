@@ -1,36 +1,77 @@
 (()=>{"use strict";
-const API="https://anrsh-presse-api.irched2521.workers.dev/api/ai/ask";
+const API="https://anrsh-presse-ai-preview.irched2521.workers.dev/api/ask";
 const $=id=>document.getElementById(id);
-function languageOf(value){if(/[\\u0600-\\u06FF]/.test(value))return"ar";if(/[àâçéèêëîïôûùüÿœæ]/i.test(value)||/\\b(le|la|les|bonjour|retraite|association|adhésion)\\b/i.test(value))return"fr";return"en";}
 function init(){
- const panel=$("anrshAssistantPanel"),input=$("anrshAssistantQuestion"),answer=$("anrshAssistantAnswer");
- if(!panel||!input||!answer||panel.dataset.aiReady==="1")return;
- panel.dataset.aiReady="1";
- const close=$("anrshAssistantClose");let history=[];
- const form=document.createElement("form");form.className="anrsh-ai-actions";
- form.innerHTML='<button type="submit">إرسال السؤال</button><button type="button" data-voice="read">🔊 قراءة الإجابة</button><button type="button" data-voice="stop">إيقاف الصوت</button>';
- input.insertAdjacentElement("afterend",form);
- const ask=async(q)=>{
+ const panel=$("anrshAssistantPanel"),input=$("anrshAssistantQuestion"),answer=$("anrshAssistantAnswer"),close=$("anrshAssistantClose");
+ if(!panel||!input||!answer)return;
+ if(panel.dataset.aiReady==="fixed-20261208")return;
+ panel.dataset.aiReady="fixed-20261208";
+ // Rebuild the floating robot to clear conflicting handlers from older drag scripts.
+ let robot=$("anrshAssistantDraggable")||$("anrshAssistantOpen");
+ if(robot){
+  const fresh=robot.cloneNode(true);
+  fresh.id="anrshAssistantDraggable";
+  fresh.removeAttribute("style");
+  fresh.setAttribute("type","button");
+  fresh.setAttribute("aria-label","اسحب الروبوت أو اضغط لفتح مساعد ANRSH");
+  fresh.innerHTML='<span class="anrsh-ask-bubble">🤖 اسألني!</span><img src="./assets/anrsh-assistant.svg?v=20261208-2" alt="روبوت ANRSH">';
+  robot.replaceWith(fresh); robot=fresh;
+  let startX=0,startY=0,originX=0,originY=0,active=null,moved=false;
+  try{const p=JSON.parse(localStorage.getItem("anrsh_robot_position_v2")||"null");if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y)){originX=p.x;originY=p.y;}}catch(_){}
+  const paint=()=>{robot.style.transform="translate3d("+originX+"px,"+originY+"px,0)";};paint();
+  robot.addEventListener("pointerdown",e=>{
+   if(e.pointerType==="mouse"&&e.button!==0)return;
+   active=e.pointerId;startX=e.clientX-originX;startY=e.clientY-originY;moved=false;
+   try{robot.setPointerCapture(active)}catch(_){}
+  });
+  robot.addEventListener("pointermove",e=>{
+   if(active!==e.pointerId)return;
+   const x=e.clientX-startX,y=e.clientY-startY;
+   if(Math.abs(x-originX)+Math.abs(y-originY)>7)moved=true;
+   if(moved){originX=x;originY=y;paint();e.preventDefault();}
+  });
+  const end=e=>{
+   if(active===null||(e&&e.pointerId!==undefined&&e.pointerId!==active))return;
+   if(moved)try{localStorage.setItem("anrsh_robot_position_v2",JSON.stringify({x:originX,y:originY}))}catch(_){}
+   active=null;
+  };
+  robot.addEventListener("pointerup",end);robot.addEventListener("pointercancel",end);
+  robot.addEventListener("click",e=>{
+   if(moved){e.preventDefault();e.stopImmediatePropagation();moved=false;return;}
+   panel.classList.add("open");input.focus();
+  });
+ }
+ let form=$("anrshAiLiveForm");
+ if(!form){
+  form=document.createElement("form");form.id="anrshAiLiveForm";form.className="anrsh-ai-actions";
+  form.innerHTML='<button type="submit" class="anrsh-ai-send">تأكيد وإرسال السؤال</button><button type="button" data-voice="read">🔊 قراءة الإجابة</button><button type="button" data-voice="stop">⏹ إيقاف الصوت</button>';
+  input.insertAdjacentElement("afterend",form);
+ }
+ const send=async q=>{
   q=String(q||"").trim();if(!q)return;
-  const language=languageOf(q),previous=q;
-  answer.textContent=language==="fr"?"Préparation de la réponse…":language==="en"?"Preparing an answer…":"⏳ جارٍ إعداد الإجابة…";
-  input.value="";input.disabled=true;form.querySelector('[type="submit"]').disabled=true;
+  answer.textContent="⏳ جارٍ إعداد الإجابة…";
+  const sendButton=form.querySelector('[type="submit"]');if(sendButton){sendButton.disabled=true;sendButton.textContent="جارٍ الإرسال…";}
   try{
-   const res=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({question:q,language,history}),mode:"cors",credentials:"omit",cache:"no-store",signal:AbortSignal.timeout(35000)});
-   const data=await res.json().catch(()=>({}));
-   if(!res.ok||!data.ok)throw new Error(data.error||("HTTP "+res.status));
-   const reply=String(data.answer||"").trim();if(!reply)throw new Error("Empty answer");
-   answer.textContent=reply;history.push({role:"user",content:previous},{role:"assistant",content:reply});history=history.slice(-8);
-  }catch(e){
-   console.error("ANRSH AI request failed:",e);
-   answer.textContent=language==="fr"?"Le service IA est momentanément indisponible. Vérifiez la connexion et réessayez. Pour une confirmation administrative : anrsh1994@gmail.com ou 0657709457.":language==="en"?"The AI service is temporarily unavailable. Check your connection and try again. For official administrative confirmation: anrsh1994@gmail.com or 0657709457.":"تعذر الاتصال بخدمة الذكاء الاصطناعي. تحقق من الإنترنت ثم أعد المحاولة. للمعلومات الإدارية الرسمية: anrsh1994@gmail.com أو 0657709457.";
-  }finally{input.disabled=false;form.querySelector('[type="submit"]').disabled=false;input.focus();}
+   const res=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q})});
+   const data=await res.json();if(!res.ok||!data.ok)throw new Error(data.error||"AI unavailable");
+   answer.textContent=data.answer||"لم تصل إجابة.";
+  }catch(_){answer.textContent="تعذر الاتصال بالمساعد الذكي حالياً. يرجى المحاولة لاحقاً. للمعلومات الإدارية النهائية: anrsh1994@gmail.com أو 0657709457.";}
+  finally{if(sendButton){sendButton.disabled=false;sendButton.textContent="تأكيد وإرسال السؤال";}}
  };
- input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();ask(input.value)}});
- form.addEventListener("submit",e=>{e.preventDefault();ask(input.value)});
- form.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.voice==="stop"){if("speechSynthesis"in window)speechSynthesis.cancel();return;}if(b.dataset.voice==="read"){if(!("speechSynthesis"in window))return;const lang=languageOf(answer.textContent);const utterance=new SpeechSynthesisUtterance(answer.textContent);utterance.lang=lang==="ar"?"ar-DZ":lang==="fr"?"fr-FR":"en-US";speechSynthesis.cancel();speechSynthesis.speak(utterance);}});
- panel.querySelectorAll("[data-answer]").forEach(b=>b.addEventListener("click",()=>ask(b.textContent)));
- if(close)close.addEventListener("click",()=>panel.classList.remove("open"));
+ form.addEventListener("submit",e=>{e.preventDefault();send(input.value);});
+ input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();send(input.value);}});
+ form.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.voice==="stop"){if("speechSynthesis"in window)speechSynthesis.cancel();return;}
+  if(b.dataset.voice==="read"){
+   if(!("speechSynthesis"in window)){answer.textContent+="\nميزة القراءة الصوتية غير مدعومة في هذا المتصفح.";return;}
+   const t=answer.textContent,u=new SpeechSynthesisUtterance(t);
+   u.lang=/[\u0600-\u06FF]/.test(t)?"ar-SA":/\b(le|la|les|bonjour|retraite)\b/i.test(t)?"fr-FR":"en-US";
+   speechSynthesis.cancel();speechSynthesis.speak(u);
+  }
+ });
+ panel.querySelectorAll("[data-answer]").forEach(b=>b.addEventListener("click",()=>send(b.textContent)));
+ if(close&&!close.dataset.aiCloseFixed){close.dataset.aiCloseFixed="1";close.addEventListener("click",()=>panel.classList.remove("open"));}
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
