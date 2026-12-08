@@ -353,7 +353,7 @@ export default {
         await ensureVideoTable(env.DB);
         await ensureArticleViewsTable(env.DB);
         const day=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Algiers",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
-        const [visitors,visitorsToday,articles,images,videos,comments,views,top,integrity]=await Promise.all([
+        const [visitors,visitorsToday,articles,images,videos,comments,views,top,integrity,readers]=await Promise.all([
           env.DB.prepare("SELECT COUNT(DISTINCT visitor_hash) AS n FROM visits").first(),
           env.DB.prepare("SELECT COUNT(*) AS n FROM visits WHERE visit_date=?").bind(day).first(),
           env.DB.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN status='published' THEN 1 ELSE 0 END) AS published FROM articles").first(),
@@ -362,7 +362,8 @@ export default {
           env.DB.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) AS pending FROM comments").first(),
           env.DB.prepare("SELECT COUNT(*) AS n FROM article_views").first(),
           env.DB.prepare("SELECT a.id,a.title_ar,COUNT(v.id) AS views FROM article_views v JOIN articles a ON a.id=v.article_id WHERE a.status='published' GROUP BY a.id,a.title_ar ORDER BY views DESC,a.id DESC LIMIT 8").all(),
-          env.DB.prepare("PRAGMA quick_check").all()
+          env.DB.prepare("PRAGMA quick_check").all(),
+          env.DB.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN status='active' AND email_verified=1 AND newsletter_consent=1 THEN 1 ELSE 0 END) AS active,SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) AS pending FROM reader_subscriptions").first()
         ]);
         const check=integrity.results?.[0]?.quick_check||"unknown";
         return response({
@@ -370,6 +371,7 @@ export default {
           articles_total:articles?.total||0,articles_published:articles?.published||0,
           images:images?.n||0,videos:videos?.n||0,
           comments_total:comments?.total||0,comments_pending:comments?.pending||0,
+          readers_total:readers?.total||0,readers_active:readers?.active||0,readers_pending:readers?.pending||0,
           article_views:views?.n||0,top_articles:top.results||[],
           archive_integrity:check,checked_at:new Date().toISOString(),
           backup_note:"تأكد من إجراء تصدير دوري لقاعدة D1 والاحتفاظ بنسخة خارجية."
@@ -630,6 +632,14 @@ export default {
           ok: true,
           message: "تم استلام تعليقك، وسيظهر بعد مراجعة هيئة التحرير."
         }, 201, origin);
+      }
+
+      if(url.pathname==="/api/admin/readers"&&request.method==="GET"){
+        const editor=await requireEditor(request,env.DB);
+        if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
+        if(!isChief(editor))return response({error:"قائمة المشتركين من صلاحية رئيس التحرير فقط."},403,origin);
+        const rows=await env.DB.prepare("SELECT id,email,email_verified,newsletter_consent,status,created_at,verified_at,unsubscribed_at FROM reader_subscriptions ORDER BY created_at DESC LIMIT 200").all();
+        return response({readers:rows.results||[]},200,origin);
       }
 
       return response({ error: "المسار غير موجود" }, 404, origin);
