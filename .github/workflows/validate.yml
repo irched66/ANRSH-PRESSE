@@ -51,3 +51,5 @@ jobs:
           PY
       - name: Validate Worker JavaScript
         run: node --check worker.js
+      - name: Validate World Class magazine styling
+        run: python3 tests/validate-world-class-css.py
