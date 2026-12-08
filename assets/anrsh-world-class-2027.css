@@ -96,3 +96,13 @@ body.night .article-reading-page{background:rgba(5,13,20,.97)}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* Community notices: respectful memorials and joyful greetings */
+.anrsh-notice-section{scroll-margin-top:104px}
+.anrsh-notice-section .head h2{display:flex;align-items:center;gap:9px}
+#anrsh-memorials .head h2:before{content:"🕊️";font-size:.9em}
+#anrsh-congratulations .head h2:before{content:"🎉";font-size:.9em}
+#anrsh-memorials .article-card{border-top-color:#8b9298}
+#anrsh-congratulations .article-card{border-top-color:#d5a33b}
+.anrsh-notice-section .hint{padding:14px 16px;border:1px dashed var(--wc-line);border-radius:14px;background:rgba(255,255,255,.65)}
+body.night .anrsh-notice-section .hint{background:#1b2b24;border-color:#ffffff24}
