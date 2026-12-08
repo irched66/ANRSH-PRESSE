@@ -161,3 +161,6 @@ body.night .anrsh-robot-form,body.night .anrsh-robot-form textarea{background:#1
 
 .anrsh-robot-engine{display:block;margin-top:6px;color:#6a806f;font-size:10px;font-weight:700}
 body.night .anrsh-robot-engine{color:#b8d5c1}
+
+.anrsh-robot-engine-label{padding:8px 13px 3px;font-size:11px;color:#587267}.anrsh-robot-provider{margin:0 12px 9px;min-height:42px;padding:7px 10px;border:1px solid #cbd8d0;border-radius:10px;background:#fff;color:#18332f;font:13px Tahoma,Arial,sans-serif}
+body.night .anrsh-robot-engine-label{color:#b8d5c1}body.night .anrsh-robot-provider{background:#182b24;color:#fff;border-color:#526d5f}
