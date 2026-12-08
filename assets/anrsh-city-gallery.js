@@ -1,45 +1,77 @@
 (()=>{"use strict";
-const photos=[
-["./assets/FB_IMG_1796731508918.jpg","مشاهد من الجزائر","Vues d’Algérie","Scenes of Algeria"],
-["./assets/Gemini_Generated_Image_u5wea4u5wea4u5we.jpeg","جمال الطبيعة الجزائرية","Beauté de la nature algérienne","Algerian natural beauty"],
-["./assets/images%20(18).jpeg","ذاكرة المدن الجزائرية","Mémoire des villes algériennes","Memories of Algerian cities"],
-["./assets/president-portrait.svg","من ذاكرة الجمعية","Mémoire de l’association","Association memories"],
-["./assets/editor-allaoua.webp","من ذاكرة المجلة","Mémoire du magazine","Magazine memories"],
-["./assets/issue-01-cover.svg","العدد الأول من المجلة","Premier numéro du magazine","Magazine first issue"]
+const API="https://anrsh-presse-api.irched2521.workers.dev";
+const localPhotos=[
+ ["./assets/FB_IMG_1796731508918.jpg","مشاهد من الجزائر","Vues d’Algérie","Scenes of Algeria"],
+ ["./assets/Gemini_Generated_Image_u5wea4u5wea4u5we.jpeg","جمال الطبيعة الجزائرية","Beauté de la nature algérienne","Algerian natural beauty"],
+ ["./assets/images%20(18).jpeg","ذاكرة المدن الجزائرية","Mémoire des villes algériennes","Memories of Algerian cities"],
+ ["./assets/editor-allaoua.jpg","من أرشيف المجلة","Archives du magazine","Magazine archive"],
+ ["./assets/editor-allaoua.webp","من أرشيف المجلة","Archives du magazine","Magazine archive"],
+ ["./assets/president-portrait.svg","رئاسة الجمعية","Présidence de l’association","Association leadership"],
+ ["./assets/issue-01-cover.svg","غلاف العدد الأول","Couverture du premier numéro","First issue cover"]
 ];
+const words={
+ ar:{folder:"📁 بلادي الجزائر",sub:"أرض التاريخ والجمال",open:"فتح الألبوم",close:"إغلاق الألبوم",count:"صورة",loading:"جارٍ جمع صور المجلة…",empty:"لا توجد صور متاحة حالياً",photo:"صورة من المجلة",closeView:"إغلاق ✕",prev:"السابق",next:"التالي"},
+ fr:{folder:"📁 Mon pays, l’Algérie",sub:"Terre d’histoire et de beauté",open:"Ouvrir l’album",close:"Fermer l’album",count:"photo(s)",loading:"Chargement des photos…",empty:"Aucune photo disponible",photo:"Photo du magazine",closeView:"Fermer ✕",prev:"Précédent",next:"Suivant"},
+ en:{folder:"📁 My country, Algeria",sub:"A land of history and beauty",open:"Open album",close:"Close album",count:"photo(s)",loading:"Collecting magazine photos…",empty:"No photos available",photo:"Magazine photo",closeView:"Close ✕",prev:"Previous",next:"Next"}
+};
+const lang=()=>words[(document.documentElement.lang||"ar").slice(0,2)]||words.ar;
 function boot(){
- const section=document.getElementById("photo-gallery");
- const strip=section&&section.querySelector(".anrsh-history-strip");
- const grid=strip&&strip.querySelector(".anrsh-history-strip-photos");
- if(!section||!strip||!grid||grid.dataset.memoryMerged==="1")return;
- grid.dataset.memoryMerged="1";
- const title=strip.querySelector(".anrsh-history-strip-title");
- if(title)title.innerHTML='🇩🇿 ألبوم الجزائر <small>أرض التاريخ والجمال</small>';
- photos.forEach(([src,ar,fr,en])=>{
-  const b=document.createElement("button");b.type="button";b.className="anrsh-memory-merged-photo";
-  b.setAttribute("aria-label",ar);
-  const img=document.createElement("img");img.src=src;img.alt=ar;img.loading="lazy";img.decoding="async";
-  const cap=document.createElement("span");cap.dataset.ar=ar;cap.dataset.fr=fr;cap.dataset.en=en;cap.textContent=ar;
-  b.append(img,cap);b.addEventListener("click",()=>openPhoto(src,ar));grid.append(b);
- });
+ const section=document.getElementById("photo-gallery"),strip=section&&section.querySelector(".anrsh-history-strip"),grid=strip&&strip.querySelector(".anrsh-history-strip-photos");
+ if(!section||!strip||!grid||grid.dataset.allAlbum==="1")return;grid.dataset.allAlbum="1";
+ const title=strip.querySelector(".anrsh-history-strip-title");if(title)title.innerHTML='🇩🇿 <span data-album-folder></span> <small data-album-sub></small>';
+ const folder=document.createElement("button");folder.type="button";folder.className="anrsh-algeria-folder";folder.setAttribute("aria-expanded","false");
+ const gridLabel=document.createElement("div");gridLabel.className="anrsh-algeria-album-grid";gridLabel.hidden=true;
+ const status=document.createElement("p");status.className="anrsh-algeria-status";status.textContent=lang().loading;
+ strip.insertBefore(folder,grid);strip.insertBefore(status,grid);strip.insertBefore(gridLabel,grid);
+ // Keep the original six Algeria destination photos already present in the page.
+ const originals=[...grid.querySelectorAll("button")].map(b=>({src:b.querySelector("img")?.getAttribute("src"),title:b.getAttribute("aria-label")||b.querySelector("img")?.alt||lang().photo})).filter(x=>x.src);
+ const all=[],seen=new Set();
+ function add(src,title){if(!src||typeof src!=="string")return;const key=src.trim();if(!key||seen.has(key))return;seen.add(key);all.push({src:key,title:title||lang().photo});}
+ originals.forEach(x=>add(x.src,x.title));
+ localPhotos.forEach(x=>add(x[0],x[1]));
+ function render(){
+  const w=lang();folder.innerHTML='<span class="anrsh-folder-icon">🇩🇿</span><span><strong data-folder-name></strong><small data-folder-sub></small></span><span class="anrsh-folder-count">'+all.length+' '+w.count+'</span><span class="anrsh-folder-action" data-folder-action></span>';
+  folder.querySelector("[data-folder-name]").textContent=w.folder;folder.querySelector("[data-folder-sub]").textContent=w.sub;folder.querySelector("[data-folder-action]").textContent=folder.getAttribute("aria-expanded")==="true"?w.close:w.open;
+  if(title){title.querySelector("[data-album-folder]").textContent=w.folder.replace("📁 ","");title.querySelector("[data-album-sub]").textContent=w.sub;}
+  status.textContent=all.length?w.loading:w.empty;
+  grid.replaceChildren();
+  all.forEach((item,index)=>{const b=document.createElement("button");b.type="button";b.className="anrsh-memory-merged-photo";b.setAttribute("aria-label",item.title);const img=document.createElement("img");img.src=item.src;img.alt=item.title;img.loading="lazy";img.decoding="async";img.onerror=()=>{b.remove();};const cap=document.createElement("span");cap.textContent=item.title;b.append(img,cap);b.addEventListener("click",()=>openAlbumPhoto(index));grid.append(b);});
+  status.textContent=all.length?all.length+" "+w.count:w.empty;
+ }
+ function openAlbumPhoto(index){
+  let current=index;const old=document.getElementById("anrshMergedPhotoViewer");if(old)old.remove();
+  const overlay=document.createElement("div");overlay.id="anrshMergedPhotoViewer";overlay.style.cssText="position:fixed;inset:0;z-index:2147483600;background:#061812ed;display:grid;place-items:center;padding:14px";
+  const panel=document.createElement("div");panel.style.cssText="width:min(1000px,100%);max-height:94vh;display:flex;flex-direction:column;gap:10px;align-items:center";
+  const bar=document.createElement("div");bar.style.cssText="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px";
+  const cap=document.createElement("strong");cap.style.color="#fff";
+  const close=document.createElement("button");close.type="button";close.textContent=lang().closeView;close.style.cssText="padding:10px 14px;border:0;border-radius:8px;background:#f28c28;color:#17324d;font-weight:bold";close.onclick=()=>overlay.remove();
+  const img=document.createElement("img");img.style.cssText="max-width:100%;max-height:76vh;object-fit:contain;border-radius:10px";
+  const nav=document.createElement("div");nav.style.cssText="display:flex;gap:10px";
+  const prev=document.createElement("button"),next=document.createElement("button");for(const b of [prev,next])b.style.cssText="padding:9px 18px;border:0;border-radius:8px;background:#f2a34a;color:#17324d;font-weight:bold";prev.textContent=lang().prev;next.textContent=lang().next;
+  function show(){const x=all[current];img.src=x.src;img.alt=x.title;cap.textContent=(current+1)+" / "+all.length+" · "+x.title;}
+  prev.onclick=()=>{current=(current-1+all.length)%all.length;show();};next.onclick=()=>{current=(current+1)%all.length;show();};
+  nav.append(prev,next);bar.append(cap,close);panel.append(bar,img,nav);overlay.append(panel);overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove();});document.body.append(overlay);show();
+ }
+ folder.addEventListener("click",()=>{const open=folder.getAttribute("aria-expanded")!=="true";folder.setAttribute("aria-expanded",String(open));grid.hidden=!open;status.hidden=!open;folder.querySelector("[data-folder-action]").textContent=open?lang().close:lang().open;});
  const style=document.createElement("style");style.textContent=
+ "#photo-gallery .anrsh-algeria-folder{width:100%;display:flex;align-items:center;gap:12px;text-align:start;padding:14px 16px;margin:10px 0;border:1px solid #d5b66f;border-radius:14px;background:linear-gradient(120deg,#123d32,#1d5360);color:#fff;cursor:pointer;box-shadow:0 5px 18px #17392c22}"+
+ "#photo-gallery .anrsh-folder-icon{font-size:28px}#photo-gallery .anrsh-folder-count{margin-inline-start:auto;color:#ffe0a4;font-size:12px;white-space:nowrap}"+
+ "#photo-gallery .anrsh-folder-action{padding:7px 11px;border-radius:8px;background:#f2a34a;color:#17324d;font-weight:800;font-size:12px;white-space:nowrap}"+
+ "#photo-gallery .anrsh-algeria-folder strong,#photo-gallery .anrsh-algeria-folder small{display:block}#photo-gallery .anrsh-algeria-folder small{font-size:11px;color:#e4eadf}"+
+ "#photo-gallery .anrsh-algeria-status{color:var(--muted);font-size:12px;margin:6px 2px}"+
  "#photo-gallery .anrsh-history-strip-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}"+
  "#photo-gallery .anrsh-history-strip-photos button{display:block;min-width:0;width:100%;padding:0;border:1px solid #d8c99e;border-radius:10px;overflow:hidden;background:#fff;cursor:pointer;text-align:center}"+
- "#photo-gallery .anrsh-history-strip-photos button img{display:block;width:100%;height:112px;object-fit:cover}"+
- "#photo-gallery .anrsh-history-strip-photos button span{display:block;padding:7px;font-weight:700;font-size:12px;color:#17324d}";
+ "#photo-gallery .anrsh-history-strip-photos button img{display:block;width:100%;height:135px;object-fit:cover}"+
+ "#photo-gallery .anrsh-history-strip-photos button span{display:block;padding:7px;font-weight:700;font-size:12px;color:#17324d}"+
+ "@media(max-width:600px){#photo-gallery .anrsh-folder-count{display:none}#photo-gallery .anrsh-history-strip-photos{grid-template-columns:repeat(2,minmax(0,1fr))}}";
  document.head.append(style);
- function sync(){const lang=(document.documentElement.lang||"ar").slice(0,2);grid.querySelectorAll("span[data-ar]").forEach(x=>x.textContent=x.dataset[lang]||x.dataset.ar);}
- new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});sync();
-}
-function openPhoto(src,alt){
- let old=document.getElementById("anrshMergedPhotoViewer");if(old)old.remove();
- const overlay=document.createElement("div");overlay.id="anrshMergedPhotoViewer";
- overlay.style.cssText="position:fixed;inset:0;z-index:10050;background:#061812ed;display:grid;place-items:center;padding:16px";
- const panel=document.createElement("div");panel.style.cssText="width:min(900px,100%);max-height:92vh;display:flex;flex-direction:column;gap:10px;align-items:center";
- const close=document.createElement("button");close.type="button";close.textContent="إغلاق ✕";close.style.cssText="align-self:flex-end;padding:10px 16px;border:0;border-radius:8px;background:#f28c28;color:#17324d;font-weight:bold";close.onclick=()=>overlay.remove();
- const img=document.createElement("img");img.src=src;img.alt=alt;img.style.cssText="max-width:100%;max-height:78vh;object-fit:contain;border-radius:10px";
- const cap=document.createElement("strong");cap.textContent=alt;cap.style.color="#fff";
- panel.append(close,img,cap);overlay.append(panel);overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove()});document.body.append(overlay);
+ folder.setAttribute("aria-expanded","false");grid.hidden=true;status.hidden=true;render();
+ // Include every image attached to a published article, including images stored in the magazine API.
+ fetch(API+"/api/articles?lang="+encodeURIComponent(document.documentElement.lang||"ar"),{headers:{"Accept":"application/json"}})
+  .then(r=>{if(!r.ok)throw new Error("articles "+r.status);return r.json();})
+  .then(data=>{(data.articles||[]).forEach(a=>{const name=a.title_ar||a.title||lang().photo;let images=a.images;if(typeof images==="string"){try{images=JSON.parse(images)}catch(_){images=[];}}if(!Array.isArray(images))images=images?[images]:[];images.forEach(p=>add(typeof p==="string"?p:(p.url||p.src||p.image_url||p.image||p.path),p.alt||p.caption||p.title||name));if(a.image_url||a.image)add(a.image_url||a.image,name);});render();})
+  .catch(()=>{status.textContent=all.length?all.length+" "+lang().count:lang().empty;});
+ new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
 })();
