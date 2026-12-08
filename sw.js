@@ -1,45 +1,71 @@
-/* ANRSH PRESSE — network-first service worker
-   Always prefer the currently published magazine files; use cache only as an offline fallback. */
-const CACHE_NAME = "anrsh-presse-v30";
+/* ANRSH PRESSE — resilient offline shell and public-content cache.
+   Never caches editor/admin endpoints, private messages, or POST requests. */
+const CACHE_NAME = "anrsh-presse-v31";
+const SHELL = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./icon.svg",
+  "./assets/anrsh-logo.svg"
+];
+const PUBLIC_API = new Set(["/api/articles", "/api/breaking-news", "/api/videos", "/api/ads"]);
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(self.skipWaiting());
-});
-
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(
-        keys.filter((key) => key.startsWith("anrsh-presse-") && key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      ))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener("fetch", (event) => {
-  const request = event.request;
-  if (request.method !== "GET") return;
-
-  const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
-
-  event.respondWith((async () => {
-    try {
-      const response = await fetch(request);
-      if (response && response.ok && response.type === "basic") {
-        const cache = await caches.open(CACHE_NAME);
-        cache.put(request, response.clone()).catch(() => {});
-      }
-      return response;
-    } catch (error) {
-      const cached = await caches.match(request);
-      if (cached) return cached;
-      if (request.mode === "navigate") {
-        const page = await caches.match("./index.html");
-        if (page) return page;
-      }
-      return Response.error();
-    }
+self.addEventListener("install", event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await Promise.allSettled(SHELL.map(async path => {
+      const response = await fetch(path, {cache:"reload"});
+      if (response && response.ok) await cache.put(path, response);
+    }));
+    await self.skipWaiting();
   })());
+});
+
+self.addEventListener("activate", event => {
+  // Keep older ANRSH caches as a safety net; do not purge a reader's offline copy.
+  event.waitUntil(self.clients.claim());
+});
+
+async function networkFirst(request, cacheKey=request) {
+  const cache=await caches.open(CACHE_NAME);
+  try {
+    const response=await fetch(request);
+    if(response && response.ok && response.type!=="opaque") cache.put(cacheKey,response.clone()).catch(()=>{});
+    return response;
+  } catch (_) {
+    const cached=await caches.match(cacheKey);
+    if(cached)return cached;
+    throw _;
+  }
+}
+
+async function cacheFirst(request) {
+  const cached=await caches.match(request);
+  if(cached)return cached;
+  return networkFirst(request);
+}
+
+self.addEventListener("fetch", event => {
+  const request=event.request;
+  if(request.method!=="GET")return;
+  const url=new URL(request.url);
+  if(url.origin!==self.location.origin)return;
+
+  if(url.pathname.startsWith("/api/")) {
+    if(!PUBLIC_API.has(url.pathname))return;
+    event.respondWith(networkFirst(request));
+    return;
+  }
+
+  if(request.mode==="navigate") {
+    event.respondWith((async()=>{
+      try { return await networkFirst(request, "./index.html"); }
+      catch (_) { return (await caches.match("./index.html")) || Response.error(); }
+    })());
+    return;
+  }
+
+  if(url.pathname.includes("/assets/") || url.pathname.endsWith(".css") || url.pathname.endsWith(".js") || url.pathname.endsWith(".svg") || url.pathname.endsWith(".webmanifest")) {
+    event.respondWith(cacheFirst(request));
+  }
 });
