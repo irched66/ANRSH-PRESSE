@@ -46,3 +46,24 @@ for label, pattern in required_notice_features.items():
 
 print("PASS: responsive, accessibility, gallery and reading styles present")
 print("PASS: memorial and congratulations sections, categories and image upload are wired")
+
+robot_features = {
+    "draggable reader robot": r'function ensureANRSHRobot\\(',
+    "AI chat endpoint wiring": r'/api/ai/ask',
+    "touch and pointer movement": r'addEventListener\\("pointermove"',
+    "honest unavailable response": r'لم أُنشئ إجابة تخمينية',
+}
+for label, pattern in robot_features.items():
+    if not re.search(pattern, html):
+        sys.exit("FAIL: missing " + label)
+
+worker = (root / "worker.js").read_text(encoding="utf-8")
+for provider in ['provider:"ChatGPT"', 'provider:"Claude"', 'provider:"Gemini"']:
+    if provider not in worker:
+        sys.exit("FAIL: missing AI provider identification: " + provider)
+
+if "world-class-2027-preview.anrsh-presse.pages.dev" not in worker:
+    sys.exit("FAIL: preview origin is not permitted by the Worker CORS allowlist")
+
+print("PASS: draggable reader robot, safe fallback, three AI providers and preview CORS are wired")
+
