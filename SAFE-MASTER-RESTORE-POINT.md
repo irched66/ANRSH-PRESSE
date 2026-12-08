@@ -34,3 +34,12 @@ The D1 SQL export contains database schema and records, including content metada
 3. Restore external media objects from their separate storage backup and verify object URLs.
 4. Point a preview Worker/site to the recovered database and storage.
 5. Verify articles, image galleries, videos, and links before any production switch.
+
+
+## External media inventory
+- Supabase project: `ANRSH-PRESSE-Storage` (`ylhhswxubzzrcmgmunfu`).
+- Bucket: `anrsh-presse-videos`.
+- Verified inventory: 11 MP4 objects, total 70,601,577 bytes.
+- The D1 database contains 78 embedded WebP article images (base64 data in `article_images.image_url`); these are included in the D1 SQL export.
+- Full video object names, sizes, timestamps, and direct download URLs are recorded in `BACKUP-MEDIA-MANIFEST-2026-12-08.md`.
+- Important: the video binaries are still in Supabase Storage; the manifest is not a second binary copy. An independent off-provider copy requires downloading the 11 files and verifying their sizes. Do not delete the originals.
