@@ -1,6 +1,6 @@
 /* ANRSH AI — stable multilingual assistant, 2026-12-08 */
 (()=>{"use strict";
-if(window.__ANRSH_AI_STABLE_20261208__)return;
+if(window.__ANRSH_AI_STABLE_20261208_V2__)return;
 window.__ANRSH_AI_STABLE_20261208__=true;
 const API="https://anrsh-presse-api.irched2521.workers.dev/api/ai/ask";
 const $=id=>document.getElementById(id);
@@ -20,71 +20,18 @@ function init(){
  if(robot){
   const fresh=robot.cloneNode(true);fresh.id="anrshAssistantDraggable";fresh.type="button";
   fresh.removeAttribute("style");fresh.dataset.livingReady="1";fresh.setAttribute("aria-label","افتح مساعد ANRSH الذكي");
-  fresh.innerHTML='<span class="anrsh-ask-bubble">🤖 ANRSH AI</span><img src="./assets/anrsh-assistant.svg?v=20261208-4" alt="روبوت ANRSH">';
+  fresh.innerHTML='<span class="anrsh-ask-bubble">🤖 ANRSH AI</span><img src="./assets/anrsh-assistant.svg?v=20261208-8" alt="روبوت ANRSH">';
   robot.replaceWith(fresh);robot=fresh;
-  // Dock the assistant beside the rotating city photos instead of covering the page.
-  const dock=()=>{
-   const heading=document.querySelector("#anrsh-city-gallery .anrsh-city-heading");
-   if(!heading||!robot.isConnected)return false;
-   heading.appendChild(robot);robot.classList.add("anrsh-ai-docked");robot.style.transform="none";return true;
-  };
-  if(!dock()){
-   const observer=new MutationObserver(()=>{if(dock())observer.disconnect();});
-   observer.observe(document.body,{childList:true,subtree:true});
-  }
-  // One reliable pointer-drag handler for touch and mouse.
-  let activePointer=null,grabX=0,grabY=0,originX=0,originY=0,moved=false,suppressClick=false;
-  const storageKey="anrsh_ai_robot_position_v2";
-  try{
-   const saved=JSON.parse(localStorage.getItem(storageKey)||"null");
-   if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)){
-    robot.classList.remove("anrsh-ai-docked");
-    robot.classList.add("is-dragging");
-    robot.style.left=Math.max(0,Math.min(innerWidth-70,saved.x))+"px";
-    robot.style.top=Math.max(0,Math.min(innerHeight-70,saved.y))+"px";
-    robot.style.right="auto";robot.style.bottom="auto";
-   }
-  }catch(_){}
-  robot.addEventListener("pointerdown",e=>{
-   if(e.pointerType==="mouse"&&e.button!==0)return;
-   const r=robot.getBoundingClientRect();
-   activePointer=e.pointerId;grabX=e.clientX-r.left;grabY=e.clientY-r.top;
-   originX=e.clientX;originY=e.clientY;moved=false;
-   try{robot.setPointerCapture(e.pointerId)}catch(_){}
-   e.preventDefault();
-  });
-  robot.addEventListener("pointermove",e=>{
-   if(activePointer!==e.pointerId)return;
-   if(Math.abs(e.clientX-originX)+Math.abs(e.clientY-originY)>7)moved=true;
-   if(!moved)return;
-   robot.classList.remove("anrsh-ai-docked");
-   robot.classList.add("is-dragging");
-   const x=Math.max(4,Math.min(innerWidth-robot.offsetWidth-4,e.clientX-grabX));
-   const y=Math.max(4,Math.min(innerHeight-robot.offsetHeight-4,e.clientY-grabY));
-   robot.style.left=x+"px";robot.style.top=y+"px";
-   robot.style.right="auto";robot.style.bottom="auto";robot.style.transform="none";
-   e.preventDefault();
-  });
-  const finishDrag=e=>{
-   if(activePointer===null||(e&&e.pointerId!==undefined&&e.pointerId!==activePointer))return;
-   if(moved){
-    const r=robot.getBoundingClientRect();
-    try{localStorage.setItem(storageKey,JSON.stringify({x:r.left,y:r.top}));}catch(_){}
-    suppressClick=true;setTimeout(()=>{suppressClick=false;},450);
-   }else if(!robot.classList.contains("is-dragging")){
-    robot.classList.add("anrsh-ai-docked");
-   }
-   activePointer=null;
-  };
-  robot.addEventListener("pointerup",finishDrag);
-  robot.addEventListener("pointercancel",finishDrag);
-  robot.addEventListener("lostpointercapture",finishDrag);
-  robot.addEventListener("click",e=>{
-   e.preventDefault();
-   if(suppressClick){suppressClick=false;return;}
-   panel.classList.add("open");input.focus();
-  });
- }
+  const dock=()=>{const h=document.querySelector("#anrsh-city-gallery .anrsh-city-heading");if(!h||!robot.isConnected)return false;h.appendChild(robot);robot.classList.add("anrsh-ai-docked");return true;};
+  if(!dock()){const mo=new MutationObserver(()=>{if(dock())mo.disconnect();});mo.observe(document.body,{childList:true,subtree:true});}
+  const key="anrsh_ai_robot_position_v3";let saved=null;try{saved=JSON.parse(localStorage.getItem(key)||"null");}catch(_){}
+  if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)){robot.classList.remove("anrsh-ai-docked");robot.classList.add("is-dragging");robot.style.left=Math.max(4,Math.min(innerWidth-90,saved.x))+"px";robot.style.top=Math.max(4,Math.min(innerHeight-90,saved.y))+"px";}
+  let active=null,sx=0,sy=0,gx=0,gy=0,moved=false,suppress=false;
+  robot.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;const r=robot.getBoundingClientRect();active=e.pointerId;sx=e.clientX;sy=e.clientY;gx=e.clientX-r.left;gy=e.clientY-r.top;moved=false;e.preventDefault();});
+  document.addEventListener("pointermove",e=>{if(active!==e.pointerId)return;if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>6)moved=true;if(!moved)return;robot.classList.remove("anrsh-ai-docked");robot.classList.add("is-dragging");robot.style.left=Math.max(4,Math.min(innerWidth-robot.offsetWidth-4,e.clientX-gx))+"px";robot.style.top=Math.max(4,Math.min(innerHeight-robot.offsetHeight-4,e.clientY-gy))+"px";robot.style.right="auto";robot.style.bottom="auto";e.preventDefault();},{passive:false});
+  const finish=e=>{if(active===null||(e&&e.pointerId!==undefined&&e.pointerId!==active))return;const dragged=moved;active=null;if(dragged){const r=robot.getBoundingClientRect();try{localStorage.setItem(key,JSON.stringify({x:r.left,y:r.top}));}catch(_){}suppress=true;setTimeout(()=>suppress=false,550);}else if(!robot.classList.contains("is-dragging")){panel.classList.add("open");input.focus();}};
+  document.addEventListener("pointerup",finish);document.addEventListener("pointercancel",finish);
+  robot.addEventListener("click",e=>{e.preventDefault();if(suppress){suppress=false;return;}panel.classList.add("open");input.focus();});
  // Build one accessible form and keep the existing quick-question buttons.
  let form=$("anrshAiLiveForm");
  if(!form){form=document.createElement("form");form.id="anrshAiLiveForm";form.noValidate=true;input.insertAdjacentElement("beforebegin",form);form.appendChild(input);}
