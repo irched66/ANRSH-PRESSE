@@ -1958,29 +1958,9 @@ const form=document.getElementById("anrsh-google-search");if(form)form.addEventL
 
 
 
-<!-- ANRSH HONESTY PATCH: hide inactive assistant until verified AI service is live -->
-<style id="anrsh-inactive-assistant-hidden">
-  .anrsh-assistant-ticker,
-  #anrshAssistantOpen,
-  #anrshAssistantPanel,
-  #anrshAssistantDraggable {
-    display: none !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-  }
-</style>
-<style id="anrsh-disable-all-inactive-assistants">#anrsh-companion,.anrsh-archive-finder,.anrsh-assistant-ticker,#anrshAssistantOpen,#anrshAssistantPanel,#anrshAssistantDraggable{display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
 
-<!-- ANRSH FINAL ROBOT REMOVAL: keep assistant widgets out of the public magazine -->
-<style id="anrsh-remove-all-assistant-widgets">
-.anrsh-assistant-ticker,#anrshAssistantOpen,#anrshAssistantPanel,#anrshAssistantDraggable,#anrsh-robot-float,#anrsh-companion,.anrsh-archive-finder{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
-</style>
-<script id="anrsh-remove-all-assistant-widgets-script">
-(()=>{"use strict";
-const selectors=".anrsh-assistant-ticker,#anrshAssistantOpen,#anrshAssistantPanel,#anrshAssistantDraggable,#anrsh-robot-float,#anrsh-companion,.anrsh-archive-finder";
-const remove=()=>document.querySelectorAll(selectors).forEach(el=>el.remove());
-remove();
-if(document.body){const observer=new MutationObserver(remove);observer.observe(document.body,{childList:true,subtree:true});}
-})();
-</script>
+<!-- ANRSH AI + INTRO ACTIVATION -->
+<link rel="stylesheet" href="./assets/anrsh-ai-live.css?v=20261208-1">
+<script src="./assets/anrsh-ai-live.js?v=20261208-1" defer></script>
+<script src="./assets/anrsh-intro.js?v=20261208-1" defer></script>
 </body></html>
