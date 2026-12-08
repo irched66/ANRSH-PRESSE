@@ -58,3 +58,9 @@
  #anrsh-city-gallery .anrsh-city-grid figure{aspect-ratio:2.05/1!important;border-radius:9px!important}
  #anrsh-city-gallery .anrsh-city-grid figure figcaption{font-size:9px!important;padding:3px 5px!important}
 }
+
+/* Dragged robot becomes a free floating control, not clipped by the photo ribbon. */
+#anrshAssistantDraggable.is-dragging{position:fixed!important;inset:auto!important;z-index:2147483000!important;display:flex!important;align-items:center!important;gap:7px!important;width:max-content!important;max-width:calc(100vw - 12px)!important;padding:6px 9px!important;border:2px solid #d5b66f!important;border-radius:20px!important;background:linear-gradient(145deg,#fffdf7,#eaf3f8)!important;box-shadow:0 8px 24px #071b2d55!important;touch-action:none!important;cursor:grabbing!important;animation:none!important;will-change:left,top!important}
+#anrshAssistantDraggable.is-dragging img{width:58px!important;height:58px!important;pointer-events:none!important}
+#anrshAssistantDraggable.is-dragging .anrsh-ask-bubble{pointer-events:none!important}
+@media(max-width:600px){#anrshAssistantDraggable.is-dragging img{width:52px!important;height:52px!important}}
