@@ -53,6 +53,15 @@ async function tableColumns(db, table) {
   return new Set((rows.results || []).map(row => row.name));
 }
 
+async function ensureArticleViewsTable(db) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS article_views (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    article_id INTEGER NOT NULL,
+    viewed_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`).run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_article_views_article_date ON article_views(article_id, viewed_at)").run();
+}
+
 async function ensureVideoTable(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS uploaded_videos (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -337,6 +346,35 @@ export default {
         return response({ok:true},200,origin);
       }
 
+      if(url.pathname==="/api/admin/overview"&&request.method==="GET"){
+        const editor=await requireEditor(request,env.DB);
+        if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
+        if(!isChief(editor))return response({error:"لوحة الإحصائيات من صلاحية رئيس التحرير فقط."},403,origin);
+        await ensureVideoTable(env.DB);
+        await ensureArticleViewsTable(env.DB);
+        const day=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Algiers",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+        const [visitors,visitorsToday,articles,images,videos,comments,views,top,integrity]=await Promise.all([
+          env.DB.prepare("SELECT COUNT(DISTINCT visitor_hash) AS n FROM visits").first(),
+          env.DB.prepare("SELECT COUNT(*) AS n FROM visits WHERE visit_date=?").bind(day).first(),
+          env.DB.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN status='published' THEN 1 ELSE 0 END) AS published FROM articles").first(),
+          env.DB.prepare("SELECT COUNT(*) AS n FROM article_images").first(),
+          env.DB.prepare("SELECT COUNT(*) AS n FROM uploaded_videos").first(),
+          env.DB.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) AS pending FROM comments").first(),
+          env.DB.prepare("SELECT COUNT(*) AS n FROM article_views").first(),
+          env.DB.prepare("SELECT a.id,a.title_ar,COUNT(v.id) AS views FROM article_views v JOIN articles a ON a.id=v.article_id WHERE a.status='published' GROUP BY a.id,a.title_ar ORDER BY views DESC,a.id DESC LIMIT 8").all(),
+          env.DB.prepare("PRAGMA quick_check").all()
+        ]);
+        const check=integrity.results?.[0]?.quick_check||"unknown";
+        return response({
+          visitors:visitors?.n||0,visitors_today:visitorsToday?.n||0,
+          articles_total:articles?.total||0,articles_published:articles?.published||0,
+          images:images?.n||0,videos:videos?.n||0,
+          comments_total:comments?.total||0,comments_pending:comments?.pending||0,
+          article_views:views?.n||0,top_articles:top.results||[],
+          archive_integrity:check,checked_at:new Date().toISOString(),
+          backup_note:"تأكد من إجراء تصدير دوري لقاعدة D1 والاحتفاظ بنسخة خارجية."
+        },200,origin);
+      }
       if(url.pathname==="/api/admin/videos"&&request.method==="GET"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         await ensureVideoTable(env.DB);
@@ -517,6 +555,16 @@ export default {
         const rows=await env.DB.prepare("SELECT id,title_ar,title_fr,title_en,body_ar,body_fr,body_en,image_url,phone,link,starts_at,ends_at,created_at FROM advertisements WHERE is_active=1 AND (starts_at IS NULL OR starts_at='' OR date(starts_at)<=date('now')) AND (ends_at IS NULL OR ends_at='' OR date(ends_at)>=date('now')) ORDER BY created_at DESC LIMIT 30").all();
         const ads=(rows.results||[]).map(a=>{let images=[];try{const parsed=JSON.parse(a.image_url||"");images=Array.isArray(parsed)?parsed:[];}catch(_){}if(!images.length&&a.image_url)images=[a.image_url];return {...a,images,image_url:images[0]||"",title:a["title_"+language]||a.title_ar,body:a["body_"+language]||a.body_ar};});
         return response({ads,language},200,origin);
+      }
+
+      if(url.pathname==="/api/article-view"&&request.method==="POST"){
+        const payload=await jsonBody(request),articleId=Number(payload?.articleId);
+        if(!Number.isSafeInteger(articleId)||articleId<1)return response({error:"معرّف المقال غير صالح."},400,origin);
+        const article=await env.DB.prepare("SELECT id FROM articles WHERE id=? AND status='published'").bind(articleId).first();
+        if(!article)return response({error:"المقال غير متاح."},404,origin);
+        await ensureArticleViewsTable(env.DB);
+        await env.DB.prepare("INSERT INTO article_views(article_id) VALUES(?)").bind(articleId).run();
+        return response({ok:true},201,origin);
       }
 
       if (url.pathname === "/api/articles" && request.method === "GET") {
