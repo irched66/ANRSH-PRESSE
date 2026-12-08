@@ -220,7 +220,7 @@ export default {
         const requested = clean(payload?.language, 2).toLowerCase();
         const language = ["ar","fr","en"].includes(requested) ? requested : "ar";
         const requestedProvider = clean(payload?.provider, 20).toLowerCase();
-        const selectedProvider = ["chatgpt","openai","claude","gemini"].includes(requestedProvider) ? (requestedProvider === "openai" ? "chatgpt" : requestedProvider) : "auto";
+        const selectedProvider = ["workersai","chatgpt","openai","claude","gemini"].includes(requestedProvider) ? (requestedProvider === "openai" ? "chatgpt" : requestedProvider) : "auto";
         if (question.length < 2) return response({error: language==="fr"?"Veuillez saisir une question.":language==="en"?"Please enter a question.":"يرجى كتابة السؤال."},400,origin);
         const words = question.toLocaleLowerCase().split(/[\s،؛,.!?؟]+/).filter(x=>x.length>2).slice(0,12);
         let articles = [];
@@ -288,7 +288,7 @@ export default {
           return extractText(await r.json());
         }) : "";
         if(geminiAnswer) return response({ok:true,provider:"gemini",answer:geminiAnswer,language,sources:relevant.map(a=>a.title).filter(Boolean)},200,origin);
-        const fallbackAnswer = selectedProvider === "auto" && env.AI && typeof env.AI.run==="function" ? await tryProvider("Cloudflare",async()=>{
+        const fallbackAnswer = (selectedProvider === "auto" || selectedProvider === "workersai") && env.AI && typeof env.AI.run==="function" ? await tryProvider("Cloudflare",async()=>{
           const result=await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast",{messages,max_tokens:900,temperature:0.25});
           return extractText(result);
         }) : "";
