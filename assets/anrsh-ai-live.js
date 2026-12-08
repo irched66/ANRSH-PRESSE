@@ -32,29 +32,53 @@ function init(){
    const observer=new MutationObserver(()=>{if(dock())observer.disconnect();});
    observer.observe(document.body,{childList:true,subtree:true});
   }
-  // Allow finger/mouse dragging while docked in the top photo ribbon.
-  let startX=0,startY=0,offsetX=0,offsetY=0,activePointer=null,dragged=false,suppressClick=false;
-  robot.style.touchAction="none";
+  // One reliable pointer-drag handler for touch and mouse.
+  let activePointer=null,grabX=0,grabY=0,originX=0,originY=0,moved=false,suppressClick=false;
+  const storageKey="anrsh_ai_robot_position_v2";
+  try{
+   const saved=JSON.parse(localStorage.getItem(storageKey)||"null");
+   if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)){
+    robot.classList.remove("anrsh-ai-docked");
+    robot.classList.add("is-dragging");
+    robot.style.left=Math.max(0,Math.min(innerWidth-70,saved.x))+"px";
+    robot.style.top=Math.max(0,Math.min(innerHeight-70,saved.y))+"px";
+    robot.style.right="auto";robot.style.bottom="auto";
+   }
+  }catch(_){}
   robot.addEventListener("pointerdown",e=>{
    if(e.pointerType==="mouse"&&e.button!==0)return;
-   activePointer=e.pointerId;startX=e.clientX-offsetX;startY=e.clientY-offsetY;dragged=false;
+   const r=robot.getBoundingClientRect();
+   activePointer=e.pointerId;grabX=e.clientX-r.left;grabY=e.clientY-r.top;
+   originX=e.clientX;originY=e.clientY;moved=false;
    try{robot.setPointerCapture(e.pointerId)}catch(_){}
    e.preventDefault();
   });
   robot.addEventListener("pointermove",e=>{
    if(activePointer!==e.pointerId)return;
-   const x=e.clientX-startX,y=e.clientY-startY;
-   if(Math.abs(x-offsetX)+Math.abs(y-offsetY)>6)dragged=true;
-   if(dragged){offsetX=x;offsetY=y;robot.style.transform="translate3d("+offsetX+"px,"+offsetY+"px,0)";e.preventDefault();}
+   if(Math.abs(e.clientX-originX)+Math.abs(e.clientY-originY)>7)moved=true;
+   if(!moved)return;
+   robot.classList.remove("anrsh-ai-docked");
+   robot.classList.add("is-dragging");
+   const x=Math.max(4,Math.min(innerWidth-robot.offsetWidth-4,e.clientX-grabX));
+   const y=Math.max(4,Math.min(innerHeight-robot.offsetHeight-4,e.clientY-grabY));
+   robot.style.left=x+"px";robot.style.top=y+"px";
+   robot.style.right="auto";robot.style.bottom="auto";robot.style.transform="none";
+   e.preventDefault();
   });
-  const endDrag=e=>{
+  const finishDrag=e=>{
    if(activePointer===null||(e&&e.pointerId!==undefined&&e.pointerId!==activePointer))return;
-   if(dragged)suppressClick=true;
+   if(moved){
+    const r=robot.getBoundingClientRect();
+    try{localStorage.setItem(storageKey,JSON.stringify({x:r.left,y:r.top}));}catch(_){}
+    suppressClick=true;setTimeout(()=>{suppressClick=false;},450);
+   }else if(!robot.classList.contains("is-dragging")){
+    robot.classList.add("anrsh-ai-docked");
+   }
    activePointer=null;
   };
-  robot.addEventListener("pointerup",endDrag);
-  robot.addEventListener("pointercancel",endDrag);
-  robot.addEventListener("lostpointercapture",endDrag);
+  robot.addEventListener("pointerup",finishDrag);
+  robot.addEventListener("pointercancel",finishDrag);
+  robot.addEventListener("lostpointercapture",finishDrag);
   robot.addEventListener("click",e=>{
    e.preventDefault();
    if(suppressClick){suppressClick=false;return;}
