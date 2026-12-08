@@ -22,14 +22,17 @@ function init(){
   fresh.removeAttribute("style");fresh.dataset.livingReady="1";fresh.setAttribute("aria-label","افتح مساعد ANRSH الذكي");
   fresh.innerHTML='<span class="anrsh-ask-bubble">🤖 ANRSH AI</span><img src="./assets/anrsh-assistant.svg?v=20261208-3" alt="روبوت ANRSH">';
   robot.replaceWith(fresh);robot=fresh;
-  let sx=0,sy=0,ox=0,oy=0,pointer=null,moved=false;
-  try{const p=JSON.parse(localStorage.getItem("anrsh_robot_position_v3")||"null");if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y)){ox=p.x;oy=p.y;}}catch(_){}
-  const paint=()=>{robot.style.transform="translate3d("+ox+"px,"+oy+"px,0)";};paint();
-  robot.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;pointer=e.pointerId;sx=e.clientX-ox;sy=e.clientY-oy;moved=false;try{robot.setPointerCapture(pointer)}catch(_){}});
-  robot.addEventListener("pointermove",e=>{if(pointer!==e.pointerId)return;const x=e.clientX-sx,y=e.clientY-sy;if(Math.abs(x-ox)+Math.abs(y-oy)>8)moved=true;if(moved){ox=x;oy=y;paint();e.preventDefault();}});
-  const finish=e=>{if(pointer===null||(e&&e.pointerId!==undefined&&e.pointerId!==pointer))return;if(moved)try{localStorage.setItem("anrsh_robot_position_v3",JSON.stringify({x:ox,y:oy}));}catch(_){}pointer=null;};
-  robot.addEventListener("pointerup",finish);robot.addEventListener("pointercancel",finish);
-  robot.addEventListener("click",e=>{if(moved){e.preventDefault();e.stopImmediatePropagation();moved=false;return;}panel.classList.add("open");input.focus();});
+  // Dock the assistant beside the rotating city photos instead of covering the page.
+  const dock=()=>{
+   const heading=document.querySelector("#anrsh-city-gallery .anrsh-city-heading");
+   if(!heading||!robot.isConnected)return false;
+   heading.appendChild(robot);robot.classList.add("anrsh-ai-docked");robot.style.transform="none";return true;
+  };
+  if(!dock()){
+   const observer=new MutationObserver(()=>{if(dock())observer.disconnect();});
+   observer.observe(document.body,{childList:true,subtree:true});
+  }
+  robot.addEventListener("click",e=>{e.preventDefault();panel.classList.add("open");input.focus();});
  }
  // Build one accessible form and keep the existing quick-question buttons.
  let form=$("anrshAiLiveForm");
