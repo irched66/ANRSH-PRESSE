@@ -100,7 +100,7 @@ function boot(){
  "#anrsh-69-wilayas .anrsh-history-strip-photos button span{display:block;padding:7px;font-weight:700;font-size:12px;color:#17324d}"+
  "@media(max-width:600px){#anrsh-69-wilayas .anrsh-algeria-topline{gap:7px}#anrsh-69-wilayas .anrsh-algeria-cinema{flex-basis:112px;height:88px}#anrsh-69-wilayas .anrsh-algeria-folder{gap:6px;padding:9px 8px}#anrsh-69-wilayas .anrsh-folder-icon{font-size:21px}#anrsh-69-wilayas .anrsh-folder-count{display:none}#anrsh-69-wilayas .anrsh-folder-action{padding:5px 7px;font-size:10px}#anrsh-69-wilayas .anrsh-history-strip-photos{grid-template-columns:repeat(2,minmax(0,1fr))}}";
  document.head.append(style);
- folder.setAttribute("aria-expanded","true");grid.hidden=false;status.hidden=false;render();startCinema();
+ folder.setAttribute("aria-expanded","false");grid.hidden=true;status.hidden=true;render();startCinema();
  // Include every image attached to a published article, including images stored in the magazine API.
  fetch(API+"/api/articles?lang="+encodeURIComponent(document.documentElement.lang||"ar"),{headers:{"Accept":"application/json"}})
   .then(r=>{if(!r.ok)throw new Error("articles "+r.status);return r.json();})
