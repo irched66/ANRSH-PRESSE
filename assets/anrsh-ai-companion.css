@@ -1,0 +1,27 @@
+/* ANRSH Magazine AI companion — isolated preview */
+#anrshAiCompanion{position:fixed;right:16px;bottom:16px;z-index:2147482000;font-family:Tahoma,Arial,sans-serif;direction:rtl}
+#anrshAiRobot{display:flex;align-items:center;gap:9px;min-height:72px;padding:7px 12px;border:2px solid #f2a34a;border-radius:28px;background:linear-gradient(145deg,#fffdf7,#eaf3f8);box-shadow:0 8px 26px #071b2d55;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;animation:anrshAiFloat 2.8s ease-in-out infinite}
+#anrshAiRobot img{width:72px;height:72px;object-fit:contain;pointer-events:none}
+#anrshAiRobot span{background:#17324d;color:#fff;border:1px solid #f2a34a;border-radius:20px;padding:8px 12px;font-weight:900;white-space:nowrap;pointer-events:none}
+#anrshAiRobot.dragging{cursor:grabbing;animation:none}
+#anrshAiPanel{position:fixed;right:14px;bottom:105px;z-index:2147481999;width:min(390px,calc(100vw - 24px));height:min(590px,calc(100dvh - 135px));display:none;grid-template-rows:auto auto 1fr auto auto;background:#fffdf7;border:1px solid #d5b66f;border-radius:18px;box-shadow:0 16px 48px #071b2d55;overflow:hidden;color:#172b3a}
+#anrshAiPanel.open{display:grid}
+#anrshAiHeader{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;background:#17324d;color:#fff;border-bottom:3px solid #f2a34a}
+#anrshAiHeader strong{font-size:16px}
+#anrshAiClose{width:40px;height:40px;border:1px solid #ffffff88;border-radius:50%;background:transparent;color:#fff;font-size:25px;cursor:pointer}
+#anrshAiProviderRow{display:flex;align-items:center;gap:8px;padding:10px 13px;background:#f4f2eb;border-bottom:1px solid #e5dfd0}
+#anrshAiProviderRow label{font-size:13px;font-weight:700;white-space:nowrap}
+#anrshAiProvider{width:100%;min-height:42px;border:1px solid #c9c3b4;border-radius:9px;padding:7px 10px;background:#fff;color:#17324d;font:700 14px Tahoma,Arial,sans-serif}
+#anrshAiMessages{padding:13px;overflow:auto;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.anrsh-ai-message{max-width:94%;padding:10px 12px;border-radius:13px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.8}
+.anrsh-ai-message.assistant{align-self:start;background:#eef2ed;border:1px solid #dce5dc;color:#1d332b;border-bottom-right-radius:4px}
+.anrsh-ai-message.user{align-self:end;background:#17324d;color:#fff;border-bottom-left-radius:4px}
+.anrsh-ai-sources{font-size:12px;color:#647383;margin-top:6px}
+#anrshAiForm{display:flex;align-items:flex-end;gap:8px;padding:10px 12px;border-top:1px solid #e5dfd0;background:#fff}
+#anrshAiQuestion{flex:1;min-width:0;min-height:46px;max-height:110px;resize:vertical;border:1px solid #c9c3b4;border-radius:10px;padding:10px;font:14px/1.6 Tahoma,Arial,sans-serif}
+#anrshAiSend{min-width:78px;min-height:46px;border:0;border-radius:10px;background:#f2a34a;color:#17251f;font-weight:900;cursor:pointer}
+#anrshAiSend:disabled{opacity:.55;cursor:wait}
+#anrshAiPrivacy{padding:7px 12px 10px;margin:0;background:#fff;font-size:11px;line-height:1.6;color:#647383}
+@keyframes anrshAiFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media(max-width:600px){#anrshAiCompanion{right:8px;bottom:10px}#anrshAiRobot{min-height:62px;padding:5px 9px;gap:6px}#anrshAiRobot img{width:62px;height:62px}#anrshAiRobot span{font-size:13px;padding:7px 10px}#anrshAiPanel{right:8px;bottom:88px;width:calc(100vw - 16px);height:min(560px,calc(100dvh - 112px))}}
+@media(prefers-reduced-motion:reduce){#anrshAiRobot{animation:none}#anrshAiMessages{scroll-behavior:auto}}
