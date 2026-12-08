@@ -35,3 +35,8 @@
 #anrshAssistantDraggable.anrsh-ai-docked .anrsh-ask-bubble{font-size:11px!important;padding:5px 7px!important;white-space:nowrap!important}
 #anrshAssistantPanel{position:fixed!important;bottom:16px!important;top:auto!important}
 @media(max-width:600px){#anrsh-city-gallery .anrsh-city-heading{gap:6px!important}#anrshAssistantDraggable.anrsh-ai-docked{max-width:118px!important;padding:2px 5px!important}#anrshAssistantDraggable.anrsh-ai-docked img{width:30px!important;height:30px!important}#anrshAssistantDraggable.anrsh-ai-docked .anrsh-ask-bubble{font-size:10px!important}}
+
+/* Touch and mouse drag support for the docked robot */
+#anrshAssistantDraggable.anrsh-ai-docked{touch-action:none!important;cursor:grab!important;will-change:transform!important;position:relative!important;z-index:30!important;-webkit-user-select:none!important;user-select:none!important}
+#anrshAssistantDraggable.anrsh-ai-docked:active{cursor:grabbing!important}
+#anrshAssistantDraggable.anrsh-ai-docked img,#anrshAssistantDraggable.anrsh-ai-docked .anrsh-ask-bubble{pointer-events:none!important}
