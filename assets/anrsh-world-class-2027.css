@@ -158,3 +158,6 @@ body.night .anrsh-robot-form,body.night .anrsh-robot-form textarea{background:#1
 @keyframes anrshRobotWave{0%,65%,100%{transform:rotate(0)}75%,90%{transform:rotate(24deg)}}
 @media(max-width:520px){.anrsh-robot-launch{right:14px;bottom:15px;transform:scale(.94);transform-origin:bottom right}.anrsh-robot-panel{right:10px;bottom:104px;width:calc(100vw - 20px);max-height:calc(100dvh - 125px)}.anrsh-robot-messages{max-height:36dvh}}
 @media(prefers-reduced-motion:reduce){.anrsh-robot-launch,.anrsh-robot-wave{animation:none}}
+
+.anrsh-robot-engine{display:block;margin-top:6px;color:#6a806f;font-size:10px;font-weight:700}
+body.night .anrsh-robot-engine{color:#b8d5c1}
