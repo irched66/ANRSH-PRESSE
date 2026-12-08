@@ -1,7 +1,7 @@
 /* ANRSH AI — stable multilingual assistant, 2026-12-08 */
 (()=>{"use strict";
 if(window.__ANRSH_AI_STABLE_20261208_V2__)return;
-window.__ANRSH_AI_STABLE_20261208__=true;
+window.__ANRSH_AI_STABLE_20261208_V2__=true;
 const API="https://anrsh-presse-api.irched2521.workers.dev/api/ai/ask";
 const $=id=>document.getElementById(id);
 const lang=()=>{const v=(document.documentElement.lang||"ar").slice(0,2).toLowerCase();return ["ar","fr","en"].includes(v)?v:"ar";};
@@ -27,7 +27,7 @@ function init(){
   const key="anrsh_ai_robot_position_v3";let saved=null;try{saved=JSON.parse(localStorage.getItem(key)||"null");}catch(_){}
   if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)){robot.classList.remove("anrsh-ai-docked");robot.classList.add("is-dragging");robot.style.left=Math.max(4,Math.min(innerWidth-90,saved.x))+"px";robot.style.top=Math.max(4,Math.min(innerHeight-90,saved.y))+"px";}
   let active=null,sx=0,sy=0,gx=0,gy=0,moved=false,suppress=false;
-  robot.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;const r=robot.getBoundingClientRect();active=e.pointerId;sx=e.clientX;sy=e.clientY;gx=e.clientX-r.left;gy=e.clientY-r.top;moved=false;e.preventDefault();});
+  robot.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;const r=robot.getBoundingClientRect();active=e.pointerId;sx=e.clientX;sy=e.clientY;gx=e.clientX-r.left;gy=e.clientY-r.top;moved=false;try{robot.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();});
   document.addEventListener("pointermove",e=>{if(active!==e.pointerId)return;if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>6)moved=true;if(!moved)return;robot.classList.remove("anrsh-ai-docked");robot.classList.add("is-dragging");robot.style.left=Math.max(4,Math.min(innerWidth-robot.offsetWidth-4,e.clientX-gx))+"px";robot.style.top=Math.max(4,Math.min(innerHeight-robot.offsetHeight-4,e.clientY-gy))+"px";robot.style.right="auto";robot.style.bottom="auto";e.preventDefault();},{passive:false});
   const finish=e=>{if(active===null||(e&&e.pointerId!==undefined&&e.pointerId!==active))return;const dragged=moved;active=null;if(dragged){const r=robot.getBoundingClientRect();try{localStorage.setItem(key,JSON.stringify({x:r.left,y:r.top}));}catch(_){}suppress=true;setTimeout(()=>suppress=false,550);}else if(!robot.classList.contains("is-dragging")){panel.classList.add("open");input.focus();}};
   document.addEventListener("pointerup",finish);document.addEventListener("pointercancel",finish);
