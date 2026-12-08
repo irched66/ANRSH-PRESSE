@@ -99,7 +99,7 @@ function boot(){
  "#photo-gallery .anrsh-history-strip-photos button span{display:block;padding:7px;font-weight:700;font-size:12px;color:#17324d}"+
  "@media(max-width:600px){#photo-gallery .anrsh-folder-count{display:none}#photo-gallery .anrsh-history-strip-photos{grid-template-columns:repeat(2,minmax(0,1fr))}}";
  document.head.append(style);
- folder.setAttribute("aria-expanded","true");grid.hidden=false;status.hidden=false;render();
+ folder.setAttribute("aria-expanded","true");grid.hidden=false;status.hidden=false;render();startCinema();
  // Include every image attached to a published article, including images stored in the magazine API.
  fetch(API+"/api/articles?lang="+encodeURIComponent(document.documentElement.lang||"ar"),{headers:{"Accept":"application/json"}})
   .then(r=>{if(!r.ok)throw new Error("articles "+r.status);return r.json();})
