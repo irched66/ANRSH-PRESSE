@@ -16,3 +16,12 @@
 @media(max-width:600px){#anrshAssistantPanel{right:8px!important;bottom:100px!important;width:calc(100vw - 16px)!important}#anrshAssistantDraggable{right:8px!important;bottom:10px!important}}
 
 #anrsh-city-gallery{max-width:1180px;margin:14px auto;padding:0 14px;color:#17324d}#anrsh-city-gallery .anrsh-city-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:9px}#anrsh-city-gallery .anrsh-city-heading strong{font-size:17px}#anrsh-city-gallery .anrsh-city-heading span{font-size:12px;color:#647383}#anrsh-city-gallery .anrsh-city-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#anrsh-city-gallery figure{position:relative;margin:0;height:150px;overflow:hidden;border-radius:14px;border:1px solid #d5b66f;background:#17324d;box-shadow:0 4px 15px #10283c18}#anrsh-city-gallery img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .4s}#anrsh-city-gallery figure:hover img{transform:scale(1.04)}#anrsh-city-gallery figcaption{position:absolute;bottom:0;inset-inline:0;padding:7px 10px;background:linear-gradient(transparent,#081b2ccc);color:white;font-weight:700;font-size:12px}@media(max-width:600px){#anrsh-city-gallery .anrsh-city-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#anrsh-city-gallery figure{height:112px}#anrsh-city-gallery figure:last-child{display:none}}
+/* ANRSH AI interaction repair */
+#anrshAssistantDraggable{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;touch-action:pan-y!important;cursor:grab!important;animation:anrshRobotFloatFix 1.8s ease-in-out infinite!important;will-change:transform}
+#anrshAssistantDraggable:active{cursor:grabbing!important}
+#anrshAssistantDraggable img{pointer-events:none!important}
+#anrshAiLiveForm{display:flex!important;gap:8px!important;flex-wrap:wrap!important;margin-top:12px!important}
+#anrshAiLiveForm button{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:44px!important;padding:10px 14px!important;border:1px solid #d5b66f!important;border-radius:10px!important;background:#17324d!important;color:#fff!important;font:700 14px Tahoma,Arial,sans-serif!important;cursor:pointer!important}
+#anrshAiLiveForm button:disabled{opacity:.65!important;cursor:wait!important}
+@keyframes anrshRobotFloatFix{0%,100%{margin-top:0}50%{margin-top:-9px}}
+@media(prefers-reduced-motion:reduce){#anrshAssistantDraggable{animation:none!important}}
