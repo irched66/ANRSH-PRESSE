@@ -110,3 +110,82 @@ function boot(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
 })();
+
+/* ANRSH MAGAZINE — Algeria weather by GPS or wilaya (Open-Meteo, no API key) */
+(()=>{"use strict";
+ if(window.__ANRSH_WILAYA_WEATHER__)return;window.__ANRSH_WILAYA_WEATHER__=true;
+ const wilayas=[
+ ["أدرار","Adrar"],["الشلف","Chlef"],["الأغواط","Laghouat"],["أم البواقي","Oum El Bouaghi"],["باتنة","Batna"],["بجاية","Bejaia"],["بسكرة","Biskra"],["بشار","Bechar"],["البليدة","Blida"],["البويرة","Bouira"],["تمنراست","Tamanrasset"],["تبسة","Tebessa"],["تلمسان","Tlemcen"],["تيارت","Tiaret"],["تيزي وزو","Tizi Ouzou"],["الجزائر","Algiers"],["الجلفة","Djelfa"],["جيجل","Jijel"],["سطيف","Setif"],["سعيدة","Saida"],["سكيكدة","Skikda"],["سيدي بلعباس","Sidi Bel Abbes"],["عنابة","Annaba"],["قالمة","Guelma"],["قسنطينة","Constantine"],["المدية","Medea"],["مستغانم","Mostaganem"],["المسيلة","M'Sila"],["معسكر","Mascara"],["ورقلة","Ouargla"],["وهران","Oran"],["البيض","El Bayadh"],["إليزي","Illizi"],["برج بوعريريج","Bordj Bou Arreridj"],["بومرداس","Boumerdes"],["الطارف","El Tarf"],["تندوف","Tindouf"],["تيسمسيلت","Tissemsilt"],["الوادي","El Oued"],["خنشلة","Khenchela"],["سوق أهراس","Souk Ahras"],["تيبازة","Tipaza"],["ميلة","Mila"],["عين الدفلى","Ain Defla"],["النعامة","Naama"],["عين تموشنت","Ain Temouchent"],["غرداية","Ghardaia"],["غليزان","Relizane"],["تيميمون","Timimoun"],["برج باجي مختار","Bordj Badji Mokhtar"],["أولاد جلال","Ouled Djellal"],["بني عباس","Beni Abbes"],["عين صالح","In Salah"],["عين قزام","In Guezzam"],["تقرت","Touggourt"],["جانت","Djanet"],["المغير","El M'Ghair"],["المنيعة","El Meniaa"]
+ ];
+ const dict={
+ ar:{title:"🌦️ طقس الجزائر حسب الولاية",sub:"توقعات مباشرة ومحدثة — اختر ولايتك أو استعمل GPS",gps:"📍 تحديد موقعي GPS",choose:"اختر الولاية",loading:"جارٍ جلب حالة الطقس…",temp:"الحرارة",feels:"المحسوسة",humidity:"الرطوبة",wind:"الرياح",rain:"احتمال المطر",today:"اليوم",days:"توقعات 7 أيام",error:"تعذر جلب الطقس. تحقق من الاتصال وحاول مجدداً.",permission:"اسمح للموقع الجغرافي من إعدادات المتصفح لاستعمال GPS.",updated:"آخر تحديث",source:"المصدر: Open-Meteo",geo:"موقعي الحالي"},
+ fr:{title:"🌦️ Météo Algérie par wilaya",sub:"Prévisions actualisées — choisissez une wilaya ou utilisez le GPS",gps:"📍 Ma position GPS",choose:"Choisir une wilaya",loading:"Chargement de la météo…",temp:"Température",feels:"Ressentie",humidity:"Humidité",wind:"Vent",rain:"Risque de pluie",today:"Aujourd’hui",days:"Prévisions sur 7 jours",error:"Météo indisponible. Vérifiez la connexion et réessayez.",permission:"Autorisez la géolocalisation dans le navigateur pour utiliser le GPS.",updated:"Mise à jour",source:"Source : Open-Meteo",geo:"Ma position"},
+ en:{title:"🌦️ Algeria weather by wilaya",sub:"Live updated forecast — choose a wilaya or use GPS",gps:"📍 Use my GPS location",choose:"Choose a wilaya",loading:"Loading weather…",temp:"Temperature",feels:"Feels like",humidity:"Humidity",wind:"Wind",rain:"Rain chance",today:"Today",days:"7-day forecast",error:"Weather unavailable. Check your connection and try again.",permission:"Allow location access in your browser to use GPS.",updated:"Updated",source:"Source: Open-Meteo",geo:"My location"}
+ };
+ const codeText=(c,l)=>{const ar={0:"سماء صافية",1:"صافٍ غالباً",2:"غائم جزئياً",3:"غائم",45:"ضباب",48:"ضباب متجمد",51:"رذاذ خفيف",53:"رذاذ",55:"رذاذ كثيف",61:"مطر خفيف",63:"مطر",65:"مطر غزير",71:"ثلوج خفيفة",73:"ثلوج",75:"ثلوج كثيفة",80:"زخات خفيفة",81:"زخات مطر",82:"زخات غزيرة",95:"عواصف رعدية",96:"عواصف مع برد",99:"عواصف قوية"};
+ const fr={0:"Ciel dégagé",1:"Peu nuageux",2:"Partiellement nuageux",3:"Couvert",45:"Brouillard",48:"Brouillard givrant",51:"Bruine légère",53:"Bruine",55:"Bruine dense",61:"Pluie faible",63:"Pluie",65:"Forte pluie",71:"Faible neige",73:"Neige",75:"Forte neige",80:"Averses légères",81:"Averses",82:"Fortes averses",95:"Orages",96:"Orages et grêle",99:"Orages violents"};
+ const en={0:"Clear sky",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Freezing fog",51:"Light drizzle",53:"Drizzle",55:"Dense drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",71:"Light snow",73:"Snow",75:"Heavy snow",80:"Light showers",81:"Showers",82:"Heavy showers",95:"Thunderstorms",96:"Thunderstorms with hail",99:"Severe thunderstorms"};
+ return (l==="fr"?fr:l==="en"?en:ar)[c]||({ar:"متغير",fr:"Variable",en:"Variable"}[l]||"متغير");};
+ const lang=()=>["ar","fr","en"].includes(document.documentElement.lang)?document.documentElement.lang:"ar";
+ const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
+ function boot(){
+  if(document.getElementById("anrsh-weather"))return;
+  const mast=document.querySelector(".mast");if(!mast)return;
+  const box=el("section");box.id="anrsh-weather";box.dir=lang()==="ar"?"rtl":"ltr";
+  const style=el("style");style.textContent=`
+  #anrsh-weather{max-width:1100px;margin:22px auto;padding:18px 5%;font-family:Tahoma,Arial,sans-serif}
+  #anrsh-weather .weather-shell{background:linear-gradient(135deg,#102f42,#1c5964);color:#fff;border:1px solid #d5b66f;border-radius:17px;padding:clamp(16px,3vw,26px);box-shadow:0 9px 28px #10283c22}
+  #anrsh-weather h2{margin:0;color:#ffe0a4;font-size:clamp(21px,3vw,29px)}
+  #anrsh-weather .weather-sub{margin:5px 0 16px;color:#e3edf0;font-size:14px}
+  #anrsh-weather .weather-controls{display:flex;gap:9px;flex-wrap:wrap}
+  #anrsh-weather select,#anrsh-weather button{font:inherit;border-radius:9px;padding:11px 13px;border:1px solid #ffffff88}
+  #anrsh-weather select{flex:1;min-width:180px;background:#fff;color:#17324d}
+  #anrsh-weather button{background:#f2a34a;color:#17324d;font-weight:800;cursor:pointer}
+  #anrsh-weather button:disabled{opacity:.6;cursor:wait}
+  #anrsh-weather .weather-status{min-height:24px;margin:12px 0;color:#ffe0a4;font-size:13px}
+  #anrsh-weather .weather-place{font-size:18px;font-weight:800;margin:6px 0 12px}
+  #anrsh-weather .weather-current{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px}
+  #anrsh-weather .weather-stat{background:#ffffff13;border:1px solid #ffffff2d;border-radius:11px;padding:12px}
+  #anrsh-weather .weather-stat small{display:block;color:#dce9eb;font-size:12px}
+  #anrsh-weather .weather-stat strong{display:block;font-size:23px;color:#fff;margin-top:3px}
+  #anrsh-weather .weather-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-top:14px}
+  #anrsh-weather .weather-day{background:#ffffff12;border:1px solid #ffffff25;border-radius:10px;padding:10px;text-align:center}
+  #anrsh-weather .weather-day strong,#anrsh-weather .weather-day span{display:block}
+  #anrsh-weather .weather-day small{color:#dce9eb}
+  #anrsh-weather .weather-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#dce9eb;font-size:11px;margin-top:14px}
+  body.night #anrsh-weather .weather-shell{background:linear-gradient(135deg,#14251f,#203d36)}
+  @media(max-width:600px){#anrsh-weather{margin:14px auto}#anrsh-weather .weather-controls>*{width:100%}}
+  `;
+  const shell=el("div","weather-shell"),h=el("h2"),sub=el("p","weather-sub"),controls=el("div","weather-controls"),select=el("select"),gps=el("button"),status=el("div","weather-status"),place=el("div","weather-place"),current=el("div","weather-current"),daysTitle=el("strong"),days=el("div","weather-days"),foot=el("div","weather-foot");
+  select.setAttribute("aria-label","اختيار الولاية");gps.type="button";daysTitle.textContent="";select.append(new Option("—",""));wilayas.forEach((w,i)=>select.add(new Option((i+1).toString().padStart(2,"0")+" — "+w[0],String(i))));
+  controls.append(select,gps);shell.append(h,sub,controls,status,place,current,daysTitle,days,foot);box.append(style,shell);mast.insertAdjacentElement("afterend",box);
+  function labels(){const t=dict[lang()];box.dir=lang()==="ar"?"rtl":"ltr";h.textContent=t.title;sub.textContent=t.sub;gps.textContent=t.gps;select.options[0].text=t.choose;daysTitle.textContent=t.days;}
+  const esc=x=>Number.isFinite(Number(x))?Math.round(Number(x)): "—";
+  async function load(lat,lon,name){
+   const t=dict[lang()];status.textContent=t.loading;current.replaceChildren();days.replaceChildren();place.textContent=name||"";
+   try{
+    const url="https://api.open-meteo.com/v1/forecast?latitude="+encodeURIComponent(lat)+"&longitude="+encodeURIComponent(lon)+"&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7";
+    const res=await fetch(url);if(!res.ok)throw new Error("weather");const d=await res.json(),c=d.current,day=d.daily;
+    const stats=[[t.temp,esc(c.temperature_2m)+"°"],[t.feels,esc(c.apparent_temperature)+"°"],[t.humidity,esc(c.relative_humidity_2m)+"%"],[t.wind,esc(c.wind_speed_10m)+" km/h"],[t.rain,esc(c.precipitation)+" mm"],[lang()==="ar"?"الحالة":lang()==="fr"?"Conditions":"Conditions",codeText(c.weather_code,lang())]];
+    stats.forEach(([a,b])=>{const card=el("div","weather-stat");card.append(el("small","",a),el("strong","",b));current.append(card)});
+    day.time.forEach((date,i)=>{const card=el("div","weather-day"),dt=new Date(date+"T12:00:00");card.append(el("small","",dt.toLocaleDateString(lang()==="ar"?"ar-DZ":lang()==="fr"?"fr-FR":"en-US",{weekday:"short",day:"numeric",month:"short"})),el("strong","","☀️ "+esc(day.temperature_2m_max[i])+"° / "+esc(day.temperature_2m_min[i])+"°"),el("span","",codeText(day.weather_code[i],lang())),el("small","",(lang()==="ar"?"احتمال المطر ":lang()==="fr"?"Pluie ":"Rain ")+esc(day.precipitation_probability_max[i])+"%"));days.append(card)});
+    status.textContent=codeText(c.weather_code,lang())+" · "+t.updated+" "+new Date().toLocaleTimeString(lang()==="ar"?"ar-DZ":lang()==="fr"?"fr-FR":"en-US",{hour:"2-digit",minute:"2-digit"});
+    foot.replaceChildren(el("span","",t.source),el("span","",d.timezone||""));
+   }catch(e){status.textContent=t.error;}
+  }
+  async function chooseWilaya(index){
+   if(index==="")return;const w=wilayas[Number(index)];if(!w)return;status.textContent=dict[lang()].loading;
+   try{const g=await fetch("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(w[1])+"&count=1&language=en&format=json");const j=await g.json();if(!j.results?.length)throw new Error("geo");const p=j.results[0];await load(p.latitude,p.longitude,w[0]+" — "+p.name);}catch(e){status.textContent=dict[lang()].error;}
+  }
+  select.addEventListener("change",()=>chooseWilaya(select.value));
+  gps.addEventListener("click",()=>{
+   if(!navigator.geolocation){status.textContent=dict[lang()].permission;return;}
+   gps.disabled=true;status.textContent=dict[lang()].loading;
+   navigator.geolocation.getCurrentPosition(pos=>{gps.disabled=false;select.value="";load(pos.coords.latitude,pos.coords.longitude,dict[lang()].geo);},()=>{gps.disabled=false;status.textContent=dict[lang()].permission;},{enableHighAccuracy:true,timeout:12000,maximumAge:300000});
+  });
+  document.addEventListener("click",e=>{if(e.target.closest(".langs button,.mast-langs button"))setTimeout(labels,50)});
+  labels();select.value="24";chooseWilaya("24");
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
+ setTimeout(boot,500);setTimeout(boot,1500);
+})(); 
