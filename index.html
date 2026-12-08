@@ -397,74 +397,7 @@ body.night .anrsh-weekly-archive-tools input{background:#1b3029;color:#fff;borde
 </style></head>
 <body>
 
-<style id="anrsh-69-wilayas-style">
-#anrsh-69-wilayas{position:relative;isolation:isolate;min-height:clamp(260px,42vw,470px);display:flex;align-items:flex-end;overflow:hidden;background:#102d35;color:#fff}
-#anrsh-69-wilayas:before{content:"";position:absolute;inset:0;z-index:0;background-image:var(--wilaya-image,linear-gradient(120deg,#102d35,#315b52));background-size:cover;background-position:center;transform:scale(1.02);transition:background-image .8s ease}
-#anrsh-69-wilayas:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#061a21a8,#061a2150 55%,#061a2120),linear-gradient(0deg,#061a21b8,transparent 75%)}
-#anrsh-69-wilayas .wilaya-inner{position:relative;z-index:2;width:min(1160px,92%);margin:0 auto;padding:28px 0 26px;display:flex;align-items:flex-end;justify-content:space-between;gap:18px}
-#anrsh-69-wilayas .wilaya-kicker{font-size:12px;letter-spacing:1.5px;color:#ffe0a4;font-weight:800}
-#anrsh-69-wilayas h2{font-size:clamp(27px,5vw,52px);line-height:1.2;margin:7px 0;color:#fff;text-shadow:0 2px 12px #0009}
-#anrsh-69-wilayas .wilaya-name-fr,#anrsh-69-wilayas .wilaya-name-en{display:none!important}
-#anrsh-69-wilayas .wilaya-controls{display:flex;align-items:center;gap:8px;flex:none}
-#anrsh-69-wilayas button{width:46px;height:46px;border:1px solid #fff9;border-radius:50%;background:#102d35d9;color:#fff;font-size:23px;cursor:pointer}
-#anrsh-69-wilayas button:focus-visible{outline:3px solid #ffd58c;outline-offset:3px}
-#anrsh-69-wilayas .wilaya-count{min-width:58px;text-align:center;font-size:12px;color:#fff;font-weight:700}
-#anrsh-69-wilayas .wilaya-credit{position:absolute;z-index:3;top:12px;left:12px;font-size:10px;color:#fff;background:#061a21a8;padding:6px 9px;border-radius:6px;max-width:85%;line-height:1.6}
-#anrsh-69-wilayas .wilaya-credit a{color:#ffe0a4;text-decoration:underline}
-@media(max-width:600px){#anrsh-69-wilayas{min-height:250px}#anrsh-69-wilayas .wilaya-inner{padding:24px 0 18px}#anrsh-69-wilayas .wilaya-controls{gap:5px}#anrsh-69-wilayas button{width:42px;height:42px}#anrsh-69-wilayas .wilaya-count{min-width:48px}}
-</style>
-<section id="anrsh-69-wilayas" aria-label="معرض صور الجزائر وتراثها">
-  <div class="wilaya-credit">مصدر الصور وحقوقها: <a id="wilaya-photo-source" href="https://dzsta.com/credits-photos/" target="_blank" rel="noopener noreferrer">Sittelle Travel Agency</a></div>
-  <div class="wilaya-inner">
-    <div>
-      <div class="wilaya-kicker">ANRSH MAGAZINE · ALGERIA</div>
-      <h2>الجزائر… أرض التاريخ والجمال</h2>
-    </div>
-    <div class="wilaya-controls" aria-label="التنقل بين الصور">
-      <button type="button" id="wilaya-prev" aria-label="الصورة السابقة">‹</button>
-      <span class="wilaya-count" id="wilaya-count" aria-live="polite">01 / 06</span>
-      <button type="button" id="wilaya-next" aria-label="الصورة التالية">›</button>
-    </div>
-  </div>
-  <div class="anrsh-history-strip" aria-label="شريط تاريخ بلادي">
-    <div class="anrsh-history-strip-title">🇩🇿 تاريخ بلادي <small>صور من الجزائر وذاكرتها</small></div>
-    <div class="anrsh-history-strip-photos">
-      <button type="button" data-history-photo="0" aria-label="الجزائر العاصمة"><img src="https://dzsta.com/wp-content/uploads/2026/10/sittelle-alger-real-1-768x432.webp" alt="الجزائر العاصمة"><span>الجزائر العاصمة</span></button>
-      <button type="button" data-history-photo="1" aria-label="قسنطينة"><img src="https://dzsta.com/wp-content/uploads/2026/10/sittelle-constantine-real-2-1-768x512.webp" alt="قسنطينة"><span>قسنطينة</span></button>
-      <button type="button" data-history-photo="2" aria-label="بسكرة"><img src="https://dzsta.com/wp-content/uploads/2026/10/sittelle-biskra-real-1-768x511.webp" alt="بسكرة"><span>بسكرة</span></button>
-      <button type="button" data-history-photo="3" aria-label="تيبازة"><img src="https://dzsta.com/wp-content/uploads/2026/10/sittelle-tipaza-real-1-768x512.webp" alt="تيبازة"><span>تيبازة</span></button>
-      <button type="button" data-history-photo="4" aria-label="وادي سوف"><img src="https://dzsta.com/wp-content/uploads/2026/10/sittelle-oued-souf-real-1-768x512.webp" alt="وادي سوف"><span>وادي سوف</span></button>
-      <button type="button" data-history-photo="5" aria-label="جانت"><img src="https://dzsta.com/wp-content/uploads/2026/10/sittelle-djanet-real-2-1-768x512-perf-v1.webp" alt="جانت"><span>جانت</span></button>
-    </div>
-  </div>
-</section>
-<script id="anrsh-69-wilayas-script">
-(()=>{"use strict";
-const root=document.getElementById("anrsh-69-wilayas");if(!root)return;
-const photos=[
- {url:"https://dzsta.com/wp-content/uploads/2026/10/sittelle-alger-real-1-768x432.webp",author:"Yassine Boukhenifra",license:"Pexels License"},
- {url:"https://dzsta.com/wp-content/uploads/2026/10/sittelle-constantine-real-2-1-768x512.webp",author:"Adel Kara",license:"Pexels License"},
- {url:"https://dzsta.com/wp-content/uploads/2026/10/sittelle-biskra-real-1-768x511.webp",author:"Noureddine Metatla",license:"Pexels License"},
- {url:"https://dzsta.com/wp-content/uploads/2026/10/sittelle-tipaza-real-1-768x512.webp",author:"Rachid Benabdellah",license:"CC BY-SA 4.0"},
- {url:"https://dzsta.com/wp-content/uploads/2026/10/sittelle-oued-souf-real-1-768x512.webp",author:"Habib Kaki",license:"CC BY-SA 4.0"},
- {url:"https://dzsta.com/wp-content/uploads/2026/10/sittelle-djanet-real-2-1-768x512-perf-v1.webp",author:"raouf bedrani",license:"Pexels License"}
-];
-const count=document.getElementById("wilaya-count"),credit=document.getElementById("wilaya-photo-source");
-let index=Math.floor(Date.now()/(10*60*1000))%photos.length,request=0;
-function render(){
- const current=++request,photo=photos[index],probe=new Image();
- count.textContent=String(index+1).padStart(2,"0")+" / "+String(photos.length).padStart(2,"0");
- probe.onload=()=>{if(current!==request)return;root.style.setProperty("--wilaya-image",'url("'+photo.url+'")');credit.href="https://dzsta.com/credits-photos/";credit.textContent=photo.author+" — "+photo.license+" · Sittelle";};
- probe.onerror=()=>{if(current!==request)return;root.style.setProperty("--wilaya-image","linear-gradient(120deg,#102d35,#315b52)");credit.href="https://dzsta.com/credits-photos/";credit.textContent="تعذر تحميل الصورة؛ مصدر الصور: Sittelle";};
- probe.src=photo.url;
-}
-function move(step){index=(index+step+photos.length)%photos.length;render();}
-document.getElementById("wilaya-prev").addEventListener("click",()=>move(-1));
-document.getElementById("wilaya-next").addEventListener("click",()=>move(1));
-render();
-window.setInterval(()=>move(1),10*60*1000);
-})();
-</script>
+
 
 <div class="top"><div><b>ANRSH</b> · الجمعية الوطنية لمتقاعدي سوناطراك</div></div>
 <section class="anrsh-2027" id="anrsh-2027-countdown" aria-label="العد التنازلي لعام 2027">
@@ -776,7 +709,74 @@ window.setInterval(()=>move(1),10*60*1000);
 <div id="magazineAds" class="grid" aria-live="polite"><p class="hint">جارٍ تحميل الإعلانات...</p></div>
 <p class="hint" style="margin-top:12px" data-ar="الإعلانات لا تعبّر بالضرورة عن موقف الجمعية. تخضع هوية المعلن ومحتوى الإعلان وحقوق الصور والروابط للمراجعة قبل النشر، ويُميّز المحتوى المدفوع بوضوح." data-fr="Les annonces ne représentent pas nécessairement l’avis de l’association. L’identité de l’annonceur, le contenu, les droits des images et les liens sont vérifiés avant publication. Les contenus payants sont clairement signalés." data-en="Advertisements do not necessarily represent the association’s views. Advertiser identity, content, image rights and links are reviewed before publication; paid content is clearly labeled.">الإعلانات لا تعبّر بالضرورة عن موقف الجمعية. تخضع هوية المعلن ومحتوى الإعلان وحقوق الصور والروابط للمراجعة قبل النشر، ويُميّز المحتوى المدفوع بوضوح.</p>
 </section>
-<section class="section" id="photo-gallery"><div class="head"><h2 data-ar="📷 معرض صور المجلة" data-fr="📷 Galerie photos du magazine" data-en="📷 Magazine photo gallery">📷 معرض صور المجلة</h2><small data-ar="صور المقالات والأنشطة المنشورة والمعتمدة" data-fr="Photos des articles et activités publiés et validés" data-en="Photos from approved articles and activities">صور المقالات والأنشطة المنشورة والمعتمدة</small></div><div id="magazinePhotoGallery" class="grid" aria-live="polite"><p class="hint" data-ar="جارٍ تحميل صور المجلة..." data-fr="Chargement des photos du magazine..." data-en="Loading magazine photos...">جارٍ تحميل صور المجلة...</p></div></section>
+<section class="section anrsh-unified-gallery" id="photo-gallery"><style id="anrsh-69-wilayas-style">
+#anrsh-69-wilayas{position:relative;isolation:isolate;min-height:clamp(260px,42vw,470px);display:flex;align-items:flex-end;overflow:hidden;background:#102d35;color:#fff}
+#anrsh-69-wilayas:before{content:"";position:absolute;inset:0;z-index:0;background-image:var(--wilaya-image,linear-gradient(120deg,#102d35,#315b52));background-size:cover;background-position:center;transform:scale(1.02);transition:background-image .8s ease}
+#anrsh-69-wilayas:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#061a21a8,#061a2150 55%,#061a2120),linear-gradient(0deg,#061a21b8,transparent 75%)}
+#anrsh-69-wilayas .wilaya-inner{position:relative;z-index:2;width:min(1160px,92%);margin:0 auto;padding:28px 0 26px;display:flex;align-items:flex-end;justify-content:space-between;gap:18px}
+#anrsh-69-wilayas .wilaya-kicker{font-size:12px;letter-spacing:1.5px;color:#ffe0a4;font-weight:800}
+#anrsh-69-wilayas h2{font-size:clamp(27px,5vw,52px);line-height:1.2;margin:7px 0;color:#fff;text-shadow:0 2px 12px #0009}
+#anrsh-69-wilayas .wilaya-name-fr,#anrsh-69-wilayas .wilaya-name-en{display:none!important}
+#anrsh-69-wilayas .wilaya-controls{display:flex;align-items:center;gap:8px;flex:none}
+#anrsh-69-wilayas button{width:46px;height:46px;border:1px solid #fff9;border-radius:50%;background:#102d35d9;color:#fff;font-size:23px;cursor:pointer}
+#anrsh-69-wilayas button:focus-visible{outline:3px solid #ffd58c;outline-offset:3px}
+#anrsh-69-wilayas .wilaya-count{min-width:58px;text-align:center;font-size:12px;color:#fff;font-weight:700}
+#anrsh-69-wilayas .wilaya-credit{position:absolute;z-index:3;top:12px;left:12px;font-size:10px;color:#fff;background:#061a21a8;padding:6px 9px;border-radius:6px;max-width:85%;line-height:1.6}
+#anrsh-69-wilayas .wilaya-credit a{color:#ffe0a4;text-decoration:underline}
+@media(max-width:600px){#anrsh-69-wilayas{min-height:250px}#anrsh-69-wilayas .wilaya-inner{padding:24px 0 18px}#anrsh-69-wilayas .wilaya-controls{gap:5px}#anrsh-69-wilayas button{width:42px;height:42px}#anrsh-69-wilayas .wilaya-count{min-width:48px}}
+</style>
+<div id="anrsh-69-wilayas" aria-label="معرض صور الجزائر وتراثها">
+  <div class="wilaya-credit">مصدر الصور وحقوقها: <a id="wilaya-photo-source" href="https://dzsta.com/credits-photos/" target="_blank" rel="noopener noreferrer">Sittelle Travel Agency</a></div>
+  <div class="wilaya-inner">
+    <div>
+      <div class="wilaya-kicker">ANRSH MAGAZINE · ALGERIA</div>
+      <h2>الجزائر… أرض التاريخ والجمال</h2>
+    </div>
+    <div class="wilaya-controls" aria-label="التنقل بين الصور">
+      <button type="button" id="wilaya-prev" aria-label="الصورة السابقة">‹</button>
+      <span class="wilaya-count" id="wilaya-count" aria-live="polite">01 / 06</span>
+      <button type="button" id="wilaya-next" aria-label="الصورة التالية">›</button>
+    </div>
+  </div>
+  <div class="anrsh-history-strip" aria-label="شريط تاريخ بلادي">
+    <div class="anrsh-history-strip-title">🇩🇿 تاريخ بلادي <small>صور من الجزائر وذاكرتها</small></div>
+    <div class="anrsh-history-strip-photos">
+      <button type="button" data-history-photo="0" aria-label="الجزائر العاصمة"><img src="https://dzsta.com/wp-content/uploads/2026/10/sittelle-alger-real-1-768x432.webp" alt="الجزائر العاصمة"><span>الجزائر العاصمة</span></button>
+      <button type="button" data-history-photo="1" aria-label="قسنطينة"><img src="https://dzsta.com/wp-content/uploads/2026/10/sittelle-constantine-real-2-1-768x512.webp" alt="قسنطينة"><span>قسنطينة</span></button>
+      <button type="button" data-history-photo="2" aria-label="بسكرة"><img src="https://dzsta.com/wp-content/uploads/2026/10/sittelle-biskra-real-1-768x511.webp" alt="بسكرة"><span>بسكرة</span></button>
+      <button type="button" data-history-photo="3" aria-label="تيبازة"><img src="https://dzsta.com/wp-content/uploads/2026/10/sittelle-tipaza-real-1-768x512.webp" alt="تيبازة"><span>تيبازة</span></button>
+      <button type="button" data-history-photo="4" aria-label="وادي سوف"><img src="https://dzsta.com/wp-content/uploads/2026/10/sittelle-oued-souf-real-1-768x512.webp" alt="وادي سوف"><span>وادي سوف</span></button>
+      <button type="button" data-history-photo="5" aria-label="جانت"><img src="https://dzsta.com/wp-content/uploads/2026/10/sittelle-djanet-real-2-1-768x512-perf-v1.webp" alt="جانت"><span>جانت</span></button>
+    </div>
+  </div>
+</div>
+<script id="anrsh-69-wilayas-script">
+(()=>{"use strict";
+const root=document.getElementById("anrsh-69-wilayas");if(!root)return;
+const photos=[
+ {url:"https://dzsta.com/wp-content/uploads/2026/10/sittelle-alger-real-1-768x432.webp",author:"Yassine Boukhenifra",license:"Pexels License"},
+ {url:"https://dzsta.com/wp-content/uploads/2026/10/sittelle-constantine-real-2-1-768x512.webp",author:"Adel Kara",license:"Pexels License"},
+ {url:"https://dzsta.com/wp-content/uploads/2026/10/sittelle-biskra-real-1-768x511.webp",author:"Noureddine Metatla",license:"Pexels License"},
+ {url:"https://dzsta.com/wp-content/uploads/2026/10/sittelle-tipaza-real-1-768x512.webp",author:"Rachid Benabdellah",license:"CC BY-SA 4.0"},
+ {url:"https://dzsta.com/wp-content/uploads/2026/10/sittelle-oued-souf-real-1-768x512.webp",author:"Habib Kaki",license:"CC BY-SA 4.0"},
+ {url:"https://dzsta.com/wp-content/uploads/2026/10/sittelle-djanet-real-2-1-768x512-perf-v1.webp",author:"raouf bedrani",license:"Pexels License"}
+];
+const count=document.getElementById("wilaya-count"),credit=document.getElementById("wilaya-photo-source");
+let index=Math.floor(Date.now()/(10*60*1000))%photos.length,request=0;
+function render(){
+ const current=++request,photo=photos[index],probe=new Image();
+ count.textContent=String(index+1).padStart(2,"0")+" / "+String(photos.length).padStart(2,"0");
+ probe.onload=()=>{if(current!==request)return;root.style.setProperty("--wilaya-image",'url("'+photo.url+'")');credit.href="https://dzsta.com/credits-photos/";credit.textContent=photo.author+" — "+photo.license+" · Sittelle";};
+ probe.onerror=()=>{if(current!==request)return;root.style.setProperty("--wilaya-image","linear-gradient(120deg,#102d35,#315b52)");credit.href="https://dzsta.com/credits-photos/";credit.textContent="تعذر تحميل الصورة؛ مصدر الصور: Sittelle";};
+ probe.src=photo.url;
+}
+function move(step){index=(index+step+photos.length)%photos.length;render();}
+document.getElementById("wilaya-prev").addEventListener("click",()=>move(-1));
+document.getElementById("wilaya-next").addEventListener("click",()=>move(1));
+render();
+window.setInterval(()=>move(1),10*60*1000);
+})();
+</script><div class="head"><h2 data-ar="📷 صور وذاكرة الجزائر — أرض التاريخ والجمال" data-fr="📷 Images et mémoire de l’Algérie — terre d’histoire et de beauté" data-en="📷 Algeria in pictures and memory — a land of history and beauty">📷 صور وذاكرة الجزائر — أرض التاريخ والجمال</h2><small data-ar="معرض موحد يجمع صور الولايات والتراث وصور أنشطة ومقالات المجلة" data-fr="Une galerie unifiée réunissant les wilayas, le patrimoine et les activités du magazine" data-en="One unified gallery for wilayas, heritage, magazine articles and activities">معرض موحد يجمع صور الولايات والتراث وصور أنشطة ومقالات المجلة</small></div><div id="magazinePhotoGallery" class="grid" aria-live="polite"><p class="hint" data-ar="جارٍ تحميل صور المجلة..." data-fr="Chargement des photos du magazine..." data-en="Loading magazine photos...">جارٍ تحميل صور المجلة...</p></div></section>
 <section class="section" id="anrsh-tv"><div class="head"><h2 data-ar="🎬 مكتبة فيديوهات ANRSH TV" data-fr="🎬 Bibliothèque vidéo ANRSH TV" data-en="🎬 ANRSH TV Video Library">🎬 ANRSH TV – فضاء الفيديوهات</h2><small data-ar="مشاهدة التغطيات واللقاءات والأنشطة المصورة داخل المجلة" data-fr="Reportages, rencontres et activités à regarder dans le magazine" data-en="Watch reports, meetings and activities inside the magazine">مشاهدة التغطيات واللقاءات والأنشطة المصورة داخل المجلة</small></div><div class="anrsh-video-row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;align-items:start;margin-bottom:14px"><div id="anrshVideoFeatured" class="card" aria-live="polite" style="margin-bottom:14px"><div style="font-size:13px;font-weight:700;color:#9b742b" data-ar="⭐ الفيديو الرئيسي على واجهة المجلة" data-fr="⭐ Vidéo à la une du magazine" data-en="⭐ Featured video on the magazine homepage">⭐ الفيديو الرئيسي على واجهة المجلة</div><p class="hint" data-ar="يُخصص هذا المكان لفيديوهات أنشطة الجمعية الوطنية لمتقاعدي سوناطراك ANRSH PRESSE." data-fr="Cet espace présente les activités et les initiatives de l’ANRSH." data-en="This space presents ANRSH association activities and initiatives.">يُخصص هذا المكان لفيديوهات أنشطة الجمعية الوطنية لمتقاعدي سوناطراك ANRSH PRESSE.</p><div id="anrshVideoFeaturedPlayer" style="margin-top:10px"><p class="hint">ارفع فيديو أنشطة الجمعية من لوحة رئيس التحرير ليظهر هنا أولاً.</p></div></div><button type="button" id="anrshVideosToggle" class="btn" aria-expanded="false" aria-controls="anrshVideoFolder" style="margin:8px 0 14px" data-ar="📁 مشاهدة جميع الفيديوهات" data-fr="📁 Voir toutes les vidéos" data-en="📁 View all videos">📁 مشاهدة جميع الفيديوهات</button></div><div id="anrshVideoFolder" hidden><div class="head"><h3 data-ar="📂 مكتبة فيديوهات ANRSH TV" data-fr="📂 Bibliothèque vidéo ANRSH TV" data-en="📂 ANRSH TV video library">📂 مكتبة فيديوهات ANRSH TV</h3></div><div id="anrshVideoGallery" class="grid" aria-live="polite"></div></div></section>
 <section class="section" id="library" aria-labelledby="weeklyArchiveTitle">
 <div class="head"><h2 id="weeklyArchiveTitle" data-ar="أرشيف المجلة والأعداد الأسبوعية" data-fr="Archives des numéros hebdomadaires" data-en="Weekly Magazine Archive">أرشيف المجلة والأعداد الأسبوعية</h2><small data-ar="قراءة الأعداد المنشورة وحفظها بصيغة PDF" data-fr="Lire les numéros publiés et les enregistrer en PDF" data-en="Read published issues and save them as PDF">قراءة الأعداد المنشورة وحفظها بصيغة PDF</small></div>
