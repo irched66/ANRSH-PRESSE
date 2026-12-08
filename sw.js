@@ -1,6 +1,6 @@
 /* ANRSH PRESSE — resilient offline shell and public-content cache.
    Never caches editor/admin endpoints, private messages, or POST requests. */
-const CACHE_NAME = "anrsh-presse-v31";
+const CACHE_NAME = "anrsh-presse-v32";
 const SHELL = [
   "./",
   "./index.html",
@@ -8,6 +8,7 @@ const SHELL = [
   "./icon.svg",
   "./assets/anrsh-logo.svg"
 ];
+const API_ORIGIN = "https://anrsh-presse-api.irched2521.workers.dev";
 const PUBLIC_API = new Set(["/api/articles", "/api/breaking-news", "/api/videos", "/api/ads"]);
 
 self.addEventListener("install", event => {
@@ -49,9 +50,16 @@ self.addEventListener("fetch", event => {
   const request=event.request;
   if(request.method!=="GET")return;
   const url=new URL(request.url);
-  if(url.origin!==self.location.origin)return;
+  const isMagazine=url.origin===self.location.origin;
+  const isPublicApi=url.origin===API_ORIGIN && PUBLIC_API.has(url.pathname);
+  if(!isMagazine && !isPublicApi)return;
 
-  if(url.pathname.startsWith("/api/")) {
+  if(url.origin===API_ORIGIN && url.pathname.startsWith("/api/")) {
+    if(!isPublicApi)return;
+    event.respondWith(networkFirst(request));
+    return;
+  }
+  if(isMagazine && url.pathname.startsWith("/api/")) {
     if(!PUBLIC_API.has(url.pathname))return;
     event.respondWith(networkFirst(request));
     return;
