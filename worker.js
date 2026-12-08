@@ -18,7 +18,7 @@ function response(data, status = 200, origin = "") {
 function allowedOrigin(request, env) {
   const origin = request.headers.get("Origin");
   if (!origin) return "";
-  const allowed = [...new Set(["https://anrsh-presse.pages.dev", "https://anrsh-magazine.pages.dev", "https://irched66.github.io", ...(env.ALLOWED_ORIGIN || "").split(",").map(x => x.trim()).filter(Boolean)])];
+  const allowed = [...new Set(["https://anrsh-presse.pages.dev", "https://anrsh-magazine.pages.dev", "https://world-class-2027-preview.anrsh-presse.pages.dev", "https://irched66.github.io", ...(env.ALLOWED_ORIGIN || "").split(",").map(x => x.trim()).filter(Boolean)])];
   return allowed.includes(origin) ? origin : null;
 }
 
