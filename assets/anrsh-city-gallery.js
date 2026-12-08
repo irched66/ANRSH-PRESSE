@@ -16,6 +16,9 @@ const lang=()=>words[(document.documentElement.lang||"ar").slice(0,2)]||words.ar
 function boot(){
  const section=document.getElementById("anrsh-69-wilayas")||document.getElementById("photo-gallery"),strip=section&&section.querySelector(".anrsh-history-strip"),grid=strip&&strip.querySelector(".anrsh-history-strip-photos");
  if(!section||!strip||!grid||grid.dataset.allAlbum==="1")return;grid.dataset.allAlbum="1";
+ // Bring the Algeria heritage album directly beneath the magazine masthead.
+ const mast=document.querySelector(".mast");if(mast&&section!==mast.nextElementSibling)mast.insertAdjacentElement("afterend",section);
+ section.classList.add("gallery-visible");section.hidden=false;section.style.display="block";
  const title=strip.querySelector(".anrsh-history-strip-title");if(title)title.innerHTML='🇩🇿 <span data-album-folder></span> <small data-album-sub></small>';
  const folder=document.createElement("button");folder.type="button";folder.className="anrsh-algeria-folder";folder.setAttribute("aria-expanded","false");
  const gridLabel=document.createElement("div");gridLabel.className="anrsh-algeria-album-grid";gridLabel.hidden=true;
@@ -63,7 +66,7 @@ function boot(){
  "#photo-gallery .anrsh-history-strip-photos button span{display:block;padding:7px;font-weight:700;font-size:12px;color:#17324d}"+
  "@media(max-width:600px){#photo-gallery .anrsh-folder-count{display:none}#photo-gallery .anrsh-history-strip-photos{grid-template-columns:repeat(2,minmax(0,1fr))}}";
  document.head.append(style);
- folder.setAttribute("aria-expanded","false");grid.hidden=true;status.hidden=true;render();
+ folder.setAttribute("aria-expanded","true");grid.hidden=false;status.hidden=false;render();
  // Include every image attached to a published article, including images stored in the magazine API.
  fetch(API+"/api/articles?lang="+encodeURIComponent(document.documentElement.lang||"ar"),{headers:{"Accept":"application/json"}})
   .then(r=>{if(!r.ok)throw new Error("articles "+r.status);return r.json();})
