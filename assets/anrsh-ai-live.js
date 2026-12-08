@@ -32,7 +32,34 @@ function init(){
    const observer=new MutationObserver(()=>{if(dock())observer.disconnect();});
    observer.observe(document.body,{childList:true,subtree:true});
   }
-  robot.addEventListener("click",e=>{e.preventDefault();panel.classList.add("open");input.focus();});
+  // Allow finger/mouse dragging while docked in the top photo ribbon.
+  let startX=0,startY=0,offsetX=0,offsetY=0,activePointer=null,dragged=false,suppressClick=false;
+  robot.style.touchAction="none";
+  robot.addEventListener("pointerdown",e=>{
+   if(e.pointerType==="mouse"&&e.button!==0)return;
+   activePointer=e.pointerId;startX=e.clientX-offsetX;startY=e.clientY-offsetY;dragged=false;
+   try{robot.setPointerCapture(e.pointerId)}catch(_){}
+   e.preventDefault();
+  });
+  robot.addEventListener("pointermove",e=>{
+   if(activePointer!==e.pointerId)return;
+   const x=e.clientX-startX,y=e.clientY-startY;
+   if(Math.abs(x-offsetX)+Math.abs(y-offsetY)>6)dragged=true;
+   if(dragged){offsetX=x;offsetY=y;robot.style.transform="translate3d("+offsetX+"px,"+offsetY+"px,0)";e.preventDefault();}
+  });
+  const endDrag=e=>{
+   if(activePointer===null||(e&&e.pointerId!==undefined&&e.pointerId!==activePointer))return;
+   if(dragged)suppressClick=true;
+   activePointer=null;
+  };
+  robot.addEventListener("pointerup",endDrag);
+  robot.addEventListener("pointercancel",endDrag);
+  robot.addEventListener("lostpointercapture",endDrag);
+  robot.addEventListener("click",e=>{
+   e.preventDefault();
+   if(suppressClick){suppressClick=false;return;}
+   panel.classList.add("open");input.focus();
+  });
  }
  // Build one accessible form and keep the existing quick-question buttons.
  let form=$("anrshAiLiveForm");
