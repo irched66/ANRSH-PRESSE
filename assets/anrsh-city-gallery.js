@@ -59,7 +59,7 @@ function boot(){
  "#photo-gallery .anrsh-folder-action{padding:7px 11px;border-radius:8px;background:#f2a34a;color:#17324d;font-weight:800;font-size:12px;white-space:nowrap}"+
  "#photo-gallery .anrsh-algeria-folder strong,#photo-gallery .anrsh-algeria-folder small{display:block}#photo-gallery .anrsh-algeria-folder small{font-size:11px;color:#e4eadf}"+
  "#photo-gallery .anrsh-algeria-status{color:var(--muted);font-size:12px;margin:6px 2px}"+
- "#photo-gallery .anrsh-history-strip-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}"+
+ "#photo-gallery .anrsh-history-strip-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}#photo-gallery .anrsh-history-strip-photos[hidden]{display:none!important}"+
  "#photo-gallery .anrsh-history-strip-photos button{display:block;min-width:0;width:100%;padding:0;border:1px solid #d8c99e;border-radius:10px;overflow:hidden;background:#fff;cursor:pointer;text-align:center}"+
  "#photo-gallery .anrsh-history-strip-photos button img{display:block;width:100%;height:135px;object-fit:cover}"+
  "#photo-gallery .anrsh-history-strip-photos button span{display:block;padding:7px;font-weight:700;font-size:12px;color:#17324d}"+
@@ -69,7 +69,7 @@ function boot(){
  // Include every image attached to a published article, including images stored in the magazine API.
  fetch(API+"/api/articles?lang="+encodeURIComponent(document.documentElement.lang||"ar"),{headers:{"Accept":"application/json"}})
   .then(r=>{if(!r.ok)throw new Error("articles "+r.status);return r.json();})
-  .then(data=>{(data.articles||[]).forEach(a=>{const name=a.title_ar||a.title||lang().photo;let images=a.images;if(typeof images==="string"){try{images=JSON.parse(images)}catch(_){images=[];}}if(!Array.isArray(images))images=images?[images]:[];images.forEach(p=>add(typeof p==="string"?p:(p.url||p.src||p.image_url||p.image||p.path),p.alt||p.caption||p.title||name));if(a.image_url||a.image)add(a.image_url||a.image,name);});render();})
+  .then(data=>{(data.articles||[]).forEach(a=>{const name=a.title_ar||a.title||lang().photo;let images=a.images;if(typeof images==="string"){try{images=JSON.parse(images)}catch(_){images=[];}}if(!Array.isArray(images))images=images?[images]:[];images.forEach(p=>add(typeof p==="string"?p:(p.url||p.src||p.image_url||p.image||p.path),(p&&p.alt)|| (p&&p.caption)|| (p&&p.title)||name));if(a.image_url||a.image)add(a.image_url||a.image,name);});render();})
   .catch(()=>{status.textContent=all.length?all.length+" "+lang().count:lang().empty;});
  new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 }
