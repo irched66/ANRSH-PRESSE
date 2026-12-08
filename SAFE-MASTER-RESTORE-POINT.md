@@ -3,9 +3,9 @@ Date: 2026-12-08
 Repository: irched66/ANRSH-PRESSE
 
 ## Frozen source baseline
-- Protected reference branch: `safe-master-2026-12-08`
+- Reference snapshot branch (keep unchanged): `safe-master-2026-12-08`
 - Baseline commit: `c332ad04158f2ea18b7ad17754d30949863ab2e5`
-- The safe branch was created from the exact production commit and verified identical to `main` at creation time.
+- The snapshot branch was created from the exact production commit and verified identical to `main` at creation time.
 - Production deployment verified at the time of checkpoint: Cloudflare Pages production deployment `06ad9d2d-ab19-4746-b1b3-7a0fd7217587`.
 
 ## Development rule
