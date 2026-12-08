@@ -33,8 +33,8 @@ for label, pattern in required.items():
 
 print("PASS: World Class stylesheet linked after brand theme")
 required_notice_features = {
-    "memorial category": r'condolences:\\{',
-    "congratulations category": r'congratulations:\\{',
+    "memorial category": r'condolences:\{',
+    "congratulations category": r'congratulations:\{',
     "dedicated memorial section": r'id:"anrsh-memorials"',
     "dedicated congratulations section": r'id:"anrsh-congratulations"',
     "editorial category routing": r'categoryRaw==="condolences"',
