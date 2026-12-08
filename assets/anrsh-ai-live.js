@@ -20,7 +20,7 @@ function init(){
  if(robot){
   const fresh=robot.cloneNode(true);fresh.id="anrshAssistantDraggable";fresh.type="button";
   fresh.removeAttribute("style");fresh.dataset.livingReady="1";fresh.setAttribute("aria-label","افتح مساعد ANRSH الذكي");
-  fresh.innerHTML='<span class="anrsh-ask-bubble">🤖 ANRSH AI</span><img src="./assets/anrsh-assistant.svg?v=20261208-3" alt="روبوت ANRSH">';
+  fresh.innerHTML='<span class="anrsh-ask-bubble">🤖 ANRSH AI</span><img src="./assets/anrsh-assistant.svg?v=20261208-4" alt="روبوت ANRSH">';
   robot.replaceWith(fresh);robot=fresh;
   // Dock the assistant beside the rotating city photos instead of covering the page.
   const dock=()=>{
