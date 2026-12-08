@@ -1815,8 +1815,7 @@ const form=document.getElementById("anrsh-google-search");if(form)form.addEventL
 <button class="anrsh-assistant-open" id="anrshAssistantOpen" type="button" aria-label="افتح مساعد ANRSH"><img src="./assets/anrsh-assistant.svg?v=anr20261207" alt="روبوت ANRSH المتحرك"><span>🤖 اسألني!</span></button>
 <section class="anrsh-assistant-panel" id="anrshAssistantPanel" aria-label="مساعد ANRSH" aria-live="polite"><div class="anrsh-assistant-head"><strong>🤖 مساعد ANRSH</strong><button type="button" id="anrshAssistantClose" aria-label="إغلاق">×</button></div><div class="anrsh-assistant-body"><div class="anrsh-assistant-answer" id="anrshAssistantAnswer">مرحباً بكم! أنا مساعد ANRSH الإرشادي. كيف يمكنني مساعدتكم؟</div><div class="anrsh-assistant-questions"><button type="button" data-answer="docs">ما الوثائق المطلوبة لملفات التقاعد؟</button><button type="button" data-answer="cnr">كيف أتواصل مع مصالح CNR؟</button><button type="button" data-answer="anrsh">كيف أتواصل مع جمعية ANRSH؟</button><button type="button" data-answer="rights">أين أجد معلومات ذوي الحقوق؟</button></div><input id="anrshAssistantQuestion" type="text" placeholder="اكتب سؤالك هنا..." aria-label="اكتب سؤالك"><p class="anrsh-assistant-note">نسخة إرشادية أولية؛ لا ترسلوا أرقام الهوية أو الملفات الشخصية. المساعد ليس خدمة رسمية تابعة لـ CNR.</p></div></section>
 <script>
-(()=>{const panel=document.getElementById('anrshAssistantPanel'),open=document.getElementById('anrshAssistantOpen'),answer=document.getElementById('anrshAssistantAnswer');if(!panel||!open)return;open.addEventListener('click',()=>panel.classList.toggle('open'));document.getElementById('anrshAssistantClose').addEventListener('click',()=>panel.classList.remove('open'));const replies={docs:'تختلف الوثائق حسب نوع الملف والطلب. يرجى التحقق من القائمة الرسمية لدى الصندوق الوطني للتقاعد أو الوكالة المحلية قبل إعداد الملف.',cnr:'للاستفسارات المتعلقة بالتقاعد، يرجى استعمال قنوات الاتصال الرسمية المنشورة من طرف الصندوق الوطني للتقاعد CNR أو التوجه إلى وكالته المحلية.',anrsh:'يمكنكم متابعة أخبار وأنشطة الجمعية عبر مجلة ANRSH PRESSE وصفحتها الرسمية، أو التواصل مع المكتب الجهوي المختص.',rights:'تختلف الإجراءات حسب صفة ذوي الحقوق ونوع الخدمة. يرجى طلب التوضيح من الجهة الرسمية المعنية أو مكتب الجمعية الجهوي.'};panel.querySelectorAll('[data-answer]').forEach(b=>b.addEventListener('click',()=>{answer.textContent=replies[b.dataset.answer]||'يرجى التواصل مع الجهة المختصة للحصول على معلومة مؤكدة.'}));const input=document.getElementById('anrshAssistantQuestion');input.addEventListener('keydown',e=>{if(e.key==='Enter'&&input.value.trim()){answer.textContent='شكراً على سؤالك. خدمة الإجابة الذكية المباشرة ما زالت قيد الربط بمصدر موثوق؛ لا أريد تقديم معلومة غير مؤكدة.';input.value='';}});})();
-</script>
+
 
 
 
@@ -1963,4 +1962,5 @@ const form=document.getElementById("anrsh-google-search");if(form)form.addEventL
 <link rel="stylesheet" href="./assets/anrsh-ai-live.css?v=20261208-1">
 <script src="./assets/anrsh-ai-live.js?v=20261208-1" defer></script>
 <script src="./assets/anrsh-intro.js?v=20261208-1" defer></script>
+<script src="./assets/anrsh-city-gallery.js?v=20261208-1" defer></script>
 </body></html>
