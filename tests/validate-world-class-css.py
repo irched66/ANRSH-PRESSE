@@ -32,4 +32,17 @@ for label, pattern in required.items():
         sys.exit("FAIL: missing " + label)
 
 print("PASS: World Class stylesheet linked after brand theme")
+required_notice_features = {
+    "memorial category": r'condolences:\\{',
+    "congratulations category": r'congratulations:\\{',
+    "dedicated memorial section": r'id:"anrsh-memorials"',
+    "dedicated congratulations section": r'id:"anrsh-congratulations"',
+    "editorial category routing": r'categoryRaw==="condolences"',
+    "multi-image upload control": r'name="image_files"[^>]*multiple',
+}
+for label, pattern in required_notice_features.items():
+    if not re.search(pattern, html):
+        sys.exit("FAIL: missing " + label)
+
 print("PASS: responsive, accessibility, gallery and reading styles present")
+print("PASS: memorial and congratulations sections, categories and image upload are wired")
