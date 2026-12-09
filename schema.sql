@@ -124,3 +124,19 @@ CREATE TABLE IF NOT EXISTS advertisements (
 );
 CREATE INDEX IF NOT EXISTS idx_advertisements_public
   ON advertisements(is_active, starts_at, ends_at, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS retiree_concerns (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  full_name TEXT NOT NULL,
+  contact TEXT NOT NULL,
+  subject TEXT NOT NULL,
+  body TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'unread' CHECK (status IN ('unread','read','archived')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_retiree_concerns_status ON retiree_concerns(status, created_at DESC);
+CREATE TABLE IF NOT EXISTS concern_rate_limits (
+  rate_key TEXT PRIMARY KEY,
+  day TEXT NOT NULL,
+  count INTEGER NOT NULL DEFAULT 0
+);
