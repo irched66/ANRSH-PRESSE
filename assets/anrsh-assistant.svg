@@ -1,6 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" role="img" aria-label="روبوت ANRSH">
-<defs><linearGradient id="body" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c7e2f0"/></linearGradient><linearGradient id="navy" x2="0" y2="1"><stop stop-color="#245b83"/><stop offset="1" stop-color="#102d4b"/></linearGradient><linearGradient id="gold" x2="1" y2="1"><stop stop-color="#ffe19a"/><stop offset="1" stop-color="#d99532"/></linearGradient><filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-<ellipse cx="130" cy="239" rx="67" ry="10" fill="#102d4b" opacity=".16"/><g class="antenna"><path d="M130 36V18" stroke="#d99532" stroke-width="7" stroke-linecap="round"/><circle cx="130" cy="14" r="10" fill="#f4b94f" stroke="#fff" stroke-width="3"/></g>
-<g class="robot"><path d="M54 91Q54 43 101 43h58q47 0 47 48v53q0 39-40 39H94q-40 0-40-39z" fill="url(#body)" stroke="#173b5b" stroke-width="7"/><rect x="68" y="61" width="124" height="99" rx="31" fill="url(#navy)" stroke="#d7e8f1" stroke-width="4"/><g fill="#75f1ff" filter="url(#shadow)"><ellipse cx="103" cy="105" rx="11" ry="15"/><ellipse cx="157" cy="105" rx="11" ry="15"/></g><path class="robot-smile" d="M104 133q26 20 52 0" fill="none" stroke="#83f5e8" stroke-width="6" stroke-linecap="round"/><ellipse class="robot-laugh" cx="130" cy="135" rx="17" ry="12" fill="#83f5e8" opacity="0"/><path d="M53 91H37q-15 0-15 16v24q0 16 15 16h16M207 91h16q15 0 15 16v24q0 16-15 16h-16" fill="url(#body)" stroke="#173b5b" stroke-width="6"/><path d="M83 176l-8 30q-3 13 10 16l13 3q12 2 15-10l8-25" fill="url(#body)" stroke="#173b5b" stroke-width="6"/><g class="robot-wave-arm"><path d="M177 176l10 24q5 12 17 7l11-5q11-5 5-17l-12-24" fill="url(#body)" stroke="#173b5b" stroke-width="6"/><path d="M187 170l12-18q7-10 17-3l9 7q9 7 2 17l-14 18" fill="none" stroke="#173b5b" stroke-width="13" stroke-linecap="round"/><path d="M215 155q-3-15 7-18q10-3 13 8l2 8q11-8 17 0q5 8-4 14l-16 11q-12 5-17-7z" fill="url(#body)" stroke="#173b5b" stroke-width="4"/></g><rect x="82" y="174" width="96" height="55" rx="17" fill="url(#body)" stroke="#173b5b" stroke-width="6"/><rect x="96" y="185" width="68" height="31" rx="9" fill="url(#navy)"/><text x="130" y="207" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="800" fill="#f7d58a">ANRSH</text></g>
-<path d="M29 49l5 12 12 5-12 5-5 12-5-12-12-5 12-5zM226 51l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="url(#gold)"/>
-<style>.robot{transform-origin:130px 135px;animation:bob 2.4s ease-in-out infinite}.antenna{transform-origin:130px 36px;animation:tilt 3s ease-in-out infinite}.robot-wave-arm{transform-box:view-box;transform-origin:205px 177px;animation:wave 1.15s ease-in-out infinite}.robot-smile{animation:smile 2.8s ease-in-out infinite}.robot-laugh{animation:laugh 2.8s ease-in-out infinite}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@keyframes tilt{0%,100%{transform:rotate(0)}50%{transform:rotate(8deg)}}@keyframes wave{0%,100%{transform:rotate(0)}18%{transform:rotate(-24deg)}36%{transform:rotate(9deg)}54%{transform:rotate(-22deg)}72%{transform:rotate(8deg)}}@keyframes smile{0%,55%,100%{opacity:1}65%,90%{opacity:0}}@keyframes laugh{0%,55%,100%{opacity:0}65%,90%{opacity:.95}}@media(prefers-reduced-motion:reduce){.robot,.antenna,.robot-wave-arm,.robot-smile,.robot-laugh{animation:none}.robot-laugh{opacity:0}}</style></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 280" role="img" aria-label="روبوت المساعدة المرح ANRSH">
+<defs>
+ <linearGradient id="shell" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#b9d9ee"/></linearGradient>
+ <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#2879b8"/><stop offset="1" stop-color="#10345b"/></linearGradient>
+ <linearGradient id="screen" x2="0" y2="1"><stop stop-color="#102744"/><stop offset="1" stop-color="#06172b"/></linearGradient>
+ <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#ffe89a"/><stop offset="1" stop-color="#e99a2e"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<ellipse cx="130" cy="264" rx="72" ry="10" fill="#102d4b" opacity=".18"/>
+<g class="antenna"><path d="M130 39V20" stroke="#d99532" stroke-width="7" stroke-linecap="round"/><circle cx="130" cy="15" r="10" fill="#f4b94f" stroke="#fff" stroke-width="3"/></g>
+<g class="bot">
+ <!-- legs and boots -->
+ <path d="M91 208l-8 31q-3 12 10 15l15 2q12 1 14-11l5-30M157 208l8 31q3 12-10 15l-15 2q-12 1-14-11l-5-30" fill="url(#shell)" stroke="#173b5b" stroke-width="6"/>
+ <path d="M80 245q18-8 38 3l-1 12q-24 8-43-2zM142 248q20-11 39-3l6 13q-20 10-43 2z" fill="url(#blue)" stroke="#173b5b" stroke-width="5"/>
+ <!-- torso -->
+ <path d="M76 166q0-13 17-15h74q17 2 17 15l8 48q2 14-13 17H81q-15-3-13-17z" fill="url(#shell)" stroke="#173b5b" stroke-width="6"/>
+ <path d="M117 158h26l-4 17-9 9-9-9z" fill="url(#blue)" stroke="#d8efff" stroke-width="2"/>
+ <path d="M130 180l-10 12 10 23 10-23z" fill="#1685d0" stroke="#0b3761" stroke-width="3"/>
+ <text x="130" y="239" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="900" fill="#164c80">ANRSH</text>
+ <!-- tablet arm on left -->
+ <path d="M82 177l-20 12q-11 7-4 19l8 12q7 10 18 3l20-14" fill="none" stroke="#173b5b" stroke-width="18" stroke-linecap="round"/>
+ <path d="M82 177l-20 12q-11 7-4 19l8 12q7 10 18 3l20-14" fill="none" stroke="url(#shell)" stroke-width="12" stroke-linecap="round"/>
+ <g transform="rotate(-12 58 196)"><rect x="24" y="164" width="52" height="70" rx="8" fill="#24384d" stroke="#9ed4f3" stroke-width="4"/><rect x="29" y="170" width="42" height="55" rx="4" fill="#eaf6ff"/><text x="50" y="194" text-anchor="middle" font-size="8" font-weight="bold" fill="#174b7a">ANRSH</text><path d="M39 207q11-12 22 0" fill="none" stroke="#e89b32" stroke-width="3"/></g>
+ <!-- head -->
+ <path d="M49 91q0-48 47-48h68q47 0 47 48v48q0 39-40 39H89q-40 0-40-39z" fill="url(#shell)" stroke="#173b5b" stroke-width="7"/>
+ <rect x="63" y="61" width="134" height="105" rx="32" fill="url(#screen)" stroke="#d7e8f1" stroke-width="4"/>
+ <!-- ears -->
+ <rect x="28" y="91" width="25" height="54" rx="12" fill="url(#blue)" stroke="#173b5b" stroke-width="5"/>
+ <rect x="207" y="91" width="25" height="54" rx="12" fill="url(#blue)" stroke="#173b5b" stroke-width="5"/>
+ <!-- eyes and glasses -->
+ <g filter="url(#glow)" fill="#75efff"><ellipse cx="103" cy="105" rx="10" ry="14"/><ellipse cx="157" cy="105" rx="10" ry="14"/></g>
+ <g fill="none" stroke="#dcefff" stroke-width="5"><rect x="78" y="84" width="48" height="43" rx="13"/><rect x="134" y="84" width="48" height="43" rx="13"/><path d="M126 101q4-5 8 0"/></g>
+ <path d="M105 143q25 20 50 0" fill="none" stroke="#7df2df" stroke-width="6" stroke-linecap="round"/>
+ <path class="laugh" d="M108 139q22 31 44 0q-2 25-22 25q-20 0-22-25" fill="#ff6d78" opacity="0"/>
+ <!-- waving right arm -->
+ <g class="wave"><path d="M178 173l15 20q7 10 18 3l10-8q9-8 1-18l-17-20" fill="none" stroke="#173b5b" stroke-width="18" stroke-linecap="round"/><path d="M178 173l15 20q7 10 18 3l10-8q9-8 1-18l-17-20" fill="none" stroke="url(#shell)" stroke-width="12" stroke-linecap="round"/><path d="M203 151q-4-15 7-19q11-3 15 9l2 9q10-9 17-1q7 8-3 16l-17 12q-13 6-19-7z" fill="url(#shell)" stroke="#173b5b" stroke-width="4"/></g>
+</g>
+<path d="M22 47l5 12 12 5-12 5-5 12-5-12-12-5 12-5zM231 43l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="url(#gold)"/>
+<style>
+.bot{transform-origin:130px 145px;animation:bob 2.2s ease-in-out infinite}
+.antenna{transform-origin:130px 39px;animation:tilt 2.8s ease-in-out infinite}
+.wave{transform-box:view-box;transform-origin:198px 176px;animation:wave 1.05s ease-in-out infinite}
+.laugh{animation:laugh 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(-1deg)}}
+@keyframes tilt{0%,100%{transform:rotate(0)}50%{transform:rotate(9deg)}}
+@keyframes wave{0%,100%{transform:rotate(0)}20%{transform:rotate(-22deg)}40%{transform:rotate(9deg)}60%{transform:rotate(-19deg)}80%{transform:rotate(7deg)}}
+@keyframes laugh{0%,60%,100%{opacity:0}68%,88%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.bot,.antenna,.wave,.laugh{animation:none}.laugh{opacity:0}}
+</style></svg>
