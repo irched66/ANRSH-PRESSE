@@ -60,7 +60,7 @@ function init(){
  robot.addEventListener("click",e=>{
   e.preventDefault();e.stopImmediatePropagation();
   if(suppress){suppress=false;return;}
-  panel.classList.add("open");panel.style.setProperty("display","block","important");
+  panel.removeAttribute("aria-hidden");panel.classList.add("open");panel.style.setProperty("display","block","important");
   input.focus({preventScroll:true});
  },true);
  // Ensure the panel is above page overlays and all controls are real form controls.
