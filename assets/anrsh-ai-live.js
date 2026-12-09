@@ -18,6 +18,9 @@ function init(){
   robot.innerHTML='<span class="anrsh-ask-bubble">🤖 اسألني!</span><img src="./assets/anrsh-assistant.svg?v=20261209-robot4" alt="روبوت ANRSH">';
   document.body.appendChild(robot);
  }
+ // Always refresh the mascot image, including when an older robot button already exists in the page.
+ const mascot=robot.querySelector("img");
+ if(mascot){mascot.src="./assets/anrsh-assistant.svg?v=20261209-robot4-final";mascot.alt="روبوت المساعدة المرح ANRSH";}
  panel.dataset.robotV4="1";
  // Keep the existing robot node: replacing it breaks other legacy references.
  robot.style.setProperty("touch-action","none","important");
