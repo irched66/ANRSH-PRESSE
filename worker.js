@@ -616,7 +616,7 @@ export default {
         const fullName=clean(payload.fullName,100),contact=clean(payload.contact,254).toLowerCase(),subject=clean(payload.subject,40),body=clean(payload.body,3000);
         const subjects=["concern","suggestion","social","health","retirement","other"];
         if(fullName.length<3||!validEmail(contact)||!subjects.includes(subject)||body.length<10)return response({error:"يرجى إدخال الاسم والبريد الإلكتروني ونوع الرسالة ونص واضح (10 أحرف على الأقل)."},400,origin);
-        if(!payload.consent && payload.consent!==undefined)return response({error:"يرجى الموافقة على استخدام بيانات التواصل للرد على رسالتك."},400,origin);
+        if(payload.consent!==true)return response({error:"يرجى الموافقة على استخدام بيانات التواصل للرد على رسالتك."},400,origin);
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS retiree_concerns (id INTEGER PRIMARY KEY AUTOINCREMENT,full_name TEXT NOT NULL,contact TEXT NOT NULL,subject TEXT NOT NULL,body TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'unread' CHECK(status IN ('unread','read','archived')),created_at TEXT NOT NULL DEFAULT (datetime('now')))").run();
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS concern_rate_limits (rate_key TEXT PRIMARY KEY,day TEXT NOT NULL,count INTEGER NOT NULL DEFAULT 0)").run();
         const day=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Algiers",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
