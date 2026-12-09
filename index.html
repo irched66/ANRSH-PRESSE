@@ -1955,7 +1955,12 @@ const form=document.getElementById("anrsh-google-search");if(form)form.addEventL
 </style>
 <!-- Legacy duplicate robot handler removed: prevents double-toggle on mobile. -->
 
-\n<style id="anrsh-compact-comments-and-visible-robot">\n.reader-comments-bottom{padding:10px 5%!important;margin:12px auto!important;background:transparent!important;border:0!important;box-shadow:none!important}.reader-comments-fold{max-width:1100px;margin:0 auto;border:1px solid #d5b66f;border-radius:12px;background:#fff;box-shadow:0 4px 14px #193d2c12;overflow:hidden}.reader-comments-fold summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:10px 16px;cursor:pointer;list-style:none;color:#17324d;font-weight:800}.reader-comments-fold summary::-webkit-details-marker{display:none}.reader-comments-fold summary:after{content:"＋";font-size:22px;color:#b9822c}.reader-comments-fold[open] summary:after{content:"−"}.reader-comments-fold summary small{font-weight:500;color:#647383}.reader-comments-content{padding:0 16px 16px}.reader-comments-content .hint{font-size:13px;color:#647383;margin:5px 0 10px}body.night .reader-comments-fold{background:#1b2b24;border-color:#d5b66f}body.night .reader-comments-fold summary{color:#ffbd72}\n#anrshAssistantDraggable{bottom:18px!important;right:12px!important;z-index:2147483000!important;animation:anrsh-robot-float 2.8s ease-in-out infinite;box-shadow:0 6px 22px #10283c35!important}#anrshAssistantDraggable img{width:84px!important;height:84px!important}#anrshAssistantDraggable .anrsh-ask-bubble{font-size:17px!important;padding:8px 14px!important}@keyframes anrsh-robot-float{0%,100%{margin-bottom:0}50%{margin-bottom:7px}}@media(prefers-reduced-motion:reduce){#anrshAssistantDraggable{animation:none}}\n</style>\n<script src="./assets/anrsh-robot-comments-2027.js?v=20261207-4" defer></script>
+
+<style id="anrsh-compact-comments-and-visible-robot">
+.reader-comments-bottom{padding:10px 5%!important;margin:12px auto!important;background:transparent!important;border:0!important;box-shadow:none!important}.reader-comments-fold{max-width:1100px;margin:0 auto;border:1px solid #d5b66f;border-radius:12px;background:#fff;box-shadow:0 4px 14px #193d2c12;overflow:hidden}.reader-comments-fold summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:10px 16px;cursor:pointer;list-style:none;color:#17324d;font-weight:800}.reader-comments-fold summary::-webkit-details-marker{display:none}.reader-comments-fold summary:after{content:"＋";font-size:22px;color:#b9822c}.reader-comments-fold[open] summary:after{content:"−"}.reader-comments-fold summary small{font-weight:500;color:#647383}.reader-comments-content{padding:0 16px 16px}.reader-comments-content .hint{font-size:13px;color:#647383;margin:5px 0 10px}body.night .reader-comments-fold{background:#1b2b24;border-color:#d5b66f}body.night .reader-comments-fold summary{color:#ffbd72}
+#anrshAssistantDraggable{bottom:18px!important;right:12px!important;z-index:2147483000!important;animation:anrsh-robot-float 2.8s ease-in-out infinite;box-shadow:0 6px 22px #10283c35!important}#anrshAssistantDraggable img{width:84px!important;height:84px!important}#anrshAssistantDraggable .anrsh-ask-bubble{font-size:17px!important;padding:8px 14px!important}@keyframes anrsh-robot-float{0%,100%{margin-bottom:0}50%{margin-bottom:7px}}@media(prefers-reduced-motion:reduce){#anrshAssistantDraggable{animation:none}}
+</style>
+<script src="./assets/anrsh-robot-comments-2027.js?v=20261207-4" defer></script>
 
 <style id="anrsh-living-robot-v1">
 #anrshAssistantDraggable{
@@ -1977,59 +1982,14 @@ const form=document.getElementById("anrsh-google-search");if(form)form.addEventL
 @media(max-width:600px){#anrshAssistantDraggable{right:8px!important;bottom:12px!important;padding:6px 9px!important}#anrshAssistantDraggable img{width:76px!important;height:76px!important}#anrshAssistantDraggable .anrsh-ask-bubble{font-size:14px!important}}
 @media(prefers-reduced-motion:reduce){#anrshAssistantDraggable,#anrshAssistantDraggable img{animation:none!important}}
 </style>
-<script id="anrsh-living-robot-v1">
-(()=> {
- const boot=()=>{
-  if(!document.body)return;
-  const panel=document.getElementById("anrshAssistantPanel");
-  if(!panel)return;
-  let robot=document.getElementById("anrshAssistantDraggable");
-  if(!robot){
-   robot=document.createElement("button");robot.type="button";robot.id="anrshAssistantDraggable";
-   robot.setAttribute("aria-label","اسحب الروبوت أو اضغط لفتح مساعد ANRSH");
-   robot.innerHTML='<span class="anrsh-ask-bubble">🤖 اسألني!</span><img src="./assets/anrsh-assistant.svg?v=20261208-8" alt="روبوت ANRSH">';
-   document.body.appendChild(robot);
-  }
-  if(robot.dataset.livingReady==="1")return;
-  robot.dataset.livingReady="1";
-  let active=null,sx=0,sy=0,ox=0,oy=0,moved=false;
-  const saved=()=>{try{const p=JSON.parse(localStorage.getItem("anrsh_robot_comment_position")||"null");if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Math.abs(p.x)<window.innerWidth*0.45&&Math.abs(p.y)<window.innerHeight*0.45){ox=p.x;oy=p.y;robot.style.transform="translate("+ox+"px,"+oy+"px)"}else{ox=0;oy=0;localStorage.removeItem("anrsh_robot_comment_position");robot.style.transform="translate(0px,0px)"}}catch(e){ox=0;oy=0;robot.style.transform="translate(0px,0px)"}};
-  saved();
-  robot.addEventListener("pointerdown",e=>{
-   if(e.pointerType==="mouse"&&e.button!==0)return;
-   active=e.pointerId;sx=e.clientX-ox;sy=e.clientY-oy;moved=false;
-   robot.setPointerCapture?.(active);robot.classList.add("dragging");e.preventDefault();
-  });
-  robot.addEventListener("pointermove",e=>{
-   if(active!==e.pointerId)return;
-   const x=e.clientX-sx,y=e.clientY-sy;
-   if(Math.abs(x-ox)+Math.abs(y-oy)>6)moved=true;
-   if(moved){ox=x;oy=y;robot.style.transform="translate("+ox+"px,"+oy+"px)";e.preventDefault()}
-  });
-  const end=e=>{
-   if(active===null||(e&&e.pointerId!==undefined&&e.pointerId!==active))return;
-   if(moved){try{localStorage.setItem("anrsh_robot_comment_position",JSON.stringify({x:ox,y:oy}))}catch(err){}}
-   active=null;robot.classList.remove("dragging");
-  };
-  robot.addEventListener("pointerup",end);robot.addEventListener("pointercancel",end);robot.addEventListener("lostpointercapture",end);
-  robot.addEventListener("click",e=>{
-   if(moved){e.preventDefault();e.stopImmediatePropagation();moved=false;return}
-   panel.classList.toggle("open");
-  });
-  const close=document.getElementById("anrshAssistantClose");
-  if(close&&!close.dataset.livingReady){close.dataset.livingReady="1";close.addEventListener("click",()=>panel.classList.remove("open"))}
- };
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
- setTimeout(boot,500);setTimeout(boot,1600);
-})();
-</script>
+<!-- Robot creation and touch handling are owned by anrsh-ai-live.js only. -->
 
 
 
 
 <!-- ANRSH AI + INTRO ACTIVATION -->
-<link rel="stylesheet" href="./assets/anrsh-ai-live.css?v=20261209-5">
-<script src="./assets/anrsh-ai-live.js?v=20261209-5" defer></script>
+<link rel="stylesheet" href="./assets/anrsh-ai-live.css?v=20261209-6">
+<script src="./assets/anrsh-ai-live.js?v=20261209-6" defer></script>
 <link rel="stylesheet" href="./assets/anrsh-operations-center-2027.css?v=20261208-1">
 <script src="./assets/anrsh-operations-center-2027.js?v=20261208-1" defer></script>
 <script src="./assets/anrsh-intro.js?v=20261209-1" defer></script>
