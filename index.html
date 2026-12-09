@@ -2210,3 +2210,62 @@ body.night #retiree-smart-guide{
 }
 </style>
 
+
+
+<style id="ANRSH-SMART-GUIDE-CLOSE-20261209">
+html body #retiree-smart-guide{position:relative!important}
+html body #retiree-smart-guide .smart-guide-close{
+ position:absolute!important;top:12px!important;inset-inline-end:12px!important;
+ z-index:5!important;width:42px!important;height:42px!important;
+ display:grid!important;place-items:center!important;border:2px solid #d6a34c!important;
+ border-radius:50%!important;background:#17324d!important;color:#fff!important;
+ font:700 25px/1 Arial,sans-serif!important;cursor:pointer!important;
+ box-shadow:0 3px 10px rgba(0,0,0,.16)!important;
+}
+html body #retiree-smart-guide .smart-guide-close:focus-visible,
+html body #smart-guide-reopen:focus-visible{outline:3px solid #f2a34a!important;outline-offset:3px!important}
+html body #smart-guide-reopen{
+ position:fixed!important;z-index:9998!important;inset-inline-end:14px!important;bottom:18px!important;
+ display:none;align-items:center!important;gap:8px!important;padding:12px 17px!important;
+ border:2px solid #f2a34a!important;border-radius:999px!important;
+ background:#17324d!important;color:#fff!important;font:700 14px/1.3 inherit!important;
+ box-shadow:0 5px 18px rgba(0,0,0,.24)!important;cursor:pointer!important;
+}
+html body #smart-guide-reopen[hidden]{display:none!important}
+@media(max-width:600px){
+ html body #retiree-smart-guide .smart-guide-close{top:8px!important;inset-inline-end:8px!important;width:38px!important;height:38px!important}
+ html body #smart-guide-reopen{bottom:12px!important;inset-inline-end:10px!important;padding:11px 14px!important}
+}
+</style>
+<script id="ANRSH-SMART-GUIDE-CLOSE-JS-20261209">
+(()=> {
+ const guide=document.getElementById('retiree-smart-guide');
+ if(!guide || guide.dataset.dismissReady)return;
+ guide.dataset.dismissReady='1';
+ const close=document.createElement('button');
+ close.type='button';close.className='smart-guide-close';
+ close.setAttribute('aria-label','إغلاق الدليل الذكي');
+ close.setAttribute('title','إغلاق الدليل الذكي');close.textContent='×';
+ const reopen=document.createElement('button');
+ reopen.type='button';reopen.id='smart-guide-reopen';
+ reopen.setAttribute('aria-label','إظهار الدليل الذكي');
+ reopen.innerHTML='<span aria-hidden="true">📘</span><span>الدليل الذكي</span>';
+ guide.querySelector('.head')?.appendChild(close);
+ document.body.appendChild(reopen);
+ close.addEventListener('click',()=>{
+   guide.hidden=true;reopen.style.display='inline-flex';
+   reopen.hidden=false;reopen.focus({preventScroll:true});
+ });
+ reopen.addEventListener('click',()=>{
+   guide.hidden=false;reopen.style.display='none';
+   guide.scrollIntoView({behavior:'smooth',block:'center'});
+   close.focus({preventScroll:true});
+ });
+ document.addEventListener('keydown',event=>{
+   if(event.key==='Escape' && !guide.hidden){
+     guide.hidden=true;reopen.style.display='inline-flex';reopen.hidden=false;
+   }
+ });
+})();
+</script>
+
