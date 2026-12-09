@@ -15,7 +15,7 @@ function init(){
  if(!robot){
   robot=document.createElement("button");robot.type="button";robot.id="anrshAssistantDraggable";
   robot.setAttribute("aria-label","اسحب الروبوت أو اضغط لفتح مساعد ANRSH");
-  robot.innerHTML='<span class="anrsh-ask-bubble">🤖 اسألني!</span><img src="./assets/anrsh-assistant.svg?v=20261209-6" alt="روبوت ANRSH">';
+  robot.innerHTML='<span class="anrsh-ask-bubble">🤖 اسألني!</span><img src="./assets/anrsh-assistant.svg?v=20261209-robot4" alt="روبوت ANRSH">';
   document.body.appendChild(robot);
  }
  panel.dataset.robotV4="1";
