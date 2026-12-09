@@ -39,7 +39,7 @@ body.night .article-card{background:#1b2b24;border-color:#34483d}body.night .art
 .admin{background:#e9eee8;border:1px solid #d6dfd5;border-radius:12px;padding:20px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.btn{background:var(--g);color:white;border:0;border-radius:8px;padding:11px 17px;font-weight:bold;cursor:pointer}.btn.gold{background:var(--gold);color:#1c2b23}
 .modal{position:fixed;inset:0;background:#071b16c9;display:none;place-items:center;z-index:50;padding:18px}.modal.show{display:grid}.dialog{background:white;border-radius:14px;padding:24px;width:min(420px,100%)}.dialog h3{margin-top:0;color:var(--g)}.dialog input{width:100%;padding:12px;border:1px solid #cbd5ca;border-radius:8px;margin:10px 0}.hint{font-size:13px;color:var(--muted)}
 #sonatrach-retirees .feature-card{height:100%}#sonatrach-retirees .source-link{display:inline-block;margin-top:12px;color:var(--g);font-weight:700;text-decoration:underline}html[lang="ar"] .trans-fr,html[lang="ar"] .trans-en,html[lang="fr"] .trans-ar,html[lang="fr"] .trans-en,html[lang="en"] .trans-ar,html[lang="en"] .trans-fr{display:none}#sonatrach-retirees .trans-ar p,#sonatrach-retirees .trans-fr p,#sonatrach-retirees .trans-en p{line-height:1.9}footer{background:#0b2821;color:#e7eee8;text-align:center;padding:28px 5%;margin-top:45px}
-#photo-gallery{display:none!important}#photo-gallery.gallery-visible{display:block!important}#photo-gallery .magazine-gallery-card{padding:0;overflow:hidden;cursor:pointer;text-align:start;border:1px solid #e2e5dc;background:#fff;border-radius:12px;box-shadow:0 4px 14px #193d2c0b;transition:transform .18s,box-shadow .18s}#photo-gallery .magazine-gallery-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px #193d2c20}#photo-gallery .magazine-gallery-card img{display:block;width:100%;height:220px;object-fit:cover;background:#e9eee8}#photo-gallery .magazine-gallery-caption{display:block;padding:10px 13px;color:var(--g);font-weight:700;line-height:1.5}#photo-gallery .magazine-gallery-meta{display:block;padding:0 13px 12px;color:var(--muted);font-size:12px}body.night #photo-gallery .magazine-gallery-card{background:#1b2b24;border-color:#34483d}body.night #photo-gallery .magazine-gallery-caption{color:#e5d09a}@media(max-width:650px){#photo-gallery .magazine-gallery-card img{height:175px}}
+#photo-gallery{display:block!important;visibility:visible!important;opacity:1!important}#photo-gallery.gallery-visible{display:block!important}#photo-gallery .magazine-gallery-card{padding:0;overflow:hidden;cursor:pointer;text-align:start;border:1px solid #e2e5dc;background:#fff;border-radius:12px;box-shadow:0 4px 14px #193d2c0b;transition:transform .18s,box-shadow .18s}#photo-gallery .magazine-gallery-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px #193d2c20}#photo-gallery .magazine-gallery-card img{display:block;width:100%;height:220px;object-fit:cover;background:#e9eee8}#photo-gallery .magazine-gallery-caption{display:block;padding:10px 13px;color:var(--g);font-weight:700;line-height:1.5}#photo-gallery .magazine-gallery-meta{display:block;padding:0 13px 12px;color:var(--muted);font-size:12px}body.night #photo-gallery .magazine-gallery-card{background:#1b2b24;border-color:#34483d}body.night #photo-gallery .magazine-gallery-caption{color:#e5d09a}@media(max-width:650px){#photo-gallery .magazine-gallery-card img{height:175px}}
 .gallery-modal{position:fixed;inset:0;background:#061812ed;display:none;place-items:center;z-index:80;padding:16px}.gallery-modal.show{display:grid}.gallery-dialog{width:min(900px,100%);max-height:92vh;background:#102f28;border:1px solid var(--gold);border-radius:14px;padding:14px;color:#fff;display:flex;flex-direction:column;gap:10px}.gallery-dialog img{width:100%;max-height:68vh;object-fit:contain;border-radius:9px;background:#071b16}.gallery-controls{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.gallery-controls button{background:var(--gold);color:#17251f;border:0;border-radius:8px;padding:9px 14px;font:inherit;font-weight:bold;cursor:pointer}.gallery-count{color:#f2dfac;font-size:13px}.cover-slide{width:clamp(160px,24vw,260px);height:auto;max-height:340px;object-fit:contain;border-radius:14px;border:3px solid var(--gold);background:#fff;box-shadow:0 10px 35px #0008;z-index:2}footer b{color:var(--gold)}
 .portrait-photo{width:180px;object-fit:cover;display:block;padding:0}@media(max-width:650px){.portrait-photo{width:115px;height:115px}.mastin{align-items:flex-start}.seal{width:62px;height:62px;font-size:15px}.cover{grid-template-columns:1fr}.coverart{min-height:240px;grid-row:1}.coverart:before{width:135px;height:135px}.coverart:after{width:170px;height:170px}.covertext{padding:24px}.message{grid-template-columns:1fr}.portrait{height:115px}.breaking{font-size:13px}}
 
@@ -1276,39 +1276,37 @@ async function loadANRSHVideos(){
  const target=document.getElementById("anrshVideoGallery");
  const featured=document.getElementById("anrshVideoFeaturedPlayer");
  if(!target||!featured)return;
+ const language=document.documentElement.lang||"ar";
+ const localVideos=[
+  {video_url:"./847952785_1792243281471619.mp4",title:"ANRSH TV — تغطية وأنشطة الجمعية",description:"فيديو محفوظ ضمن ملفات المجلة."},
+  {video_url:"./assets/847537731_1796730807372817.mp4",title:"ANRSH TV — من أرشيف المجلة",description:"فيديو محفوظ ضمن مكتبة وسائط المجلة."}
+ ];
+ const makeVideoCard=(v)=>{
+  const card=document.createElement("article");card.className="card";
+  const player=document.createElement("video");player.controls=true;player.playsInline=true;player.preload="metadata";player.src=v.video_url;player.style.cssText="width:100%;aspect-ratio:16/9;border-radius:12px;background:#000";
+  player.setAttribute("aria-label",v.title||"ANRSH TV");
+  const title=document.createElement("h3");title.textContent=v.title||"ANRSH TV";
+  card.append(player,title);
+  if(v.description){const p=document.createElement("p");p.textContent=v.description;card.append(p);}
+  return card;
+ };
+ let rows=[];
  try{
-  const language=document.documentElement.lang||"ar";
   const res=await fetch(ANRSH_API+"/api/videos?lang="+encodeURIComponent(language),{headers:apiHeaders});
-  if(!res.ok)return;
-  const data=await res.json();const rows=Array.isArray(data.videos)?data.videos:[];
-  target.replaceChildren();featured.replaceChildren();
-  const makeVideoCard=(v)=>{
-   const card=document.createElement("article");card.className="card";
-   const player=document.createElement("video");player.controls=true;player.playsInline=true;player.preload="metadata";player.src=v.video_url;player.style.cssText="width:100%;aspect-ratio:16/9;border-radius:12px;background:#000";
-   player.setAttribute("aria-label",v.title||"ANRSH TV");
-   const title=document.createElement("h3");title.textContent=v.title||"ANRSH TV";
-   card.append(player,title);
-   if(v.description){const p=document.createElement("p");p.textContent=v.description;card.append(p);}
-   return card;
-  };
-  if(!rows.length){
-   const empty=document.createElement("p");empty.className="hint";
-   empty.textContent=language==="fr"?"Ajoutez d’abord la vidéo de présentation d’ANRSH DIGITAL depuis l’espace du rédacteur en chef.":language==="en"?"Upload an ANRSH association video from the editor-in-chief area first.":"أضف أولاً فيديو لأنشطة الجمعية من لوحة رئيس التحرير.";
-   featured.append(empty);
-   const folder=document.getElementById("anrshVideoFolder");if(folder)folder.hidden=true;
-   const toggle=document.getElementById("anrshVideosToggle");if(toggle)toggle.hidden=true;
-   return;
-  }
-  featured.append(makeVideoCard(rows[0]));
-  rows.slice(1).forEach(v=>target.append(makeVideoCard(v)));
-  const folder=document.getElementById("anrshVideoFolder");
-  const toggle=document.getElementById("anrshVideosToggle");
-  if(folder&&toggle){
-   const hasMore=rows.length>1;toggle.hidden=!hasMore;folder.hidden=true;
-   toggle.setAttribute("aria-expanded","false");
-   toggle.textContent=language==="fr"?"📁 Voir toutes les vidéos":language==="en"?"📁 View all videos":"📁 مشاهدة جميع الفيديوهات";
-  }
- }catch(e){console.warn("ANRSH TV load failed",e);}
+  if(res.ok){const data=await res.json();rows=Array.isArray(data.videos)?data.videos:[];}
+ }catch(e){console.warn("ANRSH TV API unavailable; showing repository videos.",e);}
+ if(!rows.length)rows=localVideos;
+ target.replaceChildren();featured.replaceChildren();
+ featured.append(makeVideoCard(rows[0]));
+ rows.slice(1).forEach(v=>target.append(makeVideoCard(v)));
+ const folder=document.getElementById("anrshVideoFolder");
+ const toggle=document.getElementById("anrshVideosToggle");
+ if(folder&&toggle){
+  const hasMore=rows.length>1;toggle.hidden=!hasMore;folder.hidden=true;
+  toggle.setAttribute("aria-expanded","false");
+  toggle.textContent=language==="fr"?"📁 Voir toutes les vidéos":language==="en"?"📁 View all videos":"📁 مشاهدة جميع الفيديوهات";
+  if(!toggle.dataset.bound){toggle.addEventListener("click",()=>{const open=folder.hidden;folder.hidden=!open;toggle.setAttribute("aria-expanded",String(open));});toggle.dataset.bound="1";}
+ }
 }
 async function loadBreakingNews(){
   try{
