@@ -4,7 +4,7 @@ function boot(){
  if(document.getElementById("anrsh-intro-overlay"))return;
  const overlay=document.createElement("div");overlay.id="anrsh-intro-overlay";
  Object.assign(overlay.style,{position:"fixed",inset:"0",zIndex:"2147483000",background:"#061a16",display:"grid",placeItems:"center",padding:"12px",overflow:"hidden"});
- const video=document.createElement("video");video.src=VIDEO;video.autoplay=true;video.muted=true;video.defaultMuted=true;video.playsInline=true;video.controls=false;video.preload="auto";
+ const video=document.createElement("video");video.src=VIDEO;video.autoplay=true;video.muted=false;video.defaultMuted=false;video.playsInline=true;video.controls=true;video.preload="auto";
  Object.assign(video.style,{display:"block",width:"100%",height:"100%",maxWidth:"1100px",objectFit:"contain",background:"#061a16"});
  video.setAttribute("playsinline","");video.setAttribute("webkit-playsinline","");
  const shade=document.createElement("div");
@@ -28,9 +28,9 @@ function boot(){
  let closed=false;
  const finish=()=>{if(closed)return;closed=true;video.pause();overlay.style.transition="opacity .55s ease";overlay.style.opacity="0";setTimeout(()=>overlay.remove(),580);};
  const fadeGreeting=()=>{if(welcome.isConnected){welcome.style.animation="anrshWelcomeOut .8s ease forwards";setTimeout(()=>{if(shade.isConnected)shade.remove();},850);}};
- const fallback=document.createElement("button");fallback.type="button";fallback.textContent="▶ الدخول إلى المجلة";
+ const fallback=document.createElement("button");fallback.type="button";fallback.textContent="▶ تشغيل الفيديو بالصوت";
  Object.assign(fallback.style,{display:"none",position:"absolute",bottom:"max(22px,env(safe-area-inset-bottom))",left:"50%",transform:"translateX(-50%)",border:"1px solid #f2a34a",borderRadius:"14px",padding:"12px 22px",background:"#17324d",color:"#fff",font:"bold 16px Tahoma,Arial,sans-serif",zIndex:"3"});
- fallback.addEventListener("click",()=>{video.play().then(()=>fallback.remove()).catch(()=>{});});
+ fallback.addEventListener("click",()=>{video.muted=false;video.defaultMuted=false;video.play().then(()=>fallback.remove()).catch(()=>{fallback.textContent="تعذر التشغيل — اضغط على زر التشغيل في الفيديو";});});
  video.addEventListener("ended",finish);
  video.addEventListener("error",()=>{finish();});
  overlay.append(video,shade,fallback);document.body.appendChild(overlay);
