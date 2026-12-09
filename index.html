@@ -1989,7 +1989,7 @@ const form=document.getElementById("anrsh-google-search");if(form)form.addEventL
 
 <!-- ANRSH AI + INTRO ACTIVATION -->
 <link rel="stylesheet" href="./assets/anrsh-ai-live.css?v=20261209-6">
-<script src="./assets/anrsh-ai-live.js?v=20261209-6" defer></script>
+<script src="./assets/anrsh-ai-live.js?v=20261209-7" defer></script>
 <link rel="stylesheet" href="./assets/anrsh-operations-center-2027.css?v=20261208-1">
 <script src="./assets/anrsh-operations-center-2027.js?v=20261208-1" defer></script>
 <script src="./assets/anrsh-intro.js?v=20261209-1" defer></script>
@@ -2155,3 +2155,8 @@ html body #anrshAssistantClose:active{transform:scale(.94)}
 <script id="ANRSH-ROBOT-CLOSE-PANEL-20261209">
 (()=>{const panel=document.getElementById('anrshAssistantPanel');const close=document.getElementById('anrshAssistantClose');if(!panel||!close||close.dataset.panelCloseReady)return;close.dataset.panelCloseReady='1';close.addEventListener('click',()=>{panel.classList.remove('open');panel.style.display='none';panel.setAttribute('aria-hidden','true');const nav=document.querySelector('.nav');const folder=document.getElementById('navMenuToggle');if(nav)nav.classList.remove('is-expanded');if(folder){folder.setAttribute('aria-expanded','false');const icon=folder.querySelector('.nav-menu-icon');if(icon)icon.textContent='📁';}});document.addEventListener('click',event=>{if(event.target.closest('#anrshAssistantDraggable')){panel.style.removeProperty('display');panel.removeAttribute('aria-hidden');panel.classList.add('open');}});})();
 </script>
+
+<style id="ANRSH-ROBOT-CLOSE-FINAL-FIX-20261209">
+html body #anrshAssistantPanel[aria-hidden="true"]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+html body #anrshAssistantPanel.open[aria-hidden="true"]{display:none!important}
+</style>
