@@ -10,8 +10,14 @@ const L={
 const lang=()=>{let x=(document.documentElement.lang||"ar").slice(0,2).toLowerCase();return L[x]?x:"ar";};
 function init(){
  const panel=$("anrshAssistantPanel"),input=$("anrshAssistantQuestion"),answer=$("anrshAssistantAnswer");
- const robot=$("anrshAssistantDraggable");
- if(!panel||!input||!answer||!robot||panel.dataset.robotV4)return;
+ let robot=$("anrshAssistantDraggable");
+ if(!panel||!input||!answer||panel.dataset.robotV4)return;
+ if(!robot){
+  robot=document.createElement("button");robot.type="button";robot.id="anrshAssistantDraggable";
+  robot.setAttribute("aria-label","اسحب الروبوت أو اضغط لفتح مساعد ANRSH");
+  robot.innerHTML='<span class="anrsh-ask-bubble">🤖 اسألني!</span><img src="./assets/anrsh-assistant.svg?v=20261209-6" alt="روبوت ANRSH">';
+  document.body.appendChild(robot);
+ }
  panel.dataset.robotV4="1";
  // Keep the existing robot node: replacing it breaks other legacy references.
  robot.style.setProperty("touch-action","none","important");
@@ -19,11 +25,10 @@ function init(){
  robot.style.setProperty("user-select","none","important");
  robot.querySelectorAll("*").forEach(n=>n.style.setProperty("pointer-events","none","important"));
  let active=null,originX=0,originY=0,startX=0,startY=0,moved=false,suppress=false;
- let saved=null;try{saved=JSON.parse(localStorage.getItem("anrsh_robot_position_v4")||"null")}catch(_){}
+ // Ignore stale legacy drag offsets that could place the mascot outside the phone viewport.
+ try{localStorage.removeItem("anrsh_robot_comment_position");localStorage.removeItem("anrsh_robot_position_v4")}catch(_){}
+ robot.style.setProperty("transform","none","important");
  const base=()=>{const r=robot.getBoundingClientRect();return {x:r.left,y:r.top}};
- if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)){
-   const b=base();robot.style.setProperty("transform","translate3d("+(saved.x-b.x)+"px,"+(saved.y-b.y)+"px,0)","important");
- }
  const down=e=>{
   if(e.pointerType==="mouse"&&e.button!==0)return;
   active=e.pointerId;const b=base();originX=b.x;originY=b.y;startX=e.clientX;startY=e.clientY;moved=false;
