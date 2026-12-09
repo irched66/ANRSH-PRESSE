@@ -2172,3 +2172,18 @@ html body section#global-markets > .card:first-of-type {
   html body section#global-markets { padding: 14px 10px !important; }
 }
 </style>
+
+
+<style id="ANRSH-MARKET-TICKER-RESTORE-20261209">
+/* Correct child positions: first card after heading is the live ticker; second is the large chart. */
+html body #global-markets > div.card:nth-of-type(2) {
+  display: block !important;
+  visibility: visible !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+html body #global-markets > div.card:nth-of-type(3) {
+  display: none !important;
+}
+</style>
