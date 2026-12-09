@@ -2141,3 +2141,7 @@ html body .nav .nav-menu-toggle:focus-visible{outline:3px solid #f28c28!importan
 <script id="ANRSH-COLLAPSIBLE-NAV-20261209-JS">
 (()=>{const nav=document.querySelector('.nav');const toggle=document.getElementById('navMenuToggle');const links=document.getElementById('mainNavLinks');if(!nav||!toggle||!links||toggle.dataset.ready)return;toggle.dataset.ready='1';const setOpen=open=>{nav.classList.toggle('is-expanded',open);toggle.setAttribute('aria-expanded',String(open));toggle.querySelector('.nav-menu-icon').textContent=open?'✕':'📁';};toggle.addEventListener('click',()=>setOpen(!nav.classList.contains('is-expanded')));links.addEventListener('click',event=>{if(event.target.closest('a'))setOpen(false);});document.addEventListener('keydown',event=>{if(event.key==='Escape')setOpen(false);});})();
 </script>
+
+<script id="ANRSH-ROBOT-CLOSE-COLLAPSE-NAV">
+(()=>{const close=document.getElementById('anrshAssistantClose');const nav=document.querySelector('.nav');const toggle=document.getElementById('navMenuToggle');if(!close||!nav||!toggle||close.dataset.navCloseReady)return;close.dataset.navCloseReady='1';close.addEventListener('click',()=>{nav.classList.remove('is-expanded');toggle.setAttribute('aria-expanded','false');const icon=toggle.querySelector('.nav-menu-icon');if(icon)icon.textContent='📁';});})();
+</script>
