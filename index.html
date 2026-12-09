@@ -2130,3 +2130,83 @@ html body #anrshAssistantClose:active{transform:scale(.94)}
 html body #anrshAssistantPanel[aria-hidden="true"]{display:none!important;visibility:hidden!important;pointer-events:none!important}
 html body #anrshAssistantPanel.open[aria-hidden="true"]{display:none!important}
 </style>
+
+
+<style id="ANRSH-SMART-GUIDE-CENTER-20261209">
+/* Give the Smart Retiree Guide a clear, centered position on desktop and mobile. */
+html body #retiree-smart-guide{
+  width:min(100%,1040px)!important;
+  margin:30px auto 36px!important;
+  padding:clamp(16px,3vw,26px)!important;
+  border:1px solid #d9c99e!important;
+  border-radius:20px!important;
+  background:linear-gradient(145deg,#fffdf7 0%,#f4f7f5 100%)!important;
+  box-shadow:0 12px 32px rgba(23,50,77,.12)!important;
+  scroll-margin-top:82px!important;
+}
+html body #retiree-smart-guide>.head{
+  justify-content:center!important;
+  align-items:center!important;
+  text-align:center!important;
+  flex-direction:column!important;
+  gap:3px!important;
+  border-bottom:2px solid #f2a34a!important;
+  padding-bottom:13px!important;
+}
+html body #retiree-smart-guide>.head h2{
+  font-size:clamp(25px,4vw,34px)!important;
+  letter-spacing:.1px!important;
+}
+html body #retiree-smart-guide>.guide-intro{
+  justify-content:center!important;
+  text-align:center!important;
+  max-width:760px!important;
+  margin:15px auto 18px!important;
+  padding:17px 20px!important;
+  border-radius:15px!important;
+  box-shadow:0 4px 14px rgba(23,50,77,.06)!important;
+}
+html body #retiree-smart-guide>.guide-intro>div:last-child{text-align:center!important}
+html body #retiree-smart-guide .guide-mark{
+  width:58px!important;height:58px!important;font-size:15px!important;
+  border:2px solid #f2a34a!important;border-radius:16px!important;
+}
+html body #retiree-smart-guide .guide-intro h2{font-size:clamp(20px,3vw,26px)!important}
+html body #retiree-smart-guide .guide-intro p{font-size:13px!important}
+html body #retiree-smart-guide .guide-folders{
+  width:min(100%,850px)!important;
+  margin:0 auto!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:12px!important;
+}
+html body #retiree-smart-guide .guide-folder{
+  border-color:#d7e0df!important;
+  box-shadow:0 5px 15px rgba(23,50,77,.07)!important;
+  transition:transform .18s,box-shadow .18s!important;
+}
+html body #retiree-smart-guide .guide-folder:hover{
+  transform:translateY(-2px)!important;
+  box-shadow:0 9px 20px rgba(23,50,77,.12)!important;
+}
+html body #retiree-smart-guide .guide-folder summary{min-height:78px!important}
+html body #retiree-smart-guide .guide-note{
+  max-width:850px!important;margin:16px auto 0!important;text-align:center!important;
+}
+body.night #retiree-smart-guide{
+  background:linear-gradient(145deg,#1b2b24,#17251f)!important;
+  border-color:#806c42!important;
+}
+@media(max-width:700px){
+  html body #retiree-smart-guide{width:calc(100% - 16px)!important;margin:20px auto 26px!important;padding:13px 10px!important}
+  html body #retiree-smart-guide>.guide-intro{padding:13px 9px!important;gap:9px!important}
+  html body #retiree-smart-guide .guide-mark{width:48px!important;height:48px!important}
+  html body #retiree-smart-guide .guide-folders{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  html body #retiree-smart-guide .guide-folder summary{min-height:68px!important;padding:8px!important;font-size:12px!important;gap:7px!important}
+  html body #retiree-smart-guide .guide-logo{width:36px!important;height:36px!important;font-size:10px!important}
+  html body #retiree-smart-guide .guide-note{font-size:11px!important;line-height:1.8!important}
+}
+@media(max-width:360px){
+  html body #retiree-smart-guide .guide-folders{grid-template-columns:1fr!important}
+}
+</style>
+
