@@ -2120,3 +2120,21 @@ root.querySelectorAll("[data-history-photo]").forEach(button=>button.addEventLis
 </script>
 
 </body></html>
+
+
+<style id="ANRSH-MARKET-TICKER-ONLY-20261209">
+/* Keep the live global price ticker; remove the large chart panel to save mobile space. */
+html body #global-markets {
+  background: #ffffff !important;
+  background-image: none !important;
+  border-radius: 22px !important;
+  padding: 18px !important;
+  box-shadow: 0 8px 28px rgba(10, 35, 55, .10) !important;
+}
+html body #global-markets > .card + .card {
+  display: none !important;
+}
+html body #global-markets > .card:first-of-type {
+  margin-top: 0 !important;
+}
+</style>
