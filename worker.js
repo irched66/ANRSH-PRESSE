@@ -499,7 +499,7 @@ export default {
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         const p=await jsonBody(request),title=clean(p?.title_ar,240),body=clean(p?.body_ar,20000);
         if(!title||!body)return response({error:"العنوان والنص العربي مطلوبان."},400,origin);
-        const status=isChief(editor)&&p?.status==="published"?"published":"pending";
+        const status=isChief(editor)&&p?.status==="published"?"published":"review";
         const titleFr=clean(p?.title_fr,240)||null,titleEn=clean(p?.title_en,240)||null;
         const bodyFr=clean(p?.body_fr,20000)||null,bodyEn=clean(p?.body_en,20000)||null,category=clean(p?.category,80)||"news";
         const ins=await insertAvailable(env.DB,"articles",{
@@ -513,9 +513,9 @@ export default {
       }
       if(/^\/api\/admin\/articles\/\d+\/status$/.test(url.pathname)&&request.method==="PATCH"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);if(!isChief(editor))return response({error:"اعتماد النشر من صلاحية رئيس التحرير فقط."},403,origin);
-        const id=Number(url.pathname.split("/")[4]),p=await jsonBody(request),requestedStatus=["draft","pending","published","rejected"].includes(p?.status)?p.status:null;
+        const id=Number(url.pathname.split("/")[4]),p=await jsonBody(request),requestedStatus=["draft","review","pending","published","rejected"].includes(p?.status)?p.status:null;
         if(!requestedStatus)return response({error:"حالة المقال غير صالحة."},400,origin);
-        const status=requestedStatus;
+        const status=requestedStatus==="pending"?"review":requestedStatus;
         const result=await env.DB.prepare("UPDATE articles SET status=?,published_at=? WHERE id=?").bind(status,status==="published"?new Date().toISOString():null,id).run();
         return response({ok:true,changes:result.meta.changes||0},200,origin);
       }
