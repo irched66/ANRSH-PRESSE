@@ -1125,7 +1125,28 @@ function renderMagazinePhotoGallery(rows,language){
   if(date){const meta=document.createElement("small");meta.className="magazine-gallery-meta";meta.textContent=date;meta.style.cssText="display:block;padding:0 13px 12px;color:var(--muted);font-size:12px";card.append(meta);}
   box.append(card);
  });
- if(!groups){const empty=document.createElement("p");empty.className="hint";empty.textContent=language==="fr"?"Aucune photo publiée pour le moment.":language==="en"?"No published photos yet.":"لا توجد صور منشورة حالياً.";box.append(empty);}
+ if(!groups){
+  /* Permanent repository fallback: keep the photo wall visible if the API is temporarily unavailable or has no article images. */
+  const archivePhotos=[
+   {url:"/Gemini_Generated_Image_msg5kemsg5kemsg5.jpeg",alt:"ANRSH MAGAZINE — archive photo"},
+   {url:"/file_00000000bb708243a00e6f92f0bcf5ba.png",alt:"ANRSH MAGAZINE — archive image"},
+   {url:"/assets/FB_IMG_1796731508918.jpg",alt:"ANRSH MAGAZINE — association archive"},
+   {url:"/assets/Gemini_Generated_Image_u5wea4u5wea4u5we.jpeg",alt:"ANRSH MAGAZINE — editorial archive"}
+  ];
+  archivePhotos.forEach((photo,index)=>{
+   const card=document.createElement("article");card.className="magazine-gallery-card";
+   card.style.cssText="position:relative;display:flex;flex-direction:column;overflow:hidden;border:1px solid #e2e5dc;background:var(--card,#fff);border-radius:14px;box-shadow:0 4px 14px #193d2c0b";
+   const cover=document.createElement("button");cover.type="button";cover.className="magazine-gallery-cover";
+   cover.style.cssText="position:relative;display:block;width:100%;padding:0;border:0;background:#e9eee8;cursor:pointer";
+   const img=document.createElement("img");img.src=photo.url;img.alt=photo.alt;img.loading="lazy";img.style.cssText="display:block;width:100%;height:220px;object-fit:cover";
+   img.addEventListener("error",()=>card.remove(),{once:true});
+   cover.append(img);cover.addEventListener("click",()=>openMagazinePhoto({url:photo.url,alt:photo.alt,title:"ANRSH MAGAZINE"},archivePhotos.map(p=>({url:p.url,alt:p.alt,title:"ANRSH MAGAZINE"})),index));
+   const caption=document.createElement("span");caption.className="magazine-gallery-caption";caption.textContent=language==="fr"?"Archive photo ANRSH":language==="en"?"ANRSH photo archive":"من أرشيف صور ANRSH";
+   caption.style.cssText="display:block;padding:10px 13px;color:var(--g);font-weight:700;line-height:1.5";
+   card.append(cover,caption);box.append(card);
+  });
+  if(!box.children.length){const empty=document.createElement("p");empty.className="hint";empty.textContent=language==="fr"?"Aucune photo disponible.":language==="en"?"No photos available.":"لا توجد صور متاحة حالياً.";box.append(empty);}
+ }
 }
 function openMagazinePhoto(item,items,index){
  const list=(items||[]).map(photo=>{
