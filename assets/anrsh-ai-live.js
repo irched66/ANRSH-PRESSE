@@ -25,7 +25,13 @@ function init(){
   robot.classList.remove("anrsh-ai-docked","is-dragging");
   robot.style.position="fixed";robot.style.right="12px";robot.style.left="auto";robot.style.bottom="14px";robot.style.top="auto";robot.style.zIndex="2147483000";
   old.replaceWith(robot);
-  robot.addEventListener("click",e=>{e.preventDefault();panel.classList.add("open");input.focus({preventScroll:true});});
+  let activePointer=null,downX=0,downY=0,offsetX=0,offsetY=0,dragged=false,suppressClick=false;
+  try{const saved=JSON.parse(localStorage.getItem("anrsh_ai_robot_position_v3")||"null");if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)){robot.style.left=Math.max(4,Math.min(innerWidth-robot.offsetWidth-4,saved.x))+"px";robot.style.top=Math.max(4,Math.min(innerHeight-robot.offsetHeight-4,saved.y))+"px";robot.style.right="auto";robot.style.bottom="auto";}}catch(_){}
+  robot.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;const r=robot.getBoundingClientRect();activePointer=e.pointerId;downX=e.clientX;downY=e.clientY;offsetX=e.clientX-r.left;offsetY=e.clientY-r.top;dragged=false;try{robot.setPointerCapture(e.pointerId)}catch(_){}});
+  robot.addEventListener("pointermove",e=>{if(activePointer!==e.pointerId)return;if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>7)dragged=true;if(!dragged)return;robot.classList.add("is-dragging");robot.style.left=Math.max(4,Math.min(innerWidth-robot.offsetWidth-4,e.clientX-offsetX))+"px";robot.style.top=Math.max(4,Math.min(innerHeight-robot.offsetHeight-4,e.clientY-offsetY))+"px";robot.style.right="auto";robot.style.bottom="auto";e.preventDefault();});
+  const finishDrag=e=>{if(activePointer===null||(e&&e.pointerId!==undefined&&e.pointerId!==activePointer))return;activePointer=null;if(dragged){const r=robot.getBoundingClientRect();try{localStorage.setItem("anrsh_ai_robot_position_v3",JSON.stringify({x:r.left,y:r.top}));}catch(_){}suppressClick=true;setTimeout(()=>{suppressClick=false;},450);}};
+  robot.addEventListener("pointerup",finishDrag);robot.addEventListener("pointercancel",finishDrag);
+  robot.addEventListener("click",e=>{e.preventDefault();if(suppressClick){suppressClick=false;return;}if(dragged){dragged=false;return;}panel.classList.add("open");input.focus({preventScroll:true});});
  }
  const close=$("anrshAssistantClose");
  if(close){const fresh=close.cloneNode(true);close.replaceWith(fresh);fresh.addEventListener("click",()=>panel.classList.remove("open"));}
