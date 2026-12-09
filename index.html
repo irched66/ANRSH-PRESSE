@@ -401,6 +401,53 @@ body.night .anrsh-weekly-archive-tools input{background:#1b3029;color:#fff;borde
 @media(max-width:700px){body{background-attachment:scroll!important}#sections .rubric-link{min-height:0;padding:15px!important}#retireeConcernForm label{font-size:15px}#retireeConcernForm button{width:100%;min-height:50px}#photo-gallery .anrsh-history-strip-photos button{flex-basis:clamp(104px,34vw,132px)}#photo-gallery .wilaya-inner{align-items:flex-start;flex-direction:column;gap:10px}#photo-gallery .wilaya-controls{align-self:flex-end}}
 @media(prefers-reduced-motion:reduce){#sections .rubric-link{transition:none!important}}
 </style>
+
+<style id="anrsh-editorial-identity-2027">
+/* ANRSH MAGAZINE — stable editorial identity layer; visual polish only */
+:root{
+ --g:#102b43;--g2:#b58a3a;--gold:#d8b66b;--red:#b51f2b;
+ --paper:#f5f3ed;--ink:#182b39;--muted:#667583;--white:#fff;
+ --anrsh-navy:#102b43;--anrsh-gold:#d8b66b;--anrsh-red:#b51f2b;
+}
+body{color:var(--ink)}
+.top{background:linear-gradient(105deg,#091e30,#173b50)}
+.mast{border-bottom:4px solid var(--anrsh-gold)!important;box-shadow:0 8px 24px #102b431c}
+.mast h1{letter-spacing:.15px;text-shadow:0 2px 14px #0005}
+.mast small{letter-spacing:2.2px}
+.nav{border-bottom:1px solid #d9d2c2}
+.nav a{transition:background .18s,color .18s}
+.nav a:hover,.nav a:focus-visible{background:#f1ead9;color:#795c25;outline:none}
+.breaking{background:linear-gradient(90deg,#a91428,#c8102e)!important}
+.wrap{scroll-margin-top:78px}
+.section{position:relative}
+.head{border-bottom:1px solid #d7c69d;position:relative}
+.head:after{content:"";position:absolute;bottom:-2px;inset-inline-start:0;width:76px;height:3px;background:var(--anrsh-gold)}
+.head h2{font-weight:800;letter-spacing:.1px}
+.card,.message,.admin{box-shadow:0 8px 24px #102b430a;border-color:#e4dfd2}
+.card{transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:0 12px 28px #102b4314;border-color:#d5c18d}
+.article-card{border-top-color:var(--anrsh-gold);box-shadow:0 7px 22px #102b430c}
+.article-card:hover{box-shadow:0 13px 30px #102b4318}
+.article-arrow{background:var(--anrsh-navy);transition:background .18s,transform .18s}
+.article-arrow:hover{background:#8a682b;transform:translateX(-2px)}
+.article-title-button:focus-visible,.article-arrow:focus-visible,.btn:focus-visible,.install:focus-visible{outline:3px solid #d8b66b;outline-offset:3px}
+.cover{border-color:var(--anrsh-gold);box-shadow:0 18px 42px #102b4324}
+.cover .eyebrow,.covermeta{color:#f0cf83}
+.cover h2{text-wrap:balance;text-shadow:0 2px 18px #0005}
+.label{background:#f2ead7;color:#72551f;border:1px solid #e5d5af}
+.article-reading-shell{border-color:#ded4bd}
+.article-back{background:var(--anrsh-navy)}
+.article-gallery-open{background:linear-gradient(135deg,#f2d58e,#d8b66b)}
+@media(max-width:650px){
+ .wrap{margin-top:22px}
+ .head h2{font-size:21px}
+ .cover{border-radius:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ .nav a,.card,.article-arrow{transition:none!important}
+}
+</style>
+
 </head>
 <body>
 
