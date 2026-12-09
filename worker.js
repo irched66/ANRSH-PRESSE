@@ -477,6 +477,13 @@ export default {
         const articles=(rows.results||[]).map(row=>({...row,status:row.status==="review"?"pending":row.status}));
         return response({articles},200,origin);
       }
+      if(url.pathname==="/api/admin/concerns"&&request.method==="GET"){
+        const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
+        if(!isChief(editor))return response({error:"هذه الرسائل متاحة لرئيس التحرير فقط."},403,origin);
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS retiree_concerns (id INTEGER PRIMARY KEY AUTOINCREMENT,full_name TEXT NOT NULL,contact TEXT NOT NULL,subject TEXT NOT NULL,body TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'unread' CHECK(status IN ('unread','read','archived')),created_at TEXT NOT NULL DEFAULT (datetime('now')))").run();
+        const rows=await env.DB.prepare("SELECT id,full_name,contact,subject,body,status,created_at FROM retiree_concerns ORDER BY created_at DESC LIMIT 100").all();
+        return response({concerns:rows.results||[]},200,origin);
+      }
       if(url.pathname==="/api/admin/comments"&&request.method==="GET"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         if(!isChief(editor))return response({error:"هذه القائمة متاحة لرئيس التحرير فقط."},403,origin);
@@ -602,6 +609,25 @@ export default {
         return response({ total: total?.n || 0, today: today?.n || 0 }, 200, origin);
       }
 
+      if(url.pathname==="/api/concerns"&&request.method==="POST"){
+        const length=Number(request.headers.get("Content-Length")||0);if(length>9000)return response({error:"حجم الرسالة أكبر من المسموح."},413,origin);
+        const payload=await jsonBody(request);if(!payload)return response({error:"صيغة الرسالة غير صحيحة."},400,origin);
+        if(clean(payload.website,200))return response({ok:true,message:"تم استلام رسالتك."},201,origin);
+        const fullName=clean(payload.fullName,100),contact=clean(payload.contact,254).toLowerCase(),subject=clean(payload.subject,40),body=clean(payload.body,3000);
+        const subjects=["concern","suggestion","social","health","retirement","other"];
+        if(fullName.length<3||!validEmail(contact)||!subjects.includes(subject)||body.length<10)return response({error:"يرجى إدخال الاسم والبريد الإلكتروني ونوع الرسالة ونص واضح (10 أحرف على الأقل)."},400,origin);
+        if(!payload.consent && payload.consent!==undefined)return response({error:"يرجى الموافقة على استخدام بيانات التواصل للرد على رسالتك."},400,origin);
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS retiree_concerns (id INTEGER PRIMARY KEY AUTOINCREMENT,full_name TEXT NOT NULL,contact TEXT NOT NULL,subject TEXT NOT NULL,body TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'unread' CHECK(status IN ('unread','read','archived')),created_at TEXT NOT NULL DEFAULT (datetime('now')))").run();
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS concern_rate_limits (rate_key TEXT PRIMARY KEY,day TEXT NOT NULL,count INTEGER NOT NULL DEFAULT 0)").run();
+        const day=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Algiers",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+        const ip=request.headers.get("CF-Connecting-IP")||"unknown";const rateKey=await sha256(ip+"|"+day+"|"+(env.CONCERN_RATE_PEPPER||env.VISITOR_PEPPER||"anrsh-presse"));
+        await env.DB.prepare("INSERT INTO concern_rate_limits(rate_key,day,count) VALUES(?,?,1) ON CONFLICT(rate_key) DO UPDATE SET count=count+1").bind(rateKey,day).run();
+        const rate=await env.DB.prepare("SELECT count FROM concern_rate_limits WHERE rate_key=?").bind(rateKey).first();
+        if((rate?.count||0)>5)return response({error:"تم بلوغ الحد اليومي لإرسال الرسائل. يرجى المحاولة غداً."},429,origin);
+        await env.DB.prepare("DELETE FROM concern_rate_limits WHERE day<>?").bind(day).run();
+        await env.DB.prepare("INSERT INTO retiree_concerns(full_name,contact,subject,body,status) VALUES(?,?,?,?,'unread')").bind(fullName,contact,subject,body).run();
+        return response({ok:true,message:"تم استلام رسالتك بسرية. ستراجعها هيئة التحرير للتواصل معك عند الحاجة."},201,origin);
+      }
       if (url.pathname === "/api/comments" && request.method === "GET") {
         const rows = await env.DB.prepare(
           "SELECT id, full_name, body, created_at FROM comments WHERE status = 'approved' ORDER BY created_at DESC LIMIT 100"
