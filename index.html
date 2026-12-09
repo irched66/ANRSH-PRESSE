@@ -1931,8 +1931,8 @@ const form=document.getElementById("anrsh-google-search");if(form)form.addEventL
 })();
 </script>
 <!-- ANRSH SMART ASSISTANT -->
-<div class="anrsh-assistant-ticker" aria-label="ANRSH assistant service"><div class="anrsh-assistant-track"><img src="./assets/anrsh-assistant.svg?v=20261208-8" alt=""><span>نحن في الخدمة — Nous sommes à votre service — We are at your service</span><span>مساعد ANRSH لخدمة المتقاعدين والمتقاعدات وذوي الحقوق</span></div></div>
-<button class="anrsh-assistant-open" id="anrshAssistantOpen" type="button" aria-label="افتح مساعد ANRSH"><img src="./assets/anrsh-assistant.svg?v=20261208-8" alt="روبوت ANRSH المتحرك"><span>🤖 اسألني!</span></button>
+<div class="anrsh-assistant-ticker" aria-label="ANRSH assistant service"><div class="anrsh-assistant-track"><img src="./assets/anrsh-assistant.svg?v=20261209-wave" alt=""><span>نحن في الخدمة — Nous sommes à votre service — We are at your service</span><span>مساعد ANRSH لخدمة المتقاعدين والمتقاعدات وذوي الحقوق</span></div></div>
+<button class="anrsh-assistant-open" id="anrshAssistantOpen" type="button" aria-label="افتح مساعد ANRSH"><img src="./assets/anrsh-assistant.svg?v=20261209-wave" alt="روبوت ANRSH المتحرك"><span>🤖 اسألني!</span></button>
 <section class="anrsh-assistant-panel" id="anrshAssistantPanel" aria-label="مساعد ANRSH" aria-live="polite"><div class="anrsh-assistant-head"><strong>🤖 مساعد ANRSH</strong><button type="button" id="anrshAssistantClose" aria-label="إغلاق">×</button></div><div class="anrsh-assistant-body"><div class="anrsh-assistant-answer" id="anrshAssistantAnswer">مرحباً بكم! أنا مساعد ANRSH الإرشادي. كيف يمكنني مساعدتكم؟</div><div class="anrsh-assistant-questions"><button type="button" data-answer="docs">ما الوثائق المطلوبة لملفات التقاعد؟</button><button type="button" data-answer="cnr">كيف أتواصل مع مصالح CNR؟</button><button type="button" data-answer="anrsh">كيف أتواصل مع جمعية ANRSH؟</button><button type="button" data-answer="rights">أين أجد معلومات ذوي الحقوق؟</button></div><input id="anrshAssistantQuestion" type="text" placeholder="اكتب سؤالك هنا..." aria-label="اكتب سؤالك"><p class="anrsh-assistant-note">نسخة إرشادية أولية؛ لا ترسلوا أرقام الهوية أو الملفات الشخصية. المساعد ليس خدمة رسمية تابعة لـ CNR.</p></div></section>
 <style id="anrsh-touch-drag-robot-style">
 #anrshAssistantOpen{display:none!important}
@@ -2144,4 +2144,14 @@ html body .nav .nav-menu-toggle:focus-visible{outline:3px solid #f28c28!importan
 
 <script id="ANRSH-ROBOT-CLOSE-COLLAPSE-NAV">
 (()=>{const close=document.getElementById('anrshAssistantClose');const nav=document.querySelector('.nav');const toggle=document.getElementById('navMenuToggle');if(!close||!nav||!toggle||close.dataset.navCloseReady)return;close.dataset.navCloseReady='1';close.addEventListener('click',()=>{nav.classList.remove('is-expanded');toggle.setAttribute('aria-expanded','false');const icon=toggle.querySelector('.nav-menu-icon');if(icon)icon.textContent='📁';});})();
+</script>
+
+<style id="ANRSH-ROBOT-CLOSE-AND-WAVE-20261209">
+/* Clear, thumb-sized close control inside the assistant panel. */
+html body #anrshAssistantPanel .anrsh-assistant-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important}
+html body #anrshAssistantClose{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;border:2px solid #f0b45c!important;border-radius:50%!important;background:#17324d!important;color:#fff!important;font:700 28px/1 Arial,sans-serif!important;cursor:pointer!important;box-shadow:0 3px 10px #10283c30!important}
+html body #anrshAssistantClose:active{transform:scale(.94)}
+</style>
+<script id="ANRSH-ROBOT-CLOSE-PANEL-20261209">
+(()=>{const panel=document.getElementById('anrshAssistantPanel');const close=document.getElementById('anrshAssistantClose');if(!panel||!close||close.dataset.panelCloseReady)return;close.dataset.panelCloseReady='1';close.addEventListener('click',()=>{panel.classList.remove('open');panel.style.display='none';panel.setAttribute('aria-hidden','true');const nav=document.querySelector('.nav');const folder=document.getElementById('navMenuToggle');if(nav)nav.classList.remove('is-expanded');if(folder){folder.setAttribute('aria-expanded','false');const icon=folder.querySelector('.nav-menu-icon');if(icon)icon.textContent='📁';}});document.addEventListener('click',event=>{if(event.target.closest('#anrshAssistantDraggable')){panel.style.removeProperty('display');panel.removeAttribute('aria-hidden');panel.classList.add('open');}});})();
 </script>
