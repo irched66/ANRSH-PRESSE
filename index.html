@@ -1341,11 +1341,13 @@ async function editorApi(path,options={}){
 }
 function editorialMessage(message){const el=document.getElementById("editorStatus");if(el)el.textContent=message||"";}
 function addEditorialCard(target,title,detail,actions=[]){
+ const host=target&&typeof target.appendChild==="function"?target:(typeof target==="string"?document.getElementById(target):null);
+ if(!host)throw new Error("تعذر تحديد حاوية بطاقة لوحة التحرير ("+(target&&target.id||typeof target)+").");
  const card=document.createElement("article");card.className="card";
- const h=document.createElement("h3");h.textContent=title;card.append(h);
- const p=document.createElement("p");p.textContent=detail||"";card.append(p);
- actions.forEach(action=>{const b=document.createElement("button");b.className="toolbtn";b.textContent=action.label;b.style.margin="8px 6px 0 0";b.addEventListener("click",action.run);card.append(b);});
- target.append(card);
+ const h=document.createElement("h3");h.textContent=title||"";card.appendChild(h);
+ const p=document.createElement("p");p.textContent=detail||"";card.appendChild(p);
+ (Array.isArray(actions)?actions:[]).forEach(action=>{const b=document.createElement("button");b.type="button";b.className="toolbtn";b.textContent=action.label||"";b.style.margin="8px 6px 0 0";if(typeof action.run==="function")b.addEventListener("click",action.run);card.appendChild(b);});
+ host.appendChild(card);
 }
 async function loadEditorialVideos(){
  const box=document.getElementById("editorVideos");if(!box)return;
