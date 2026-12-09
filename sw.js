@@ -1,6 +1,6 @@
 /* ANRSH PRESSE — resilient offline shell and public-content cache.
    Never caches editor/admin endpoints, private messages, or POST requests. */
-const CACHE_NAME = "anrsh-presse-v34";
+const CACHE_NAME = "anrsh-presse-v35";
 const SHELL = [
   "./",
   "./index.html",
