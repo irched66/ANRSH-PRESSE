@@ -95,3 +95,14 @@
  #anrshAssistantDraggable.anrsh-ai-docked{max-width:102px!important}
  #anrshAssistantDraggable.anrsh-ai-docked img{width:27px!important;height:27px!important}
 }
+
+/* ANRSH Robot Multifonction 2027 controls */
+#anrshAiLiveForm{display:flex!important;flex-wrap:wrap!important;gap:7px!important;align-items:center!important}
+#anrshAiLiveForm #anrshAssistantQuestion{flex:1 1 100%!important;min-width:0!important;box-sizing:border-box!important}
+#anrshAiProvider,#anrshAiTarget{flex:1 1 42%!important;min-width:110px!important;min-height:40px!important;padding:8px 10px!important;border:1px solid #d5b66f!important;border-radius:10px!important;background:#fff!important;color:#17324d!important;font:700 13px Tahoma,Arial,sans-serif!important}
+#anrshAiLiveForm button{flex:1 1 auto!important;min-width:82px!important;min-height:42px!important;padding:8px 10px!important;border:1px solid #d5b66f!important;border-radius:11px!important;background:#17324d!important;color:#fff!important;font:700 12px Tahoma,Arial,sans-serif!important;cursor:pointer!important}
+#anrshAiLiveForm #anrshAiSend{background:#f28c28!important;color:#102b42!important;border-color:#f28c28!important}
+#anrshAiLiveForm button:disabled{opacity:.55!important}
+#anrshAssistantPanel .anrsh-assistant-head strong{font-size:14px!important}
+#anrshAssistantDraggable{touch-action:pan-y!important;cursor:pointer!important}
+@media(max-width:600px){#anrshAiLiveForm button{min-width:calc(50% - 8px)!important;font-size:11px!important}#anrshAiProvider,#anrshAiTarget{min-width:calc(50% - 8px)!important}}
