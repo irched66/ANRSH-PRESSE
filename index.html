@@ -1015,7 +1015,21 @@ updateClock();countLocalVisit();setInterval(updateClock,1000);
 /* ANRSH PRESSE — ربط الواجهة بخدمة Cloudflare API */
 const ANRSH_API = "https://anrsh-presse-api.irched2521.workers.dev";
 const apiHeaders = {"Content-Type":"application/json"};
-function apiText(item, keys){for(const k of keys){if(item && typeof item[k]==="string" && item[k].trim())return item[k].trim();}return "";}
+function apiText(item, keys){
+ const language=document.documentElement.lang||"ar";
+ for(const k of keys){
+  if(!item||typeof item[k]!=="string"||!item[k].trim())continue;
+  const value=item[k].trim();
+  if(language!=="ar"){
+   const arabicCount=(value.match(/[\\u0600-\\u06FF]/g)||[]).length;
+   const visibleCount=(value.match(/[^\\s]/g)||[]).length||1;
+   // Prevent legacy Arabic fields or untranslated legacy text from leaking into FR/EN.
+   if(/(?:^|_)ar$/.test(k)||arabicCount/visibleCount>=0.18)continue;
+  }
+  return value;
+ }
+ return "";
+}
 function safeDate(value){if(!value)return "";const d=new Date(value);return Number.isNaN(d.getTime())?String(value):d.toLocaleDateString(localeMap[document.documentElement.lang]||"ar-DZ");}
 let activeGallery=[];let activeGalleryIndex=0;let galleryTimer=null;let galleryTouchStartX=0;
 function normalizeGalleryImages(value){
@@ -1261,7 +1275,7 @@ function anrshOpenWeeklyIssue(items,title,language,printNow){
  const dir=language==="ar"?"rtl":"ltr";
  const heading=anrshEscapeHTML(title);
  const body=items.map(a=>{
-  const articleTitle=anrshEscapeHTML(apiText(a,["title_"+language,"title","title_ar","headline"])||"مقال من المجلة");
+  const articleTitle=anrshEscapeHTML(apiText(a,["title_"+language,"title","title_ar","headline"])||(language==="fr"?"Article du magazine":language==="en"?"Magazine article":"مقال من المجلة"));
   const content=anrshEscapeHTML(apiText(a,["body_"+language,"content_"+language,"content","body","excerpt","summary"])).replace(/\r?\n/g,"<br>");
   const date=anrshEscapeHTML(a.published_at||a.created_at||a.date||"");
   const photos=normalizeGalleryImages(a.images);
@@ -1278,7 +1292,7 @@ async function loadLiveArticles(){
  try{const res=await fetch(ANRSH_API+"/api/articles?lang="+encodeURIComponent(language),{headers:apiHeaders});if(!res.ok)throw new Error("articles "+res.status);
  const data=await res.json(),rows=Array.isArray(data.articles)?data.articles:[];anrshBuildWeeklyArchive(rows,language);renderMagazinePhotoGallery(rows,language);const coverPool=rows.flatMap(a=>{const list=normalizeGalleryImages(a.images);if(!list.length&&(a.image_url||a.image))list.push({url:a.image_url||a.image,alt:a.title_ar||a.title||"صورة من المجلة"});return list.map(x=>({url:x.url,alt:x.alt||a.title_ar||a.title||"صورة من المجلة"}));});setCoverPhotos(coverPool);target.replaceChildren();
  const categorySelect=document.getElementById("nationalMediaCategory");if(categorySelect){const previous=categorySelect.value;categorySelect.replaceChildren();const all=document.createElement("option");all.value="all";all.textContent=language==="fr"?"Toutes les catégories":language==="en"?"All categories":"كل التصنيفات";categorySelect.append(all);const categories=[...new Set(["association_news","social_services","health","retirement_rights","solidarity","culture_memory","sonatrach_activities","events","condolences","congratulations","announcements",...rows.map(a=>String(a.category||a.section||"other").trim()).filter(Boolean)])];categories.forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=categoryLabel(value,language);categorySelect.append(option);});if(categories.includes(previous))categorySelect.value=previous;}
- rows.forEach(a=>{const title=apiText(a,["title_"+language,"title","title_ar","headline"])||"خبر من المجلة";const body=apiText(a,["body_"+language,"content_"+language,"content","body","excerpt","summary"]);const categoryRaw=String(a.category||a.section||"other");const category=categoryLabel(categoryRaw,language);const date=safeDate(a.published_at||a.created_at||a.date);const images=normalizeGalleryImages(a.images);const primaryImage=images[0]?.url||a.image_url||a.image||"";if(!images.length&&primaryImage)images.push({url:primaryImage,alt:title});const source=String(a.source_name||a.source||a.office_name||a.regional_office||"").trim();const wilaya=String(a.wilaya_name||a.wilaya||a.wilaya_name_ar||a.office_name||a.regional_office||"").trim();const card=document.createElement("article");card.className="card article-card";card.dataset.publishedAt=String(a.published_at||a.created_at||a.date||"");card.dataset.articleId=String(a.id||"");card.dataset.category=categoryRaw;card.dataset.search=[title,body,source,wilaya,category].join(" ").toLocaleLowerCase();
+ rows.forEach(a=>{const title=apiText(a,["title_"+language,"title","title_ar","headline"])||(language==="fr"?"Article du magazine":language==="en"?"Magazine article":"خبر من المجلة");const body=apiText(a,["body_"+language,"content_"+language,"content","body","excerpt","summary"]);const categoryRaw=String(a.category||a.section||"other");const category=categoryLabel(categoryRaw,language);const date=safeDate(a.published_at||a.created_at||a.date);const images=normalizeGalleryImages(a.images);const primaryImage=images[0]?.url||a.image_url||a.image||"";if(!images.length&&primaryImage)images.push({url:primaryImage,alt:title});const source=String(a.source_name||a.source||a.office_name||a.regional_office||"").trim();const wilaya=String(a.wilaya_name||a.wilaya||a.wilaya_name_ar||a.office_name||a.regional_office||"").trim();const card=document.createElement("article");card.className="card article-card";card.dataset.publishedAt=String(a.published_at||a.created_at||a.date||"");card.dataset.articleId=String(a.id||"");card.dataset.category=categoryRaw;card.dataset.search=[title,body,source,wilaya,category].join(" ").toLocaleLowerCase();
  const head=document.createElement("div");head.className="article-card-heading";const label=document.createElement("span");label.className="label";label.textContent=category;head.append(label);const arrow=document.createElement("button");arrow.type="button";arrow.className="article-arrow";arrow.textContent="←";arrow.setAttribute("aria-label",language==="ar"?"فتح المقال":language==="fr"?"Ouvrir l’article":"Open article");const open=()=>{openArticlePage({title,body,category,date,primaryImage,images});if(a.id){const viewKey="anrsh_presse_viewed_"+a.id;try{if(!sessionStorage.getItem(viewKey)){sessionStorage.setItem(viewKey,"1");fetch(ANRSH_API+"/api/article-view",{method:"POST",headers:apiHeaders,body:JSON.stringify({articleId:Number(a.id)})}).catch(()=>{});}}catch(_){}}};arrow.addEventListener("click",open);head.append(arrow);card.append(head);
  const titleButton=document.createElement("button");titleButton.type="button";titleButton.className="article-title-button";titleButton.textContent=title;titleButton.addEventListener("click",open);card.append(titleButton);
  if(primaryImage){const media=document.createElement("button");media.type="button";media.className="article-card-image";media.setAttribute("aria-label",language==="ar"?"فتح المقال":language==="fr"?"Ouvrir l’article":"Open article");const img=document.createElement("img");img.src=primaryImage;img.alt=images[0]?.alt||title;img.loading="lazy";media.append(img);if(images.length>1){const count=document.createElement("span");count.className="article-image-count";count.textContent="+"+(images.length-1);media.append(count);}media.addEventListener("click",open);card.append(media);}
