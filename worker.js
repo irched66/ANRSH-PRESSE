@@ -149,11 +149,28 @@ async function publicArticles(db, language) {
   }
   return unique.map(row => {
     const images = imagesByArticle[row.id] || [];
+    const translatedTitle = language === "ar"
+      ? (row.title_ar || row.title || row.headline || "")
+      : (row["title_" + language] || "");
+    const translatedBody = language === "ar"
+      ? (row.body_ar || row.content_ar || row.content || row.body || row.excerpt || row.summary || "")
+      : (row["body_" + language] || row["content_" + language] || "");
+    const translationMissing = language !== "ar" && (!translatedTitle || !translatedBody);
     return {
       ...row,
-      title: row["title_" + language] || row.title || row.title_ar || row.headline || "",
-      content: row["body_" + language] || row["content_" + language] ||
-        row.content || row.body || row["body_ar"] || row.excerpt || row.summary || "",
+      // Never leak Arabic legacy fields into a French or English response.
+      title: translatedTitle || (language === "fr"
+        ? "Traduction française indisponible"
+        : language === "en" ? "English translation unavailable" : ""),
+      content: translatedBody,
+      title_ar: language === "ar" ? row.title_ar : "",
+      body_ar: language === "ar" ? row.body_ar : "",
+      content: translatedBody,
+      body: language === "ar" ? (row.body || "") : "",
+      excerpt: language === "ar" ? (row.excerpt || "") : "",
+      summary: language === "ar" ? (row.summary || "") : "",
+      headline: language === "ar" ? (row.headline || "") : "",
+      translation_missing: translationMissing,
       images,
       image_url: images[0]?.url || row.image_url || row.image || null
     };
