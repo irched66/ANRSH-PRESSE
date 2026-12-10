@@ -1351,7 +1351,7 @@ async function loadBreakingNews(){
     if(!res.ok){console.warn("Breaking-news refresh failed:",res.status);return false;}
     const data=await res.json();
     const items=Array.isArray(data.breaking_news)?data.breaking_news:[];
-    const lines=items.map(x=>apiText(x,lang==="ar"?["text_ar","text","content","title"]:["text_"+lang])).filter(Boolean);
+    const lines=items.map(x=>apiText(x,lang==="ar"?["text_ar","text","content","title"]:["text_"+lang])).filter(Boolean).filter(message=>lang==="ar"||!/[\u0600-\u06FF\u0750-\u077F]/.test(message));
     const track=document.querySelector(".ticker span");
     if(!track)return false;
     /* Never show Arabic alert text inside the French or English interface. */
@@ -1999,12 +1999,12 @@ const duas=[
 ];
 const text=document.getElementById("dailyDuaText"),source=document.getElementById("dailyDuaSource");
 let currentIndex=-1,currentLang="ar",dua=duas[0];
-function render(lang){currentLang=lang||"ar";if(text){text.textContent=dua[currentLang]||dua.ar;text.lang=currentLang;text.dir=currentLang==="ar"?"rtl":"ltr";}if(source)source.textContent=(dua.kind?dua.kind+" — ":"")+dua.src;}
+function render(lang){currentLang=lang||"ar";if(text){text.textContent=dua[currentLang]||dua.ar;text.lang=currentLang;text.dir=currentLang==="ar"?"rtl":"ltr";}if(source){const labels={ar:{"دعاء من القرآن":"دعاء من القرآن","حديث نبوي صحيح":"حديث نبوي صحيح","موعظة":"موعظة","تذكير":"تذكير","القرآن الكريم — سورة البقرة، الآية 201":"القرآن الكريم — سورة البقرة، الآية 201","حديث صحيح — رواه البخاري ومسلم":"حديث صحيح — رواه البخاري ومسلم","موعظة قصيرة":"موعظة قصيرة","تذكير إيماني":"تذكير إيماني"},fr:{"دعاء من القرآن":"Invocation coranique","حديث نبوي صحيح":"Hadith authentique","موعظة":"Exhortation","تذكير":"Rappel","القرآن الكريم — سورة البقرة، الآية 201":"Le Coran — sourate Al-Baqara, verset 201","حديث صحيح — رواه البخاري ومسلم":"Hadith authentique — rapporté par Al-Bukhari et Muslim","موعظة قصيرة":"Brève exhortation","تذكير إيماني":"Rappel spirituel"},en:{"دعاء من القرآن":"Quranic supplication","حديث نبوي صحيح":"Authentic hadith","موعظة":"Reflection","تذكير":"Reminder","القرآن الكريم — سورة البقرة، الآية 201":"The Qur’an — Surah Al-Baqarah, verse 201","حديث صحيح — رواه البخاري ومسلم":"Authentic hadith — narrated by Al-Bukhari and Muslim","موعظة قصيرة":"Short reflection","تذكير إيماني":"Faith reminder"}};const dict=labels[currentLang]||labels.ar;source.textContent=(dict[dua.kind]||dua.kind)+" — "+(dict[dua.src]||dua.src);source.lang=currentLang;source.dir=currentLang==="ar"?"rtl":"ltr";}}
 function rotateDua(){let next=Math.floor(Date.now()/(5*60*1000))%duas.length;if(next===currentIndex)next=(currentIndex+1)%duas.length;currentIndex=next;dua=duas[currentIndex];render(currentLang);}
 rotateDua();
 setInterval(rotateDua,5*60*1000);
 document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>render(b.dataset.lang||"ar")));
-const copy=document.getElementById("dailyDuaCopy");if(copy)copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(dua.ar);copy.textContent="✓ تم النسخ";}catch(e){copy.textContent="حدد الدعاء لنسخه";}});
+const copy=document.getElementById("dailyDuaCopy");if(copy)copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(dua[currentLang]||dua.ar);copy.textContent=currentLang==="fr"?"✓ Copié":currentLang==="en"?"✓ Copied":"✓ تم النسخ";}catch(e){copy.textContent=currentLang==="fr"?"Sélectionnez le texte pour le copier":currentLang==="en"?"Select the text to copy":"حدد الدعاء لنسخه";}});
 const form=document.getElementById("anrsh-google-search");if(form)form.addEventListener("submit",e=>{e.preventDefault();const q=document.getElementById("anrshGoogleQuery").value.trim();if(q)window.open("https://www.google.com/search?q="+encodeURIComponent(q),"_blank","noopener,noreferrer");});
 })();
 </script>
