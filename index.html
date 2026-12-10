@@ -1414,8 +1414,9 @@ async function loadNationalNewsTicker(){
  try{
   const controller=new AbortController();
   const timeout=setTimeout(()=>controller.abort(),8000);
-  const response=await fetch(feedUrl,{mode:"cors",cache:"no-store",signal:controller.signal});
-  clearTimeout(timeout);
+  let response;
+  try{response=await fetch(feedUrl,{mode:"cors",cache:"no-store",signal:controller.signal});}
+  finally{clearTimeout(timeout);}
   if(!response.ok)throw new Error("APS feed HTTP "+response.status);
   const xmlText=await response.text();
   const xml=new DOMParser().parseFromString(xmlText,"application/xml");
@@ -1442,8 +1443,8 @@ async function loadNationalNewsTicker(){
   if(status)status.textContent=lang==="fr"?"Source officielle APS":lang==="en"?"Official APS source":"المصدر الرسمي: APS";
  }
 }
-ensureLiveAreas();ensureCommunityNoticeSections();setupCommentForm();loadLiveArticles();loadBreakingNews();loadNationalNewsTicker();loadANRSHVideos();loadMagazineAds();registerAndLoadStats();loadApprovedComments();
-document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{setTimeout(()=>{loadLiveArticles();loadBreakingNews();loadMagazineAds();},0);}));
+ensureLiveAreas();ensureCommunityNoticeSections();setupCommentForm();loadLiveArticles();loadBreakingNews();loadNationalNewsTicker();setInterval(loadNationalNewsTicker,10*60*1000);loadANRSHVideos();loadMagazineAds();registerAndLoadStats();loadApprovedComments();
+document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{setTimeout(()=>{loadLiveArticles();loadBreakingNews();loadMagazineAds();loadNationalNewsTicker();},0);}));
 
 
 
