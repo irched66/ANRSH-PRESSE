@@ -55,7 +55,7 @@
   document.head.appendChild(style);
   const utility=document.querySelector('.utilitybar');
   if(utility&&utility.parentNode)utility.insertAdjacentElement('afterend',root);else document.body.prepend(root);
-  const hijriFmt=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Algiers'});
+  const hijriFmt=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Algiers'});
   const gregFmt=new Intl.DateTimeFormat('ar-DZ',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Algiers'});
   const partsHijri=d=>hijriFmt.format(d);
   const today=new Date();
@@ -73,13 +73,13 @@
   const grid=document.getElementById('ahc-grid');
   function render(){
     const year=2027,first=new Date(Date.UTC(year,shownMonth,1)),count=new Date(Date.UTC(year,shownMonth+1,0)).getUTCDate();
-    document.getElementById('ahc-month').textContent=monthNames[shownMonth]+' 2027';
+    const hijriMonthFmt=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{month:'long',year:'numeric',timeZone:'UTC'});\n    const firstHijri=hijriMonthFmt.format(first);\n    const lastHijri=hijriMonthFmt.format(new Date(Date.UTC(year,shownMonth,count,12)));\n    document.getElementById('ahc-month').textContent=monthNames[shownMonth]+' 2027 · '+(firstHijri===lastHijri?firstHijri:firstHijri+' / '+lastHijri)+' هـ';
     grid.innerHTML='';
     days.forEach(d=>{const el=document.createElement('div');el.className='ahc-dayname';el.textContent=d;grid.appendChild(el)});
     for(let i=0;i<first.getUTCDay();i++){const el=document.createElement('div');el.className='ahc-day empty';grid.appendChild(el)}
     for(let day=1;day<=count;day++){
       const date=new Date(Date.UTC(year,shownMonth,day,12));
-      const h=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',timeZone:'UTC'}).format(date);
+      const h=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',timeZone:'UTC'}).format(date);
       const el=document.createElement('div');el.className='ahc-day';
       if(today.getFullYear()===year&&today.getMonth()===shownMonth&&today.getDate()===day)el.classList.add('today');
       const g=document.createElement('b');g.textContent=day;
