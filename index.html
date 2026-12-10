@@ -1342,7 +1342,8 @@ async function loadBreakingNews(){
     if(!track)return false;
     /* Never show Arabic alert text inside the French or English interface. */
     const fallback=(tr[lang]&&tr[lang].ticker)||tr.ar.ticker;
-    track.textContent=lines.length?lines.join("   •   "):fallback;
+    const speakerIntro=lang==="fr"?"Message de M. HIMMI LACHEMI, Président du Bureau national : ":lang==="en"?"Message from Mr. HIMMI LACHEMI, President of the National Office: ":"كلمة السيد حيمي لهاشمي، رئيس المكتب الوطني: ";
+    track.textContent=speakerIntro+(lines.length?lines.join("   •   "):fallback);
     track.setAttribute("lang",lang);
     track.dir=lang==="ar"?"rtl":"ltr";
     track.style.setProperty("--ticker-duration",Math.max(18,(track.scrollWidth+track.parentElement.clientWidth)/45).toFixed(2)+"s");
