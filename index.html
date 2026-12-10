@@ -1334,23 +1334,23 @@ async function loadBreakingNews(){
   try{
     const lang=document.documentElement.lang||"ar";
     const res=await fetch(ANRSH_API+"/api/breaking-news?lang="+encodeURIComponent(lang),{headers:apiHeaders});
-    if(!res.ok)return;
+    if(!res.ok){console.warn("Breaking-news refresh failed:",res.status);return false;}
     const data=await res.json();
     const items=Array.isArray(data.breaking_news)?data.breaking_news:[];
     const lines=items.map(x=>apiText(x,lang==="ar"?["text_ar","text","content","title"]:["text_"+lang])).filter(Boolean);
     const track=document.querySelector(".ticker span");
-    if(track){
-      /* Never show Arabic alert text inside the French or English interface. */
-      const fallback=(tr[lang]&&tr[lang].ticker)||tr.ar.ticker;
-      track.textContent=lines.length?lines.join("   •   "):fallback;
-      track.setAttribute("lang",lang);
-      track.dir=lang==="ar"?"rtl":"ltr";
-      track.style.setProperty("--ticker-duration",Math.max(18,(track.scrollWidth+track.parentElement.clientWidth)/45).toFixed(2)+"s");
-      track.style.animation="none";
-      void track.offsetWidth;
-      track.style.animation="anrsh-ticker-move var(--ticker-duration,60s) linear infinite";
-    }
-  }catch(e){}
+    if(!track)return false;
+    /* Never show Arabic alert text inside the French or English interface. */
+    const fallback=(tr[lang]&&tr[lang].ticker)||tr.ar.ticker;
+    track.textContent=lines.length?lines.join("   •   "):fallback;
+    track.setAttribute("lang",lang);
+    track.dir=lang==="ar"?"rtl":"ltr";
+    track.style.setProperty("--ticker-duration",Math.max(18,(track.scrollWidth+track.parentElement.clientWidth)/45).toFixed(2)+"s");
+    track.style.animation="none";
+    void track.offsetWidth;
+    track.style.animation="anrsh-ticker-move var(--ticker-duration,60s) linear infinite";
+    return true;
+  }catch(e){console.warn("Breaking-news refresh error:",e);return false;}
 }
 async function registerAndLoadStats(){
   try{
