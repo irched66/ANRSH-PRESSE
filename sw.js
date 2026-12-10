@@ -1,6 +1,6 @@
 /* ANRSH PRESSE — resilient offline shell and public-content cache.
    Never caches editor/admin endpoints, private messages, or POST requests. */
-const CACHE_NAME = "anrsh-presse-v39";
+const CACHE_NAME = "anrsh-presse-v40";
 const SHELL = [
   "./",
   "./index.html",
@@ -34,15 +34,14 @@ async function networkFirst(request, cacheKey=request) {
     if(response && response.ok && response.type!=="opaque") cache.put(cacheKey,response.clone()).catch(()=>{});
     return response;
   } catch (_) {
-    const cached=await caches.match(cacheKey);
+    const cached=await cache.match(cacheKey);
     if(cached)return cached;
     throw _;
   }
 }
 
 async function cacheFirst(request) {
-  const cached=await caches.match(request);
-  if(cached)return cached;
+  // Prefer the current network version; fall back only to this release cache.
   return networkFirst(request);
 }
 
@@ -68,7 +67,7 @@ self.addEventListener("fetch", event => {
   if(request.mode==="navigate") {
     event.respondWith((async()=>{
       try { return await networkFirst(request, "./index.html"); }
-      catch (_) { return (await caches.match("./index.html")) || Response.error(); }
+      catch (_) { const cache=await caches.open(CACHE_NAME); return (await cache.match("./index.html")) || Response.error(); }
     })());
     return;
   }
