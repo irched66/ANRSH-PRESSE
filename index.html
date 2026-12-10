@@ -2362,3 +2362,19 @@ html body #smart-guide-reopen[hidden]{display:none!important}
 })();
 </script>
 
+
+
+<style id="ANRSH-URGENT-TICKER-LEFT-TO-RIGHT-20261210">
+/* Urgent-news ticker: move continuously from the left edge toward the right edge. */
+html body .breaking .ticker{direction:ltr!important;text-align:left!important}
+html body .breaking .ticker span{
+  animation:anrsh-urgent-ticker-right-20261210 48s linear infinite!important;
+  animation-play-state:running!important;
+}
+html body .breaking .ticker:hover span{animation-play-state:paused!important}
+@keyframes anrsh-urgent-ticker-right-20261210{
+  from{transform:translate3d(-100%,0,0)}
+  to{transform:translate3d(100vw,0,0)}
+}
+@media(prefers-reduced-motion:reduce){html body .breaking .ticker span{animation-duration:90s!important}}
+</style>
