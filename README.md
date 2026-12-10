@@ -14,18 +14,17 @@
 ## إعداد Worker قبل اختبار الموقع الحي
 ملف `worker.js` هو مصدر Worker الخاص بواجهة API. يجب أن تكون إعدادات النشر في Cloudflare كما يلي:
 - ربط قاعدة D1 الخاصة بالمجلة باسم المتغير `DB` (وليس اسم قاعدة البيانات كمتغير).
-- ضبط متغير البيئة `ALLOWED_ORIGIN` على أصل موقع GitHub Pages فقط، مثل `https://irched66.github.io` إذا كان هذا هو النطاق المنشور فعلياً. لا تضف مسار المستودع بعد الشرطة المائلة.
+- ضبط متغير البيئة `ALLOWED_ORIGIN` على أصل موقع Cloudflare Pages الفعلي: `https://anrsh-presse.pages.dev`. لا تضف مساراً بعد اسم النطاق.
 - بعد نشر Worker، اختبر `/api/health` ثم `/api/articles?lang=ar` و`/api/breaking-news?lang=ar`.
 - لا تضع مفاتيح الإدارة أو كلمات المرور داخل `index.html` أو ملفات الواجهة العامة.
 
 **تنبيه:** حفظ `worker.js` في GitHub لا ينشره تلقائياً على Cloudflare ما لم تكن هناك آلية نشر آلي مفعّلة. يجب التحقق من نشره على Worker الفعلي قبل إعلان نجاح الربط.
 
-## النشر عبر GitHub Pages
-1. افتح إعدادات المستودع **Settings**.
-2. اختر **Pages**.
-3. في **Build and deployment** اختر **Deploy from a branch**.
-4. اختر الفرع **main** والمجلد **/(root)** ثم اضغط **Save**.
-5. انتظر اكتمال النشر، ثم افتح رابط Pages.
+## النشر عبر Cloudflare Pages
+- المشروع المنشور هو `anrsh-presse` على Cloudflare Pages، والرابط العام: `https://anrsh-presse.pages.dev/`.
+- يرتبط النشر بمستودع GitHub `irched66/ANRSH-PRESSE`.
+- لا تعتبر أي نسخة منشورة حتى يظهر نجاح نشر Cloudflare Pages على commit نفسه.
+- بعد النشر، اختبر الصفحة العامة وواجهة API على Worker `anrsh-presse-api` بصورة مستقلة.
 
 ## إضافات واجهة القراءة المضافة
 - شريط تاريخ وساعة مباشرَين بتوقيت الجزائر، مع ترحيب بالعربية والفرنسية والإنجليزية.
