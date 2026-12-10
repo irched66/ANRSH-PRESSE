@@ -947,6 +947,7 @@ window.setInterval(()=>move(1),10*60*1000);
 <input name="text_fr" maxlength="500" placeholder="Texte français (اختياري)" style="width:100%;padding:10px;margin:5px 0">
 <input name="text_en" maxlength="500" placeholder="English text (optional)" style="width:100%;padding:10px;margin:5px 0">
 <button class="btn" type="submit">نشر الخبر العاجل</button>
+<p id="breakingEditorStatus" class="hint" aria-live="polite"></p>
 </form><div id="editorBreaking" class="grid" style="margin-top:12px"></div>
 <div class="head" style="margin-top:24px"><h2>مراجعة تعليقات القراء</h2></div><div id="editorComments" class="grid"></div><div class="head" style="margin-top:24px"><h2>رسائل وانشغالات المتقاعدين (سرية)</h2><small>لا تظهر هذه الرسائل للزوار؛ يطلع عليها رئيس التحرير بعد تسجيل الدخول.</small></div><div id="editorConcerns" class="grid"></div>
 </div>
@@ -1609,9 +1610,24 @@ document.getElementById("videoEditorForm").addEventListener("submit",async e=>{
  }catch(err){editorialMessage(err.message||"تعذر رفع الفيديو.");status.textContent=err.message||"تعذر رفع الفيديو.";}
 });
 document.getElementById("breakingEditorForm").addEventListener("submit",async e=>{
- e.preventDefault();const f=new FormData(e.currentTarget);
- try{await editorApi("/api/admin/breaking-news",{method:"POST",body:JSON.stringify({text_ar:f.get("text_ar"),text_fr:f.get("text_fr"),text_en:f.get("text_en"),is_active:true})});e.currentTarget.reset();editorialMessage("تم نشر الخبر العاجل.");await loadEditorialLists();}
- catch(err){editorialMessage(err.message);}
+ e.preventDefault();
+ const form=e.currentTarget,f=new FormData(form),status=document.getElementById("breakingEditorStatus");
+ const submit=form.querySelector('button[type="submit"]');
+ const say=(message,ok=false)=>{if(status){status.textContent=message;status.style.color=ok?"#176b43":"#a3222c";}editorialMessage(message);};
+ if(submit){submit.disabled=true;submit.textContent="جارٍ نشر الخبر...";}
+ say("جارٍ إرسال الخبر العاجل إلى الخادم...");
+ try{
+  const result=await editorApi("/api/admin/breaking-news",{method:"POST",body:JSON.stringify({text_ar:f.get("text_ar"),text_fr:f.get("text_fr"),text_en:f.get("text_en"),is_active:true})});
+  form.reset();
+  const refreshed=await loadBreakingNews();
+  say(refreshed?"تم حفظ الخبر وتحديث شريط عاجل بنجاح.":"تم حفظ الخبر، لكن تعذر تحديث الشريط الآن. أعد تحميل المجلة للتحقق.",true);
+  try{await loadEditorialLists();}catch(listError){console.warn("Editorial list refresh failed:",listError);}
+  if(!result||!result.id)console.warn("Breaking-news API returned no record ID.");
+ }catch(err){
+  say(err.message||"تعذر نشر الخبر. تحقق من تسجيل الدخول واتصال الخادم.");
+ }finally{
+  if(submit){submit.disabled=false;submit.textContent="نشر الخبر العاجل";}
+ }
 });
 if(editorToken())showEditorialDashboard().catch(()=>sessionStorage.removeItem(EDITOR_TOKEN_KEY));
 
