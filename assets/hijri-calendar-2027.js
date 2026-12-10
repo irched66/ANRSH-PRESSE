@@ -57,7 +57,7 @@
   if(utility&&utility.parentNode)utility.insertAdjacentElement('afterend',root);else document.body.prepend(root);
   const hijriFmt=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Algiers'});
   const gregFmt=new Intl.DateTimeFormat('ar-DZ',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Algiers'});
-  const toLatinDigits=s=>String(s).replace(/[٠-٩۰-۹]/g,ch=>String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(ch)%10));
+  const digitMap={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9','۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9'};\n  const toLatinDigits=s=>String(s).replace(/[٠-٩۰-۹]/g,ch=>digitMap[ch]||ch);
   const partsHijri=d=>toLatinDigits(hijriFmt.format(d));
   const today=new Date();
   const hijriMonth=Number(new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric',timeZone:'Africa/Algiers'}).format(today));
