@@ -6,7 +6,7 @@
   root.setAttribute('aria-label','التقويم الميلادي والهجري');
   root.innerHTML=`
     <div class="ahc-head">
-      <div><span class="ahc-kicker">ANRSH MAGAZINE · 2027</span><h2 data-ar="تقويم ANRSH · أيامنا ومناسباتنا" data-fr="Calendrier ANRSH · Nos jours et événements" data-en="ANRSH Calendar · Our Days & Occasions">تقويم ANRSH · أيامنا ومناسباتنا</h2></div>
+      <div><span class="ahc-kicker">ANRSH MAGAZINE · 2027</span><h2 data-ar="التاريخ الميلادي والهجري" data-fr="Calendrier ANRSH · Nos jours et événements" data-en="ANRSH Calendar · Our Days & Occasions">تقويم ANRSH · أيامنا ومناسباتنا</h2></div>
       <span class="ahc-moon" aria-hidden="true">☾</span>
     </div>
     <div class="ahc-today">
@@ -17,11 +17,6 @@
       <strong data-ar="🌙 تهنئة شهر رجب المبارك" data-fr="🌙 Vœux pour le mois béni de Rajab" data-en="🌙 Blessings for the month of Rajab">🌙 تهنئة شهر رجب المبارك</strong>
       <p data-ar="تتقدم الجمعية الوطنية لمتقاعدي سوناطراك، المكتب الوطني، بأطيب التهاني إلى كافة المتقاعدين والمتقاعدات والأرامل وذوي الحقوق وعائلاتهم، سائلين الله أن يجعله شهر خير ورحمة وبركة، وأن يبلغنا رمضان ونحن في أحسن حال." data-fr="L’Association nationale des retraités de Sonatrach adresse ses meilleurs vœux aux retraités, retraitées, veuves, ayants droit et à leurs familles. Que ce mois soit porteur de bien, de miséricorde et de bénédictions." data-en="The National Association of Sonatrach Retirees extends its warm wishes to all retirees, widows, beneficiaries and their families. May this month bring goodness, mercy and blessings.">تتقدم الجمعية الوطنية لمتقاعدي سوناطراك، المكتب الوطني، بأطيب التهاني إلى كافة المتقاعدين والمتقاعدات والأرامل وذوي الحقوق وعائلاتهم، سائلين الله أن يجعله شهر خير ورحمة وبركة، وأن يبلغنا رمضان ونحن في أحسن حال.</p>
     </div>
-    <div class="ahc-calendar">
-      <div class="ahc-monthbar"><button type="button" id="ahc-prev" aria-label="الشهر السابق">‹</button><h3 id="ahc-month">جانفي 2027</h3><button type="button" id="ahc-next" aria-label="الشهر التالي">›</button></div>
-      <div class="ahc-grid" id="ahc-grid"></div>
-    </div>
-    <p class="ahc-note" data-ar="التاريخ الهجري محسوب تقويمياً وفق أم القرى، وقد يتقدم أو يتأخر يوماً بحسب ثبوت الهلال والإعلان الرسمي في الجزائر." data-fr="La date hégirienne est calculée selon le calendrier Umm al-Qura ; elle peut varier d’un jour selon l’observation du croissant et l’annonce officielle en Algérie." data-en="Hijri dates use the Umm al-Qura calculation and may differ by one day depending on local moon sighting and Algeria’s official announcement.">التاريخ الهجري محسوب تقويمياً وفق أم القرى، وقد يتقدم أو يتأخر يوماً بحسب ثبوت الهلال والإعلان الرسمي في الجزائر.</p>
   `;
   const style=document.createElement('style');
   style.textContent=`
@@ -57,7 +52,8 @@
   if(utility&&utility.parentNode)utility.insertAdjacentElement('afterend',root);else document.body.prepend(root);
   const hijriFmt=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Algiers'});
   const gregFmt=new Intl.DateTimeFormat('ar-DZ',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Algiers'});
-  const digitMap={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9','۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9'};\n  const toLatinDigits=s=>String(s).replace(/[٠-٩۰-۹]/g,ch=>digitMap[ch]||ch);
+  const digitMap={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9','۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9'};
+  const toLatinDigits=s=>String(s).replace(/[٠-٩۰-۹]/g,ch=>digitMap[ch]||ch);
   const partsHijri=d=>toLatinDigits(hijriFmt.format(d));
   const today=new Date();
   const hijriMonth=Number(new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric',timeZone:'Africa/Algiers'}).format(today));
@@ -68,32 +64,6 @@
   }
   document.getElementById('ahc-greg').textContent=gregFmt.format(today);
   document.getElementById('ahc-hijri').textContent=partsHijri(today);
-  const monthNames=['جانفي','فيفري','مارس','أفريل','ماي','جوان','جويلية','أوت','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-  const days=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-  let shownMonth=0;
-  const grid=document.getElementById('ahc-grid');
-  function render(){
-    const year=2027,first=new Date(Date.UTC(year,shownMonth,1)),count=new Date(Date.UTC(year,shownMonth+1,0)).getUTCDate();
-    const hijriMonthFmt=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{month:'long',year:'numeric',timeZone:'UTC'});
-    const firstHijri=toLatinDigits(hijriMonthFmt.format(first));
-    const lastHijri=toLatinDigits(hijriMonthFmt.format(new Date(Date.UTC(year,shownMonth,count,12))));
-    document.getElementById('ahc-month').textContent=monthNames[shownMonth]+' 2027 · '+(firstHijri===lastHijri?firstHijri:firstHijri+' / '+lastHijri)+' هـ';
-    grid.innerHTML='';
-    days.forEach(d=>{const el=document.createElement('div');el.className='ahc-dayname';el.textContent=d;grid.appendChild(el)});
-    for(let i=0;i<first.getUTCDay();i++){const el=document.createElement('div');el.className='ahc-day empty';grid.appendChild(el)}
-    for(let day=1;day<=count;day++){
-      const date=new Date(Date.UTC(year,shownMonth,day,12));
-      const h=toLatinDigits(new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',timeZone:'UTC'}).format(date));
-      const el=document.createElement('div');el.className='ahc-day';
-      if(today.getFullYear()===year&&today.getMonth()===shownMonth&&today.getDate()===day)el.classList.add('today');
-      const g=document.createElement('b');g.textContent=day;
-      const hs=document.createElement('span');hs.textContent=h;
-      el.append(g,hs);grid.appendChild(el);
-    }
-  }
-  document.getElementById('ahc-prev').addEventListener('click',()=>{shownMonth=(shownMonth+11)%12;render()});
-  document.getElementById('ahc-next').addEventListener('click',()=>{shownMonth=(shownMonth+1)%12;render()});
-  render();
   function translate(){const l=document.documentElement.lang||'ar';root.querySelectorAll('[data-ar][data-fr][data-en]').forEach(el=>{const v=el.getAttribute('data-'+l);if(v){if(el.tagName==='INPUT')el.placeholder=v;else el.textContent=v}});root.style.direction=l==='ar'?'rtl':'ltr';}
   new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>setTimeout(translate,0)));
