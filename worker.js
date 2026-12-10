@@ -156,16 +156,18 @@ async function publicArticles(db, language) {
       ? (row.body_ar || row.content_ar || row.content || row.body || row.excerpt || row.summary || "")
       : (row["body_" + language] || row["content_" + language] || "");
     const translationMissing = language !== "ar" && (!translatedTitle || !translatedBody);
+    const safeBody = translatedBody || (language === "fr"
+      ? "Texte français indisponible pour cet article."
+      : language === "en" ? "English text is unavailable for this article." : "");
     return {
       ...row,
       // Never leak Arabic legacy fields into a French or English response.
       title: translatedTitle || (language === "fr"
         ? "Traduction française indisponible"
         : language === "en" ? "English translation unavailable" : ""),
-      content: translatedBody,
       title_ar: language === "ar" ? row.title_ar : "",
       body_ar: language === "ar" ? row.body_ar : "",
-      content: translatedBody,
+      content: safeBody,
       body: language === "ar" ? (row.body || "") : "",
       excerpt: language === "ar" ? (row.excerpt || "") : "",
       summary: language === "ar" ? (row.summary || "") : "",
