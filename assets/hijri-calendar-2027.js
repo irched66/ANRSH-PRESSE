@@ -59,6 +59,12 @@
   const gregFmt=new Intl.DateTimeFormat('ar-DZ',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Algiers'});
   const partsHijri=d=>hijriFmt.format(d);
   const today=new Date();
+  const hijriMonth=Number(new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric',timeZone:'Africa/Algiers'}).format(today));
+  if(hijriMonth!==7){
+    const gh=root.querySelector('.ahc-greeting strong'),gp=root.querySelector('.ahc-greeting p');
+    gh.setAttribute('data-ar','🌙 مناسباتنا وأيامنا');gh.setAttribute('data-fr','🌙 Nos jours et nos occasions');gh.setAttribute('data-en','🌙 Our Days & Occasions');
+    gp.setAttribute('data-ar','ترافقكم ANRSH MAGAZINE على مدار السنة، بالتاريخين الميلادي والهجري، وبالتذكير بالمناسبات والأيام المباركة. نسأل الله لكم دوام الصحة والعافية والطمأنينة.');gp.setAttribute('data-fr','ANRSH MAGAZINE vous accompagne toute l’année avec les dates grégoriennes et hégiriennes et les principales occasions. Nous vous souhaitons santé, sérénité et bien-être.');gp.setAttribute('data-en','ANRSH MAGAZINE accompanies you throughout the year with Gregorian and Hijri dates and important occasions. Wishing you health, peace and well-being.');
+  }
   document.getElementById('ahc-greg').textContent=gregFmt.format(today);
   document.getElementById('ahc-hijri').textContent=partsHijri(today);
   const monthNames=['جانفي','فيفري','مارس','أفريل','ماي','جوان','جويلية','أوت','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
