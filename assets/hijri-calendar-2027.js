@@ -6,7 +6,7 @@
   root.setAttribute('aria-label','التقويم الميلادي والهجري');
   root.innerHTML=`
     <div class="ahc-head">
-      <div><span class="ahc-kicker">ANRSH MAGAZINE · 2027</span><h2 data-ar="التاريخ الميلادي والهجري" data-fr="Calendrier ANRSH · Nos jours et événements" data-en="ANRSH Calendar · Our Days & Occasions">تقويم ANRSH · أيامنا ومناسباتنا</h2></div>
+      <div><span class="ahc-kicker">ANRSH MAGAZINE · 2027</span><h2 data-ar="التاريخ الميلادي والهجري" data-fr="Calendrier ANRSH · Nos jours et événements" data-en="ANRSH Calendar · Our Days & Occasions">التاريخ الميلادي والهجري</h2></div>
       <span class="ahc-moon" aria-hidden="true">☾</span>
     </div>
     <div class="ahc-today">
