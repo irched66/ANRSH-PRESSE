@@ -96,7 +96,7 @@ function chooseColumn(columns, candidates) {
   return candidates.find(name => columns.has(name)) || null;
 }
 
-async function publicArticles(db, language) {
+async function publicArticles(db, language, includeAllImages = false) {
   const columns = await tableColumns(db, "articles");
   const statusCol = chooseColumn(columns, ["status", "publication_status"]);
   const orderCol = chooseColumn(columns, ["published_at", "published_on", "created_at", "id"]);
@@ -148,7 +148,8 @@ async function publicArticles(db, language) {
     unique.push(row);
   }
   return unique.map(row => {
-    const images = imagesByArticle[row.id] || [];
+    const allImages = imagesByArticle[row.id] || [];
+    const images = includeAllImages ? allImages : allImages.slice(0, 1);
     const translatedTitle = language === "ar"
       ? (row.title_ar || row.title || row.headline || "")
       : (row["title_" + language] || "");
@@ -590,8 +591,9 @@ export default {
       if (url.pathname === "/api/articles" && request.method === "GET") {
         const requested = (url.searchParams.get("lang") || "ar").toLowerCase();
         const language = ["ar", "fr", "en"].includes(requested) ? requested : "ar";
-        const articles = await publicArticles(env.DB, language);
-        return response({ articles, language }, 200, origin);
+        const includeAllImages = url.searchParams.get("gallery") === "1";
+        const articles = await publicArticles(env.DB, language, includeAllImages);
+        return response({ articles, language, gallery: includeAllImages }, 200, origin);
       }
 
       if (url.pathname === "/api/breaking-news" && request.method === "GET") {
