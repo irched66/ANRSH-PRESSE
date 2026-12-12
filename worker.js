@@ -149,7 +149,7 @@ async function publicArticles(db, language, includeAllImages = false) {
   }
   return unique.map(row => {
     const allImages = imagesByArticle[row.id] || [];
-    const images = includeAllImages ? allImages : allImages.slice(0, 1);
+    const images = includeAllImages ? allImages : [];
     const translatedTitle = language === "ar"
       ? (row.title_ar || row.title || row.headline || "")
       : (row["title_" + language] || "");
