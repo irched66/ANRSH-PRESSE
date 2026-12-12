@@ -1163,6 +1163,22 @@ function renderMagazinePhotoGallery(rows,language){
   if(!box.children.length){const empty=document.createElement("p");empty.className="hint";empty.textContent=language==="fr"?"Aucune photo disponible.":language==="en"?"No photos available.":"لا توجد صور متاحة حالياً.";box.append(empty);}
  }
 }
+let fullGalleryLanguage="";
+let fullGalleryLoading=false;
+async function loadFullMagazinePhotoGallery(){
+ const language=document.documentElement.lang||"ar";
+ if(fullGalleryLanguage===language||fullGalleryLoading)return;
+ fullGalleryLoading=true;
+ try{
+  const response=await fetch(ANRSH_API+"/api/articles?lang="+encodeURIComponent(language)+"&gallery=1",{headers:apiHeaders,cache:"no-store"});
+  if(!response.ok)throw new Error("gallery "+response.status);
+  const data=await response.json();
+  renderMagazinePhotoGallery(Array.isArray(data.articles)?data.articles:[],language);
+  fullGalleryLanguage=language;
+ }catch(error){
+  console.warn("ANRSH full photo gallery could not be refreshed; keeping the available photos.",error);
+ }finally{fullGalleryLoading=false;}
+}
 function openMagazinePhoto(item,items,index){
  const list=(items||[]).map(photo=>{
   const raw=photo&&photo.url?String(photo.url):"";
@@ -1405,13 +1421,14 @@ function setupCommentForm(){
   if(opening){
    section.scrollIntoView({behavior:"smooth",block:"start"});
    link.setAttribute("aria-expanded","true");
+   loadFullMagazinePhotoGallery();
   }else{
    link.setAttribute("aria-expanded","false");
   }
  });
 })();
 ensureLiveAreas();ensureCommunityNoticeSections();setupCommentForm();loadLiveArticles();loadBreakingNews();loadANRSHVideos();loadMagazineAds();registerAndLoadStats();loadApprovedComments();
-document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{setTimeout(()=>{loadLiveArticles();loadBreakingNews();loadMagazineAds();},0);}));
+document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{fullGalleryLanguage="";setTimeout(()=>{loadLiveArticles();loadBreakingNews();loadMagazineAds();if(document.getElementById("photo-gallery")?.classList.contains("gallery-visible"))loadFullMagazinePhotoGallery();},0);}));
 
 
 
