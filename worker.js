@@ -400,41 +400,36 @@ export default {
       if(url.pathname==="/api/admin/videos/upload-url"&&request.method==="POST"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         if(!isChief(editor))return response({error:"رفع الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
-        if(!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY)return response({error:"إعدادات تخزين الفيديو غير مكتملة في الخادم."},503,origin);
-        const p=await jsonBody(request),type=clean(p?.content_type,100).toLowerCase(),size=Number(p?.file_size||0);
+        if(!env.IMAGEKIT_PRIVATE_KEY||!env.IMAGEKIT_PUBLIC_KEY)return response({error:"إعداد ImageKit غير مكتمل: أضف IMAGEKIT_PUBLIC_KEY إلى متغيرات الخادم."},503,origin);
+        const p=await jsonBody(request),type=clean(p?.content_type,100).toLowerCase(),size=Number(p?.file_size||0),fileName=clean(p?.file_name,180);
         const allowed=["video/mp4","video/webm","video/quicktime","video/x-msvideo","video/ogg"];
         if(!allowed.includes(type))return response({error:"صيغة الفيديو غير مدعومة. استعمل MP4 أو WebM أو MOV أو AVI أو OGG."},400,origin);
         if(!Number.isFinite(size)||size<=0||size>52428800)return response({error:"حجم الفيديو يجب ألا يتجاوز 50 ميغابايت."},400,origin);
-        const ext=({"video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov","video/x-msvideo":"avi","video/ogg":"ogv"})[type];
-        const objectKey="uploads/"+crypto.randomUUID()+"."+ext,base=env.SUPABASE_URL.replace(/\/$/,"");
-        const signPath="/storage/v1/object/upload/sign/anrsh-presse-videos/"+objectKey;
-        const signHeaders={apikey:env.SUPABASE_SERVICE_ROLE_KEY,"content-type":"application/json"};
-        if(!env.SUPABASE_SERVICE_ROLE_KEY.startsWith("sb_secret_"))signHeaders.Authorization="Bearer "+env.SUPABASE_SERVICE_ROLE_KEY;
-        const signed=await fetch(base+signPath,{method:"POST",headers:signHeaders,body:"{}"});
-        const signedData=await signed.json().catch(()=>({}));
-        let signedToken=typeof signedData.token==="string"?signedData.token:"";
-        if(!signedToken&&typeof signedData.url==="string"){
-          try{signedToken=new URL(signedData.url,base).searchParams.get("token")||"";}catch(_){}
-        }
-        if(!signed.ok||!signedToken){
-          const detail=clean(signedData.message||signedData.error||signedData.msg||"",240);
-          console.error("SUPABASE_SIGNED_UPLOAD_ERROR",signed.status,detail||JSON.stringify(signedData).slice(0,400));
-          return response({error:"تعذر تجهيز رابط رفع الفيديو (Supabase "+signed.status+"). "+(detail||"تحقق من إعدادات مفتاح التخزين وصلاحياته.")},502,origin);
-        }
-        const uploadUrl=base+signPath+"?token="+encodeURIComponent(signedToken);
-        return response({ok:true,object_key:objectKey,token:signedToken,upload_url:uploadUrl,expires_in:7200},200,origin);
+        if(!fileName)return response({error:"اسم ملف الفيديو غير صالح."},400,origin);
+        const token=crypto.randomUUID(),expire=Math.floor(Date.now()/1000)+1800;
+        const signingKey=await crypto.subtle.importKey("raw",new TextEncoder().encode(env.IMAGEKIT_PRIVATE_KEY),{name:"HMAC",hash:"SHA-1"},false,["sign"]);
+        const signatureBytes=new Uint8Array(await crypto.subtle.sign("HMAC",signingKey,new TextEncoder().encode(token+expire)));
+        const signature=[...signatureBytes].map(b=>b.toString(16).padStart(2,"0")).join("");
+        return response({ok:true,token,expire,signature,publicKey:env.IMAGEKIT_PUBLIC_KEY,folder:"/anrsh-tv",file_name:fileName},200,origin);
       }
       if(url.pathname==="/api/admin/videos/complete"&&request.method==="POST"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         await ensureVideoTable(env.DB);
         if(!isChief(editor))return response({error:"نشر الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
-        const p=await jsonBody(request),key=clean(p?.object_key,300),fileName=clean(p?.file_name,255),type=clean(p?.content_type,100).toLowerCase(),size=Number(p?.file_size||0),title=clean(p?.title_ar,240);
-        if(!/^uploads\/[A-Za-z0-9._-]+$/.test(key)||!fileName||!title||!Number.isFinite(size)||size<=0||size>52428800)return response({error:"بيانات الفيديو غير مكتملة أو غير صالحة."},400,origin);
-        if(!["video/mp4","video/webm","video/quicktime","video/x-msvideo","video/ogg"].includes(type))return response({error:"صيغة الفيديو غير مدعومة."},400,origin);
-        const base=env.SUPABASE_URL.replace(/\/$/,""),check=await fetch(base+"/storage/v1/object/public/anrsh-presse-videos/"+key,{method:"HEAD",headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY}});
-        if(!check.ok)return response({error:"لم يكتمل رفع الفيديو إلى التخزين. أعد المحاولة."},400,origin);
+        if(!env.IMAGEKIT_PRIVATE_KEY)return response({error:"إعداد ImageKit غير مكتمل في الخادم."},503,origin);
+        const p=await jsonBody(request),fileId=clean(p?.imagekit_file_id,160),filePath=clean(p?.file_path,500),fileName=clean(p?.file_name,255),type=clean(p?.content_type,100).toLowerCase(),title=clean(p?.title_ar,240);
+        const allowed=["video/mp4","video/webm","video/quicktime","video/x-msvideo","video/ogg"];
+        if(!fileId||!/^\/anrsh-tv\/[A-Za-z0-9._/-]+$/.test(filePath)||filePath.includes("..")||!fileName||!title)return response({error:"بيانات الفيديو غير مكتملة أو غير صالحة."},400,origin);
+        if(!allowed.includes(type))return response({error:"صيغة الفيديو غير مدعومة."},400,origin);
+        const auth="Basic "+btoa(env.IMAGEKIT_PRIVATE_KEY+":");
+        const verify=await fetch("https://api.imagekit.io/v1/files/"+encodeURIComponent(fileId),{headers:{Authorization:auth}});
+        const meta=await verify.json().catch(()=>({}));
+        if(!verify.ok||meta.fileId!==fileId||meta.filePath!==filePath||Number(meta.size)<=0||Number(meta.size)>52428800||!filePath.startsWith("/anrsh-tv/")){
+          return response({error:"تعذر التحقق من ملف الفيديو في ImageKit. لم يتم نشره."},400,origin);
+        }
+        const key="imagekit:"+fileId+"|"+filePath;
         const ins=await env.DB.prepare("INSERT INTO uploaded_videos(object_key,file_name,content_type,file_size,title_ar,title_fr,title_en,description_ar,description_fr,description_en,status,created_by,published_at) VALUES(?,?,?,?,?,?,?,?,?,?,'published',?,?)")
-          .bind(key,fileName,type,size,title,clean(p?.title_fr,240)||null,clean(p?.title_en,240)||null,clean(p?.description_ar,1000)||null,clean(p?.description_fr,1000)||null,clean(p?.description_en,1000)||null,editor.id,new Date().toISOString()).run();
+          .bind(key,fileName,type,Number(meta.size),title,clean(p?.title_fr,240)||null,clean(p?.title_en,240)||null,clean(p?.description_ar,1000)||null,clean(p?.description_fr,1000)||null,clean(p?.description_en,1000)||null,editor.id,new Date().toISOString()).run();
         return response({ok:true,id:ins.meta.last_row_id,status:"published"},201,origin);
       }
       if(/^\/api\/admin\/uploaded-videos\/\d+$/.test(url.pathname)&&request.method==="DELETE"){
@@ -442,7 +437,12 @@ export default {
         if(!isChief(editor))return response({error:"حذف الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
         await ensureVideoTable(env.DB);
         const id=Number(url.pathname.split("/")[4]),row=await env.DB.prepare("SELECT object_key FROM uploaded_videos WHERE id=?").bind(id).first();
-        if(row?.object_key&&env.SUPABASE_URL&&env.SUPABASE_SERVICE_ROLE_KEY)await fetch(env.SUPABASE_URL.replace(/\/$/,"")+"/storage/v1/object/anrsh-presse-videos/"+row.object_key,{method:"DELETE",headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY}}).catch(()=>{});
+        if(row?.object_key?.startsWith("imagekit:")&&env.IMAGEKIT_PRIVATE_KEY){
+          const fileId=row.object_key.slice(9).split("|")[0];
+          await fetch("https://api.imagekit.io/v1/files/"+encodeURIComponent(fileId),{method:"DELETE",headers:{Authorization:"Basic "+btoa(env.IMAGEKIT_PRIVATE_KEY+":")}}).catch(()=>{});
+        }else if(row?.object_key&&env.SUPABASE_URL&&env.SUPABASE_SERVICE_ROLE_KEY){
+          await fetch(env.SUPABASE_URL.replace(/\/$/,"")+"/storage/v1/object/anrsh-presse-videos/"+row.object_key,{method:"DELETE",headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY}}).catch(()=>{});
+        }
         await env.DB.prepare("DELETE FROM uploaded_videos WHERE id=?").bind(id).run();
         return response({ok:true},200,origin);
       }
@@ -450,9 +450,11 @@ export default {
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         if(!isChief(editor))return response({error:"حذف الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
         await ensureVideoTable(env.DB);
-        const id=Number(url.pathname.split("/")[4]);
-        const row=await env.DB.prepare("SELECT object_key FROM uploaded_videos WHERE id=?").bind(id).first();
-        if(row?.object_key&&env.SUPABASE_URL&&env.SUPABASE_SERVICE_ROLE_KEY){
+        const id=Number(url.pathname.split("/")[4]),row=await env.DB.prepare("SELECT object_key FROM uploaded_videos WHERE id=?").bind(id).first();
+        if(row?.object_key?.startsWith("imagekit:")&&env.IMAGEKIT_PRIVATE_KEY){
+          const fileId=row.object_key.slice(9).split("|")[0];
+          await fetch("https://api.imagekit.io/v1/files/"+encodeURIComponent(fileId),{method:"DELETE",headers:{Authorization:"Basic "+btoa(env.IMAGEKIT_PRIVATE_KEY+":")}}).catch(()=>{});
+        }else if(row?.object_key&&env.SUPABASE_URL&&env.SUPABASE_SERVICE_ROLE_KEY){
           await fetch(env.SUPABASE_URL.replace(/\/$/,"")+"/storage/v1/object/anrsh-presse-videos/"+row.object_key,{method:"DELETE",headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY}}).catch(()=>{});
         }
         await env.DB.prepare("DELETE FROM uploaded_videos WHERE id=?").bind(id).run();
@@ -568,8 +570,16 @@ export default {
         await ensureVideoTable(env.DB);
         const requested=(url.searchParams.get("lang")||"ar").toLowerCase(),language=["ar","fr","en"].includes(requested)?requested:"ar";
         const rows=await env.DB.prepare("SELECT id,object_key,content_type,title_ar,title_fr,title_en,description_ar,description_fr,description_en,created_at FROM uploaded_videos WHERE status='published' ORDER BY created_at DESC LIMIT 100").all();
-        const base=(env.SUPABASE_URL||"").replace(/\/$/,"");
-        return response({videos:(rows.results||[]).map(v=>({...v,video_url:base+"/storage/v1/object/public/anrsh-presse-videos/"+v.object_key,title:v["title_"+language]||v.title_ar,description:v["description_"+language]||v.description_ar||""})),language},200,origin);
+        const supabaseBase=(env.SUPABASE_URL||"").replace(/\/$/,"");
+        const imagekitBase=(env.IMAGEKIT_URL_ENDPOINT||"https://ik.imagekit.io/vkkthb1rz").replace(/\/$/,"");
+        return response({videos:(rows.results||[]).map(v=>{
+          let video_url="";
+          if(String(v.object_key||"").startsWith("imagekit:")){
+            const stored=String(v.object_key).slice(9),filePath=stored.slice(stored.indexOf("|")+1);
+            video_url=imagekitBase+filePath;
+          }else video_url=supabaseBase+"/storage/v1/object/public/anrsh-presse-videos/"+v.object_key;
+          return {...v,video_url,title:v["title_"+language]||v.title_ar,description:v["description_"+language]||v.description_ar||""};
+        }),language},200,origin);
       }
 
       if(url.pathname==="/api/ads"&&request.method==="GET"){
