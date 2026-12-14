@@ -457,18 +457,20 @@ export default {
         if(!isChief(editor))return response({error:"نشر الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
         const p=await jsonBody(request),raw=clean(p?.video_url,1200),title=clean(p?.title_ar,240);
         let parsed;try{parsed=new URL(raw);}catch(_){return response({error:"رابط الفيديو غير صالح."},400,origin);}
-        if(parsed.protocol!=="https:"||parsed.hostname!=="ik.imagekit.io"||parsed.username||parsed.password||parsed.search||parsed.hash||parsed.pathname!=="/anrshmagazine2026/sample-video.mp4"||!title){
-          return response({error:"يُقبل فقط رابط فيديو ANRSH المعتمد من ImageKit مع عنوان."},400,origin);
+        if(parsed.protocol!=="https:"||parsed.hostname!=="ik.imagekit.io"||parsed.username||parsed.password||parsed.port||parsed.search||parsed.hash||!/^\/[A-Za-z0-9_-]+\/.+\.(mp4|webm|mov|m4v|ogg)(?:$)/i.test(parsed.pathname)||!title){
+          return response({error:"أدخل رابط فيديو مباشر من مكتبة ImageKit التابعة للمجلة مع عنوان الفيديو."},400,origin);
         }
-        let head;try{head=await fetch(parsed.toString(),{method:"HEAD",signal:AbortSignal.timeout(10000)});}catch(_){return response({error:"تعذر الوصول إلى الفيديو في ImageKit."},502,origin);}
+        const account=String(env.IMAGEKIT_URL_ENDPOINT||"https://ik.imagekit.io/anrshmagazine2026").replace(/^https:\/\//,"").replace(/\/$/,"").split("/")[1];
+        if(account&&parsed.pathname.split("/")[1]!==account)return response({error:"الرابط لا ينتمي إلى مكتبة ImageKit الخاصة بالمجلة."},400,origin);
+        let head;try{head=await fetch(parsed.toString(),{method:"HEAD",signal:AbortSignal.timeout(12000)});}catch(_){return response({error:"تعذر الوصول إلى الفيديو في ImageKit؛ تحقق من الرابط المباشر."},502,origin);}
         const type=(head.headers.get("content-type")||"").split(";")[0].toLowerCase(),size=Number(head.headers.get("content-length")||0);
-        if(!head.ok||type!=="video/mp4"||!Number.isFinite(size)||size<=0||size>52428800){
-          return response({error:"لم يجتز رابط الفيديو فحص النوع أو الحجم (الحد 50 ميغابايت)."},400,origin);
+        if(!head.ok||!type.startsWith("video/")||!Number.isFinite(size)||size<=0||size>52428800){
+          return response({error:"الرابط لا يشير إلى فيديو متاح أو أن حجمه يتجاوز 50 ميغابايت."},400,origin);
         }
-        const exists=await env.DB.prepare("SELECT id FROM uploaded_videos WHERE object_key=?").bind("external:"+parsed.toString()).first();
+        const canonical=parsed.toString(),exists=await env.DB.prepare("SELECT id FROM uploaded_videos WHERE object_key=?").bind("external:"+canonical).first();
         if(exists)return response({ok:true,id:exists.id,status:"published",already_exists:true},200,origin);
         const ins=await env.DB.prepare("INSERT INTO uploaded_videos(object_key,file_name,content_type,file_size,title_ar,title_fr,title_en,description_ar,description_fr,description_en,status,created_by,published_at) VALUES(?,?,?,?,?,?,?,?,?,?,'published',?,?)")
-          .bind("external:"+parsed.toString(),"sample-video.mp4",type,size,title,clean(p?.title_fr,240)||null,clean(p?.title_en,240)||null,clean(p?.description_ar,1000)||null,clean(p?.description_fr,1000)||null,clean(p?.description_en,1000)||null,editor.id,new Date().toISOString()).run();
+          .bind("external:"+canonical,decodeURIComponent(parsed.pathname.split("/").pop()),type,size,title,clean(p?.title_fr,240)||null,clean(p?.title_en,240)||null,clean(p?.description_ar,1000)||null,clean(p?.description_fr,1000)||null,clean(p?.description_en,1000)||null,editor.id,new Date().toISOString()).run();
         return response({ok:true,id:ins.meta.last_row_id,status:"published"},201,origin);
       }
       if(url.pathname==="/api/admin/videos/upload-url"&&request.method==="POST"){
@@ -476,7 +478,7 @@ export default {
         if(!isChief(editor))return response({error:"رفع الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
         const imageKitPrivateKey=String(env.IMAGEKIT_PRIVATE_KEY||"").trim(),imageKitPublicKey=String(env.IMAGEKIT_PUBLIC_KEY||"").trim();
         if(!imageKitPrivateKey.startsWith("private_")||!imageKitPublicKey.startsWith("public_"))return response({error:"إعداد ImageKit غير صحيح. تحقق من إضافة المفتاح الخاص private_ والمفتاح العام public_ في أسرار ومتغيرات Cloudflare Worker."},503,origin);
-        const p=await jsonBody(request),type=clean(p?.content_type,100).toLowerCase(),size=Number(p?.file_size||0),fileName=clean(p?.file_name,180);
+        const p=await jsonBody(request),fileName=clean(p?.file_name,180),reportedType=clean(p?.content_type,100).toLowerCase(),extension=(fileName.split(".").pop()||"").toLowerCase(),mimeByExtension={"mp4":"video/mp4","webm":"video/webm","mov":"video/quicktime","m4v":"video/mp4","avi":"video/x-msvideo","ogg":"video/ogg"},type=reportedType.startsWith("video/")?reportedType:(mimeByExtension[extension]||""),size=Number(p?.file_size||0);
         const allowed=["video/mp4","video/webm","video/quicktime","video/x-msvideo","video/ogg"];
         if(!allowed.includes(type))return response({error:"صيغة الفيديو غير مدعومة. استعمل MP4 أو WebM أو MOV أو AVI أو OGG."},400,origin);
         if(!Number.isFinite(size)||size<=0||size>52428800)return response({error:"حجم الفيديو يجب ألا يتجاوز 50 ميغابايت."},400,origin);
@@ -492,7 +494,7 @@ export default {
         await ensureVideoTable(env.DB);
         if(!isChief(editor))return response({error:"نشر الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
         if(!env.IMAGEKIT_PRIVATE_KEY)return response({error:"إعداد ImageKit غير مكتمل في الخادم."},503,origin);
-        const p=await jsonBody(request),fileId=clean(p?.imagekit_file_id,160),filePath=clean(p?.file_path,500),fileName=clean(p?.file_name,255),type=clean(p?.content_type,100).toLowerCase(),title=clean(p?.title_ar,240);
+        const p=await jsonBody(request),fileId=clean(p?.imagekit_file_id,160),filePath=clean(p?.file_path,500),fileName=clean(p?.file_name,255),reportedType=clean(p?.content_type,100).toLowerCase(),extension=(fileName.split(".").pop()||"").toLowerCase(),mimeByExtension={"mp4":"video/mp4","webm":"video/webm","mov":"video/quicktime","m4v":"video/mp4","avi":"video/x-msvideo","ogg":"video/ogg"},type=reportedType.startsWith("video/")?reportedType:(mimeByExtension[extension]||""),title=clean(p?.title_ar,240);
         const allowed=["video/mp4","video/webm","video/quicktime","video/x-msvideo","video/ogg"];
         if(!fileId||!/^\/anrsh-tv\/[A-Za-z0-9._/-]+$/.test(filePath)||filePath.includes("..")||!fileName||!title)return response({error:"بيانات الفيديو غير مكتملة أو غير صالحة."},400,origin);
         if(!allowed.includes(type))return response({error:"صيغة الفيديو غير مدعومة."},400,origin);
@@ -646,7 +648,7 @@ export default {
         const requested=(url.searchParams.get("lang")||"ar").toLowerCase(),language=["ar","fr","en"].includes(requested)?requested:"ar";
         const rows=await env.DB.prepare("SELECT id,object_key,content_type,title_ar,title_fr,title_en,description_ar,description_fr,description_en,created_at FROM uploaded_videos WHERE status='published' ORDER BY created_at DESC LIMIT 100").all();
         const supabaseBase=(env.SUPABASE_URL||"").replace(/\/$/,"");
-        const imagekitBase=(env.IMAGEKIT_URL_ENDPOINT||"https://ik.imagekit.io/vkkthb1rz").replace(/\/$/,"");
+        const imagekitBase=(env.IMAGEKIT_URL_ENDPOINT||"https://ik.imagekit.io/anrshmagazine2026").replace(/\/$/,"");
         return response({videos:(rows.results||[]).map(v=>{
           let video_url="";
           if(String(v.object_key||"").startsWith("imagekit:")){
