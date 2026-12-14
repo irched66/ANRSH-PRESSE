@@ -451,6 +451,26 @@ export default {
         },200,origin);
       }
 
+      if(url.pathname==="/api/admin/videos/register-url"&&request.method==="POST"){
+        const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
+        await ensureVideoTable(env.DB);
+        if(!isChief(editor))return response({error:"نشر الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
+        const p=await jsonBody(request),raw=clean(p?.video_url,1200),title=clean(p?.title_ar,240);
+        let parsed;try{parsed=new URL(raw);}catch(_){return response({error:"رابط الفيديو غير صالح."},400,origin);}
+        if(parsed.protocol!=="https:"||parsed.hostname!=="ik.imagekit.io"||parsed.username||parsed.password||parsed.search||parsed.hash||parsed.pathname!=="/anrshmagazine2026/sample-video.mp4"||!title){
+          return response({error:"يُقبل فقط رابط فيديو ANRSH المعتمد من ImageKit مع عنوان."},400,origin);
+        }
+        let head;try{head=await fetch(parsed.toString(),{method:"HEAD",signal:AbortSignal.timeout(10000)});}catch(_){return response({error:"تعذر الوصول إلى الفيديو في ImageKit."},502,origin);}
+        const type=(head.headers.get("content-type")||"").split(";")[0].toLowerCase(),size=Number(head.headers.get("content-length")||0);
+        if(!head.ok||type!=="video/mp4"||!Number.isFinite(size)||size<=0||size>52428800){
+          return response({error:"لم يجتز رابط الفيديو فحص النوع أو الحجم (الحد 50 ميغابايت)."},400,origin);
+        }
+        const exists=await env.DB.prepare("SELECT id FROM uploaded_videos WHERE object_key=?").bind("external:"+parsed.toString()).first();
+        if(exists)return response({ok:true,id:exists.id,status:"published",already_exists:true},200,origin);
+        const ins=await env.DB.prepare("INSERT INTO uploaded_videos(object_key,file_name,content_type,file_size,title_ar,title_fr,title_en,description_ar,description_fr,description_en,status,created_by,published_at) VALUES(?,?,?,?,?,?,?,?,?,?,'published',?,?)")
+          .bind("external:"+parsed.toString(),"sample-video.mp4",type,size,title,clean(p?.title_fr,240)||null,clean(p?.title_en,240)||null,clean(p?.description_ar,1000)||null,clean(p?.description_fr,1000)||null,clean(p?.description_en,1000)||null,editor.id,new Date().toISOString()).run();
+        return response({ok:true,id:ins.meta.last_row_id,status:"published"},201,origin);
+      }
       if(url.pathname==="/api/admin/videos/upload-url"&&request.method==="POST"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         if(!isChief(editor))return response({error:"رفع الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
@@ -632,6 +652,8 @@ export default {
           if(String(v.object_key||"").startsWith("imagekit:")){
             const stored=String(v.object_key).slice(9),filePath=stored.slice(stored.indexOf("|")+1);
             video_url=imagekitBase+filePath;
+          }else if(String(v.object_key||"").startsWith("external:")){
+            video_url=String(v.object_key).slice(9);
           }else video_url=supabaseBase+"/storage/v1/object/public/anrsh-presse-videos/"+v.object_key;
           return {...v,video_url,title:v["title_"+language]||v.title_ar,description:v["description_"+language]||v.description_ar||""};
         }),language},200,origin);
