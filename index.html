@@ -1625,16 +1625,29 @@ document.getElementById("videoEditorForm").addEventListener("submit",async e=>{
   if(!allowed.includes(file.type))throw new Error("صيغة الفيديو غير مدعومة. اختر MP4 أو WebM أو MOV أو AVI أو OGG.");
   if(file.size>52428800)throw new Error("حجم الفيديو يتجاوز 50 ميغابايت. اختر ملفاً أصغر.");
   const sign=await editorApi("/api/admin/videos/upload-url",{method:"POST",body:JSON.stringify({file_name:file.name,content_type:file.type,file_size:file.size})});
-  progress.style.display="block";progress.value=0;status.textContent="جارٍ رفع الفيديو...";
-  await new Promise((resolve,reject)=>{
-   const xhr=new XMLHttpRequest();xhr.open("PUT",sign.upload_url);xhr.setRequestHeader("Content-Type",file.type);xhr.setRequestHeader("x-upsert","false");
-   xhr.upload.onprogress=ev=>{if(ev.lengthComputable){progress.value=Math.round(ev.loaded/ev.total*100);status.textContent="تم رفع "+progress.value+"٪";}};
-   xhr.onload=()=>xhr.status>=200&&xhr.status<300?resolve():reject(new Error("فشل رفع الملف إلى التخزين ("+xhr.status+")."));
-   xhr.onerror=()=>reject(new Error("انقطع الاتصال أثناء رفع الفيديو. حاول مجدداً."));
-   xhr.send(file);
+  progress.style.display="block";progress.value=0;status.textContent="جارٍ رفع الفيديو إلى ImageKit...";
+  const uploadData=new FormData();
+  uploadData.append("file",file);
+  uploadData.append("fileName",file.name);
+  uploadData.append("token",sign.token);
+  uploadData.append("signature",sign.signature);
+  uploadData.append("expire",String(sign.expire));
+  uploadData.append("publicKey",sign.publicKey);
+  uploadData.append("folder",sign.folder||"/anrsh-tv");
+  uploadData.append("useUniqueFileName","true");
+  const uploaded=await new Promise((resolve,reject)=>{
+   const xhr=new XMLHttpRequest();xhr.open("POST","https://upload.imagekit.io/api/v1/files/upload");
+   xhr.upload.onprogress=ev=>{if(ev.lengthComputable){progress.value=Math.round(ev.loaded/ev.total*100);status.textContent="جارٍ رفع الفيديو إلى ImageKit: "+progress.value+"٪";}};
+   xhr.onload=()=>{let result={};try{result=JSON.parse(xhr.responseText||"{}");}catch(_){}
+    if(xhr.status>=200&&xhr.status<300&&result.fileId&&result.filePath)resolve(result);
+    else reject(new Error(result.message||"فشل رفع الفيديو إلى ImageKit ("+xhr.status+")."));
+   };
+   xhr.onerror=()=>reject(new Error("انقطع الاتصال أثناء رفع الفيديو إلى ImageKit. حاول مجدداً."));
+   xhr.send(uploadData);
   });
   await editorApi("/api/admin/videos/complete",{method:"POST",body:JSON.stringify({
-   object_key:sign.object_key,file_name:file.name,content_type:file.type,file_size:file.size,
+   imagekit_file_id:uploaded.fileId,file_path:uploaded.filePath,file_url:uploaded.url,
+   file_name:file.name,content_type:file.type,file_size:file.size,
    title_ar:data.get("video_title_ar"),title_fr:data.get("video_title_fr"),title_en:data.get("video_title_en"),
    description_ar:data.get("video_desc_ar"),description_fr:data.get("video_desc_fr"),description_en:data.get("video_desc_en")
   })});
