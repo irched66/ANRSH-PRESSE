@@ -499,7 +499,7 @@ export default {
         if(!fileId||!/^\/anrsh-tv\/[A-Za-z0-9._/-]+$/.test(filePath)||filePath.includes("..")||!fileName||!title)return response({error:"بيانات الفيديو غير مكتملة أو غير صالحة."},400,origin);
         if(!allowed.includes(type))return response({error:"صيغة الفيديو غير مدعومة."},400,origin);
         const auth="Basic "+btoa(env.IMAGEKIT_PRIVATE_KEY+":");
-        const verify=await fetch("https://api.imagekit.io/v1/files/"+encodeURIComponent(fileId),{headers:{Authorization:auth}});
+        const verify=await fetch("https://api.imagekit.io/v1/files/"+encodeURIComponent(fileId)+"/details",{headers:{Authorization:auth}});
         const meta=await verify.json().catch(()=>({}));
         if(!verify.ok||meta.fileId!==fileId||meta.filePath!==filePath||Number(meta.size)<=0||Number(meta.size)>52428800||!filePath.startsWith("/anrsh-tv/")){
           return response({error:"تعذر التحقق من ملف الفيديو في ImageKit. لم يتم نشره."},400,origin);
