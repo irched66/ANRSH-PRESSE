@@ -515,7 +515,7 @@ export default {
         if(row?.object_key?.startsWith("imagekit:")&&env.IMAGEKIT_PRIVATE_KEY){
           const fileId=row.object_key.slice(9).split("|")[0];
           await fetch("https://api.imagekit.io/v1/files/"+encodeURIComponent(fileId),{method:"DELETE",headers:{Authorization:"Basic "+btoa(env.IMAGEKIT_PRIVATE_KEY+":")}}).catch(()=>{});
-        }else if(row?.object_key&&env.SUPABASE_URL&&env.SUPABASE_SERVICE_ROLE_KEY){
+        }else if(row?.object_key&&!row.object_key.startsWith("external:")&&env.SUPABASE_URL&&env.SUPABASE_SERVICE_ROLE_KEY){
           await fetch(env.SUPABASE_URL.replace(/\/$/,"")+"/storage/v1/object/anrsh-presse-videos/"+row.object_key,{method:"DELETE",headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY}}).catch(()=>{});
         }
         await env.DB.prepare("DELETE FROM uploaded_videos WHERE id=?").bind(id).run();
@@ -529,7 +529,7 @@ export default {
         if(row?.object_key?.startsWith("imagekit:")&&env.IMAGEKIT_PRIVATE_KEY){
           const fileId=row.object_key.slice(9).split("|")[0];
           await fetch("https://api.imagekit.io/v1/files/"+encodeURIComponent(fileId),{method:"DELETE",headers:{Authorization:"Basic "+btoa(env.IMAGEKIT_PRIVATE_KEY+":")}}).catch(()=>{});
-        }else if(row?.object_key&&env.SUPABASE_URL&&env.SUPABASE_SERVICE_ROLE_KEY){
+        }else if(row?.object_key&&!row.object_key.startsWith("external:")&&env.SUPABASE_URL&&env.SUPABASE_SERVICE_ROLE_KEY){
           await fetch(env.SUPABASE_URL.replace(/\/$/,"")+"/storage/v1/object/anrsh-presse-videos/"+row.object_key,{method:"DELETE",headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY}}).catch(()=>{});
         }
         await env.DB.prepare("DELETE FROM uploaded_videos WHERE id=?").bind(id).run();
