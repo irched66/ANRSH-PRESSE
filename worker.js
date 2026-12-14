@@ -397,6 +397,60 @@ export default {
         const rows=await env.DB.prepare("SELECT id,file_name,content_type,file_size,title_ar,title_fr,title_en,description_ar,description_fr,description_en,status,created_at FROM uploaded_videos ORDER BY created_at DESC LIMIT 100").all();
         return response({videos:rows.results||[]},200,origin);
       }
+
+      if(url.pathname==="/api/admin/videos/imagekit-diagnostic"&&request.method==="POST"){
+        const editor=await requireEditor(request,env.DB);
+        if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
+        if(!isChief(editor))return response({error:"فحص ImageKit من صلاحية رئيس التحرير فقط."},403,origin);
+        const privateKey=String(env.IMAGEKIT_PRIVATE_KEY||"").trim();
+        const publicKey=String(env.IMAGEKIT_PUBLIC_KEY||"").trim();
+        if(!privateKey.startsWith("private_")||!publicKey.startsWith("public_")){
+          return response({ok:false,error:"مفاتيح ImageKit غير مكتملة أو بصيغة غير صحيحة."},503,origin);
+        }
+        let privateApiOk=false,privateApiStatus=0;
+        try{
+          const check=await fetch("https://api.imagekit.io/v1/files?limit=1",{
+            headers:{Authorization:"Basic "+btoa(privateKey+":")},
+            signal:AbortSignal.timeout(10000)
+          });
+          privateApiStatus=check.status;
+          privateApiOk=check.ok;
+          await check.body?.cancel();
+        }catch(_){}
+        let signatureProbeStatus=0,signatureProbeResult="inconclusive",signatureProbeMessage="";
+        try{
+          const token=crypto.randomUUID(),expire=Math.floor(Date.now()/1000)+1800;
+          const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(privateKey),{name:"HMAC",hash:"SHA-1"},false,["sign"]);
+          const bytes=new Uint8Array(await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(token+expire)));
+          const signature=[...bytes].map(b=>b.toString(16).padStart(2,"0")).join("");
+          const data=new FormData();
+          data.append("token",token);
+          data.append("expire",String(expire));
+          data.append("signature",signature);
+          data.append("publicKey",publicKey);
+          data.append("fileName","anrsh-diagnostic-no-file.txt");
+          data.append("folder","/anrsh-tv");
+          // Deliberately omit the file field: this probe cannot create or upload an asset.
+          const probe=await fetch("https://upload.imagekit.io/api/v1/files/upload",{
+            method:"POST",body:data,signal:AbortSignal.timeout(12000)
+          });
+          signatureProbeStatus=probe.status;
+          const raw=await probe.text();
+          let body={};try{body=JSON.parse(raw||"{}");}catch(_){}
+          signatureProbeMessage=clean(body.message||raw,220);
+          if(/invalid signature/i.test(signatureProbeMessage))signatureProbeResult="rejected";
+          else if(/(file|file parameter).*(required|missing)|(required|missing).*(file|file parameter)/i.test(signatureProbeMessage))signatureProbeResult="accepted_no_file";
+        }catch(e){
+          signatureProbeMessage=clean(e?.message||String(e),180);
+        }
+        return response({
+          ok:true,
+          privateApi:{accepted:privateApiOk,status:privateApiStatus},
+          publicKey:{present:publicKey.startsWith("public_")},
+          signatureProbe:{result:signatureProbeResult,status:signatureProbeStatus,message:signatureProbeMessage}
+        },200,origin);
+      }
+
       if(url.pathname==="/api/admin/videos/upload-url"&&request.method==="POST"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         if(!isChief(editor))return response({error:"رفع الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
