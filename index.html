@@ -938,6 +938,7 @@ window.setInterval(()=>move(1),10*60*1000);
 <textarea name="video_desc_ar" rows="2" maxlength="1000" placeholder="وصف مختصر بالعربية (اختياري)" style="width:100%;padding:10px;margin:5px 0;font:inherit"></textarea>
 <textarea name="video_desc_fr" rows="2" maxlength="1000" placeholder="Description en français (facultatif)" style="width:100%;padding:10px;margin:5px 0;font:inherit"></textarea>
 <textarea name="video_desc_en" rows="2" maxlength="1000" placeholder="Short description in English (optional)" style="width:100%;padding:10px;margin:5px 0;font:inherit"></textarea>
+<button class="toolbtn" type="button" id="imagekitDiagnosticButton">فحص اتصال ImageKit والتوقيع (دون رفع ملف)</button><p id="imagekitDiagnosticStatus" class="hint" aria-live="polite"></p>
 <progress id="videoUploadProgress" value="0" max="100" style="width:100%;height:12px;display:none"></progress><p id="videoUploadStatus" class="hint" aria-live="polite"></p>
 <button class="btn" type="submit">رفع الفيديو ونشره في ANRSH TV</button>
 </form><div id="editorVideos" class="grid" style="margin-top:12px"></div>
@@ -1617,6 +1618,26 @@ document.getElementById("anrshVideosToggle")?.addEventListener("click",function(
  this.textContent=open?(language==="fr"?"📁 Masquer les vidéos":language==="en"?"📁 Hide videos":"📁 إخفاء الفيديوهات"):(language==="fr"?"📁 Voir toutes les vidéos":language==="en"?"📁 View all videos":"📁 مشاهدة جميع الفيديوهات");
  if(open)folder.scrollIntoView({behavior:"smooth",block:"start"});
 });
+
+document.getElementById("imagekitDiagnosticButton")?.addEventListener("click",async e=>{
+ const button=e.currentTarget,status=document.getElementById("imagekitDiagnosticStatus");
+ button.disabled=true;status.textContent="جارٍ فحص المفتاح الخاص والتوقيع دون رفع أي ملف...";
+ try{
+  const result=await editorApi("/api/admin/videos/imagekit-diagnostic",{method:"POST",body:"{}"});
+  const auth=result.privateApi||{},probe=result.signatureProbe||{};
+  if(!auth.accepted){
+   status.textContent="فشل التحقق من المفتاح الخاص لدى ImageKit (HTTP "+auth.status+"). لم يُرفع أي ملف.";
+  }else if(probe.result==="rejected"){
+   status.textContent="المفتاح الخاص مقبول، لكن ImageKit رفض التوقيع التجريبي (HTTP "+probe.status+"). راجع تطابق زوج المفاتيح. لم يُرفع أي ملف.";
+  }else if(probe.result==="accepted_no_file"){
+   status.textContent="نجح التحقق من التوقيع؛ ImageKit رفض الطلب فقط لعدم إرفاق ملف، وهذا مقصود. الخلل السابق ليس في التوقيع المولّد حالياً.";
+  }else{
+   status.textContent="المفتاح الخاص: "+(auth.accepted?"مقبول":"غير مؤكد")+"؛ فحص التوقيع غير حاسم (HTTP "+probe.status+"). "+(probe.message||"لم يُرفع أي ملف.");
+  }
+ }catch(err){status.textContent=err.message||"تعذر إجراء الفحص.";}
+ finally{button.disabled=false;}
+});
+
 document.getElementById("videoEditorForm").addEventListener("submit",async e=>{
  e.preventDefault();const form=e.currentTarget,data=new FormData(form),file=data.get("video_file"),progress=document.getElementById("videoUploadProgress"),status=document.getElementById("videoUploadStatus");
  const allowed=["video/mp4","video/webm","video/quicktime","video/x-msvideo","video/ogg"];
