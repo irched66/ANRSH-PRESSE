@@ -1402,8 +1402,20 @@ async function registerAndLoadStats(){
 }
 async function loadApprovedComments(){
   const box=document.getElementById("approvedComments");if(!box)return;
-  try{const res=await fetch(ANRSH_API+"/api/comments",{headers:apiHeaders});if(!res.ok)return;const data=await res.json();(data.comments||[]).forEach(c=>{const item=document.createElement("div");item.style.cssText="border-top:1px solid #e2e5dc;padding:10px 0";const name=document.createElement("strong");name.textContent=c.full_name||"قارئ";const body=document.createElement("p");body.textContent=c.body||"";body.style.margin="4px 0";const date=document.createElement("small");date.textContent=safeDate(c.created_at);item.append(name,body,date);box.append(item);});}
-  catch(e){}
+  try{
+    const res=await fetch(ANRSH_API+"/api/comments",{headers:apiHeaders});
+    if(!res.ok)throw new Error("تعذر تحميل التعليقات حالياً.");
+    const data=await res.json(),comments=Array.isArray(data.comments)?data.comments:[];
+    box.replaceChildren();
+    if(!comments.length){const empty=document.createElement("p");empty.className="hint";empty.textContent="لا توجد تعليقات منشورة بعد.";box.append(empty);return;}
+    comments.forEach(c=>{
+      const item=document.createElement("div");item.style.cssText="border-top:1px solid #e2e5dc;padding:10px 0";
+      const name=document.createElement("strong");name.textContent=c.full_name||"قارئ";
+      const body=document.createElement("p");body.textContent=c.body||"";body.style.margin="4px 0";
+      const date=document.createElement("small");date.textContent=safeDate(c.created_at);
+      item.append(name,body,date);box.append(item);
+    });
+  }catch(e){box.replaceChildren();const error=document.createElement("p");error.className="hint";error.textContent="تعذر تحميل تعليقات القراء حالياً. حاول تحديث الصفحة.";box.append(error);}
 }
 function setupCommentForm(){
  const form=document.getElementById("commentForm");if(!form)return;
