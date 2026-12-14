@@ -1374,10 +1374,11 @@ async function loadANRSHVideos(){
  const count=document.getElementById("anrshVideoCount");
  if(count)count.textContent=language==="fr"?rows.length+" vidéo(s) disponible(s)":language==="en"?rows.length+" video(s) available":rows.length+" فيديو متاح";
  if(folder&&toggle){
-  const hasMore=rows.length>1;toggle.hidden=!hasMore;folder.hidden=true;
-  toggle.setAttribute("aria-expanded","false");
-  toggle.textContent=language==="fr"?"📁 Voir toutes les vidéos ("+Math.max(0,rows.length-1)+")":language==="en"?"📁 View all videos ("+Math.max(0,rows.length-1)+")":"📁 مشاهدة جميع الفيديوهات ("+Math.max(0,rows.length-1)+")";
-  if(!toggle.dataset.bound){toggle.addEventListener("click",()=>{const open=folder.hidden;folder.hidden=!open;toggle.setAttribute("aria-expanded",String(open));});toggle.dataset.bound="1";}
+  const hasMore=rows.length>1;toggle.hidden=!hasMore;folder.hidden=false;
+  toggle.setAttribute("aria-expanded","true");
+  const label=language==="fr"?"Masquer les vidéos":language==="en"?"Hide videos":"📁 إخفاء الفيديوهات";
+  toggle.textContent=label;
+  if(!toggle.dataset.bound){toggle.addEventListener("click",()=>{const open=folder.hidden;folder.hidden=!open;toggle.setAttribute("aria-expanded",String(open));toggle.textContent=folder.hidden?(language==="fr"?"Voir toutes les vidéos":language==="en"?"View all videos":"📁 مشاهدة جميع الفيديوهات"):(language==="fr"?"Masquer les vidéos":language==="en"?"Hide videos":"📁 إخفاء الفيديوهات");});toggle.dataset.bound="1";}
  }
 }
 async function loadBreakingNews(){
