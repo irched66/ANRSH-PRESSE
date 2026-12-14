@@ -930,8 +930,11 @@ window.setInterval(()=>move(1),10*60*1000);
 <div class="head"><h2>الأخبار العاجلة</h2></div>
 <div class="head" style="margin-top:24px"><h2>إدارة فيديوهات ANRSH TV</h2><small>اختيار الفيديو مباشرة من الهاتف ونشره داخل المجلة دون روابط خارجية</small></div>
 <form id="videoEditorForm" class="card">
-<label style="display:block;margin:8px 0">اختر ملف الفيديو من هاتفك (الحد الأقصى 50 ميغابايت)
-<input name="video_file" type="file" accept="video/mp4,video/webm,video/quicktime,video/x-msvideo,video/ogg" required style="display:block;width:100%;padding:10px;margin-top:6px"></label>
+<label style="display:block;margin:8px 0">رابط فيديو موجود في ImageKit (دون إعادة رفعه)
+<input name="video_url" type="url" value="https://ik.imagekit.io/anrshmagazine2026/sample-video.mp4" placeholder="https://ik.imagekit.io/..." style="display:block;width:100%;padding:10px;margin-top:6px;direction:ltr"></label>
+<p class="hint">أو اختر ملف فيديو من الهاتف (حتى 50 ميغابايت) لرفعه بالطريقة المعتادة.</p>
+<label style="display:block;margin:8px 0">ملف فيديو من الهاتف
+<input name="video_file" type="file" accept="video/mp4,video/webm,video/quicktime,video/x-msvideo,video/ogg" style="display:block;width:100%;padding:10px;margin-top:6px"></label>
 <input name="video_title_ar" required maxlength="240" placeholder="عنوان الفيديو بالعربية" style="width:100%;padding:10px;margin:5px 0">
 <input name="video_title_fr" maxlength="240" placeholder="Titre de la vidéo en français (facultatif)" style="width:100%;padding:10px;margin:5px 0">
 <input name="video_title_en" maxlength="240" placeholder="Video title in English (optional)" style="width:100%;padding:10px;margin:5px 0">
@@ -1642,7 +1645,17 @@ document.getElementById("videoEditorForm").addEventListener("submit",async e=>{
  e.preventDefault();const form=e.currentTarget,data=new FormData(form),file=data.get("video_file"),progress=document.getElementById("videoUploadProgress"),status=document.getElementById("videoUploadStatus");
  const allowed=["video/mp4","video/webm","video/quicktime","video/x-msvideo","video/ogg"];
  try{
-  if(!file||!file.size)throw new Error("اختر ملف فيديو من هاتفك أولاً.");
+  const existingUrl=String(data.get("video_url")||"").trim();
+  if(existingUrl){
+   status.textContent="جارٍ فحص رابط ImageKit وإضافة الفيديو دون إعادة رفعه...";
+   await editorApi("/api/admin/videos/register-url",{method:"POST",body:JSON.stringify({
+    video_url:existingUrl,title_ar:data.get("video_title_ar"),title_fr:data.get("video_title_fr"),title_en:data.get("video_title_en"),
+    description_ar:data.get("video_desc_ar"),description_fr:data.get("video_desc_fr"),description_en:data.get("video_desc_en")
+   })});
+   form.reset();progress.style.display="none";status.textContent="تم التحقق من الفيديو وإضافته إلى ANRSH TV دون رفع نسخة ثانية.";
+   editorialMessage("تم نشر الفيديو داخل ANRSH MAGAZINE.");await loadEditorialVideos();await loadANRSHVideos();return;
+  }
+  if(!file||!file.size)throw new Error("أدخل رابط ImageKit أو اختر ملف فيديو من الهاتف.");
   if(!allowed.includes(file.type))throw new Error("صيغة الفيديو غير مدعومة. اختر MP4 أو WebM أو MOV أو AVI أو OGG.");
   if(file.size>52428800)throw new Error("حجم الفيديو يتجاوز 50 ميغابايت. اختر ملفاً أصغر.");
   const sign=await editorApi("/api/admin/videos/upload-url",{method:"POST",body:JSON.stringify({file_name:file.name,content_type:file.type,file_size:file.size})});
