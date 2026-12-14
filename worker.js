@@ -400,17 +400,18 @@ export default {
       if(url.pathname==="/api/admin/videos/upload-url"&&request.method==="POST"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         if(!isChief(editor))return response({error:"رفع الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
-        if(!env.IMAGEKIT_PRIVATE_KEY||!env.IMAGEKIT_PUBLIC_KEY)return response({error:"إعداد ImageKit غير مكتمل: أضف IMAGEKIT_PUBLIC_KEY إلى متغيرات الخادم."},503,origin);
+        const imageKitPrivateKey=String(env.IMAGEKIT_PRIVATE_KEY||"").trim(),imageKitPublicKey=String(env.IMAGEKIT_PUBLIC_KEY||"").trim();
+        if(!imageKitPrivateKey.startsWith("private_")||!imageKitPublicKey.startsWith("public_"))return response({error:"إعداد ImageKit غير صحيح. تحقق من إضافة المفتاح الخاص private_ والمفتاح العام public_ في أسرار ومتغيرات Cloudflare Worker."},503,origin);
         const p=await jsonBody(request),type=clean(p?.content_type,100).toLowerCase(),size=Number(p?.file_size||0),fileName=clean(p?.file_name,180);
         const allowed=["video/mp4","video/webm","video/quicktime","video/x-msvideo","video/ogg"];
         if(!allowed.includes(type))return response({error:"صيغة الفيديو غير مدعومة. استعمل MP4 أو WebM أو MOV أو AVI أو OGG."},400,origin);
         if(!Number.isFinite(size)||size<=0||size>52428800)return response({error:"حجم الفيديو يجب ألا يتجاوز 50 ميغابايت."},400,origin);
         if(!fileName)return response({error:"اسم ملف الفيديو غير صالح."},400,origin);
         const token=crypto.randomUUID(),expire=Math.floor(Date.now()/1000)+1800;
-        const signingKey=await crypto.subtle.importKey("raw",new TextEncoder().encode(env.IMAGEKIT_PRIVATE_KEY),{name:"HMAC",hash:"SHA-1"},false,["sign"]);
+        const signingKey=await crypto.subtle.importKey("raw",new TextEncoder().encode(imageKitPrivateKey),{name:"HMAC",hash:"SHA-1"},false,["sign"]);
         const signatureBytes=new Uint8Array(await crypto.subtle.sign("HMAC",signingKey,new TextEncoder().encode(token+expire)));
         const signature=[...signatureBytes].map(b=>b.toString(16).padStart(2,"0")).join("");
-        return response({ok:true,token,expire,signature,publicKey:env.IMAGEKIT_PUBLIC_KEY,folder:"/anrsh-tv",file_name:fileName},200,origin);
+        return response({ok:true,token,expire,signature,publicKey:imageKitPublicKey,folder:"/anrsh-tv",file_name:fileName},200,origin);
       }
       if(url.pathname==="/api/admin/videos/complete"&&request.method==="POST"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
