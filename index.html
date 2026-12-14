@@ -1341,6 +1341,7 @@ async function loadANRSHVideos(){
   const card=document.createElement("article");card.className="card";
   const player=document.createElement("video");player.controls=true;player.playsInline=true;player.preload="metadata";player.src=v.video_url;player.style.cssText="width:100%;aspect-ratio:16/9;border-radius:12px;background:#000";
   player.setAttribute("aria-label",v.title||"ANRSH TV");
+  player.addEventListener("error",()=>{let note=card.querySelector(".video-load-error");if(!note){note=document.createElement("p");note.className="video-load-error";note.style.cssText="color:#9b2c2c;font-size:13px;margin:6px 0";note.textContent="تعذر تحميل هذا الفيديو من مصدره الحالي؛ لم يتم حذف الملف.";card.append(note);}});
   const title=document.createElement("h3");title.textContent=v.title||"ANRSH TV";
   card.append(player,title);
   if(v.description){const p=document.createElement("p");p.textContent=v.description;card.append(p);}
