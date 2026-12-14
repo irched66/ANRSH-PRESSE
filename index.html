@@ -1357,7 +1357,7 @@ async function loadANRSHVideos(){
  const rows=[...published,...localVideos].filter(v=>{
   const url=String(v.video_url||"").trim();
   if(!url)return false;
-  const key=url.replace(/\\/$/,"").toLowerCase();
+  const key=url.replace(/\/$/,"").toLowerCase();
   if(seen.has(key))return false;
   seen.add(key);return true;
  });
