@@ -1656,9 +1656,12 @@ document.getElementById("videoEditorForm").addEventListener("submit",async e=>{
    editorialMessage("تم نشر الفيديو داخل ANRSH MAGAZINE.");await loadEditorialVideos();await loadANRSHVideos();return;
   }
   if(!file||!file.size)throw new Error("أدخل رابط ImageKit أو اختر ملف فيديو من الهاتف.");
-  if(!allowed.includes(file.type))throw new Error("صيغة الفيديو غير مدعومة. اختر MP4 أو WebM أو MOV أو AVI أو OGG.");
+  const extension=(file.name.split(".").pop()||"").toLowerCase();
+  const mimeByExtension={mp4:"video/mp4",webm:"video/webm",mov:"video/quicktime",m4v:"video/mp4",avi:"video/x-msvideo",ogg:"video/ogg"};
+  const uploadType=file.type&&file.type.startsWith("video/")?file.type:mimeByExtension[extension];
+  if(!uploadType)throw new Error("صيغة الفيديو غير مدعومة. اختر MP4 أو WebM أو MOV أو AVI أو OGG.");
   if(file.size>52428800)throw new Error("حجم الفيديو يتجاوز 50 ميغابايت. اختر ملفاً أصغر.");
-  const sign=await editorApi("/api/admin/videos/upload-url",{method:"POST",body:JSON.stringify({file_name:file.name,content_type:file.type,file_size:file.size})});
+  const sign=await editorApi("/api/admin/videos/upload-url",{method:"POST",body:JSON.stringify({file_name:file.name,content_type:uploadType,file_size:file.size})});
   progress.style.display="block";progress.value=0;status.textContent="جارٍ رفع الفيديو إلى ImageKit...";
   const uploadData=new FormData();
   uploadData.append("file",file);
@@ -1681,7 +1684,7 @@ document.getElementById("videoEditorForm").addEventListener("submit",async e=>{
   });
   await editorApi("/api/admin/videos/complete",{method:"POST",body:JSON.stringify({
    imagekit_file_id:uploaded.fileId,file_path:uploaded.filePath,file_url:uploaded.url,
-   file_name:file.name,content_type:file.type,file_size:file.size,
+   file_name:file.name,content_type:uploadType,file_size:file.size,
    title_ar:data.get("video_title_ar"),title_fr:data.get("video_title_fr"),title_en:data.get("video_title_en"),
    description_ar:data.get("video_desc_ar"),description_fr:data.get("video_desc_fr"),description_en:data.get("video_desc_en")
   })});
