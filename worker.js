@@ -78,8 +78,11 @@ async function ensureVideoTable(db) {
     status TEXT NOT NULL DEFAULT 'published' CHECK (status IN ('draft','pending','published','rejected')),
     created_by INTEGER,
     published_at TEXT,
+    removed_at TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   )`).run();
+  const videoColumns = await tableColumns(db, 'uploaded_videos');
+  if (!videoColumns.has('removed_at')) await db.prepare('ALTER TABLE uploaded_videos ADD COLUMN removed_at TEXT').run();
   await db.prepare('CREATE INDEX IF NOT EXISTS idx_uploaded_videos_public ON uploaded_videos(status, created_at DESC)').run();
 }
 async function insertAvailable(db, table, values) {
@@ -394,7 +397,7 @@ export default {
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         await ensureVideoTable(env.DB);
         if(!isChief(editor))return response({error:"إدارة الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
-        const rows=await env.DB.prepare("SELECT id,file_name,content_type,file_size,title_ar,title_fr,title_en,description_ar,description_fr,description_en,status,created_at FROM uploaded_videos ORDER BY created_at DESC LIMIT 100").all();
+        const rows=await env.DB.prepare("SELECT id,file_name,content_type,file_size,title_ar,title_fr,title_en,description_ar,description_fr,description_en,status,removed_at,created_at FROM uploaded_videos ORDER BY created_at DESC LIMIT 100").all();
         return response({videos:rows.results||[]},200,origin);
       }
 
@@ -403,7 +406,7 @@ export default {
         if(!isChief(editor))return response({error:"حذف الفيديو من صلاحية رئيس التحرير فقط."},403,origin);
         await ensureVideoTable(env.DB);
         const id=Number(url.pathname.split("/").pop());
-        const result=await env.DB.prepare("UPDATE uploaded_videos SET status='removed' WHERE id=?").bind(id).run();
+        const result=await env.DB.prepare("UPDATE uploaded_videos SET removed_at=datetime('now') WHERE id=? AND removed_at IS NULL").bind(id).run();
         if(!result.meta?.changes)return response({error:"الفيديو غير موجود أو سبق إزالته."},404,origin);
         return response({ok:true,removed:true,message:"تمت إزالة الفيديو من النشر مع الاحتفاظ بالملف الأصلي."},200,origin);
       }
@@ -720,7 +723,7 @@ if(url.pathname==="/api/admin/videos/imagekit-diagnostic"&&request.method==="POS
       if (url.pathname === "/api/videos" && request.method === "GET") {
         await ensureVideoTable(env.DB);
         const requested=(url.searchParams.get("lang")||"ar").toLowerCase(),language=["ar","fr","en"].includes(requested)?requested:"ar";
-        const rows=await env.DB.prepare("SELECT id,object_key,content_type,title_ar,title_fr,title_en,description_ar,description_fr,description_en,created_at FROM uploaded_videos WHERE status='published' ORDER BY created_at DESC LIMIT 100").all();
+        const rows=await env.DB.prepare("SELECT id,object_key,content_type,title_ar,title_fr,title_en,description_ar,description_fr,description_en,created_at FROM uploaded_videos WHERE status='published' AND removed_at IS NULL ORDER BY created_at DESC LIMIT 100").all();
         const supabaseBase=(env.SUPABASE_URL||"").replace(/\/$/,"");
         const imagekitBase=(env.IMAGEKIT_URL_ENDPOINT||"https://ik.imagekit.io/anrshmagazine2026").replace(/\/$/,"");
         const videos=(rows.results||[]).map(v=>{
