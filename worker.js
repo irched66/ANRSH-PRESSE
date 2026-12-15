@@ -398,7 +398,17 @@ export default {
         return response({videos:rows.results||[]},200,origin);
       }
 
-      if(url.pathname==="/api/admin/videos/imagekit-diagnostic"&&request.method==="POST"){
+            if(/^\/api\/admin\/(?:videos|uploaded-videos)\/\d+$/.test(url.pathname)&&request.method==="DELETE"){
+        const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
+        if(!isChief(editor))return response({error:"حذف الفيديو من صلاحية رئيس التحرير فقط."},403,origin);
+        await ensureVideoTable(env.DB);
+        const id=Number(url.pathname.split("/").pop());
+        const result=await env.DB.prepare("UPDATE uploaded_videos SET status='removed' WHERE id=?").bind(id).run();
+        if(!result.meta?.changes)return response({error:"الفيديو غير موجود أو سبق إزالته."},404,origin);
+        return response({ok:true,removed:true,message:"تمت إزالة الفيديو من النشر مع الاحتفاظ بالملف الأصلي."},200,origin);
+      }
+
+if(url.pathname==="/api/admin/videos/imagekit-diagnostic"&&request.method==="POST"){
         const editor=await requireEditor(request,env.DB);
         if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         if(!isChief(editor))return response({error:"فحص ImageKit من صلاحية رئيس التحرير فقط."},403,origin);
