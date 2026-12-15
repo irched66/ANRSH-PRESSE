@@ -556,11 +556,25 @@ export default {
           const urlMatches=!!(candidateUrl&&endpoint&&candidateUrl.protocol==="https:"&&candidateUrl.hostname===endpoint.hostname&&!candidateUrl.username&&!candidateUrl.password&&!candidateUrl.port&&urlPath===expectedUrlPath);
           if(urlMatches){
             try{
-              const head=await fetch(candidateUrl.toString(),{method:"HEAD",redirect:"manual",signal:AbortSignal.timeout(12000)});
+              const head=await fetch(candidateUrl.toString(),{method:"HEAD",redirect:"follow",signal:AbortSignal.timeout(12000)});
               cdnStatus=head.status;
               cdnType=(head.headers.get("content-type")||"").split(";")[0].toLowerCase();
               const headSize=Number(head.headers.get("content-length")||0);
-              if(head.ok&&cdnType.startsWith("video/")&&headSize>0&&headSize<=52428800)verifiedSize=headSize;
+              if(head.ok&&(cdnType.startsWith("video/")||cdnType==="application/octet-stream")&&headSize>0&&headSize<=52428800)verifiedSize=headSize;
+              if(!verifiedSize){
+                // CDN fallback: request only the first byte when HEAD metadata is unavailable.
+                const probe=await fetch(candidateUrl.toString(),{headers:{Range:"bytes=0-0"},redirect:"follow",signal:AbortSignal.timeout(12000)});
+                const probeType=(probe.headers.get("content-type")||"").split(";")[0].toLowerCase();
+                const range=probe.headers.get("content-range")||"";
+                const rangeSize=Number((range.match(/\\/(\\d+)$/)||[])[1]||probe.headers.get("content-length")||0);
+                const extension=(fileName.split(".").pop()||"").toLowerCase();
+                const expected=["mp4","m4v"].includes(extension)?"video/mp4":extension==="webm"?"video/webm":extension==="mov"?"video/quicktime":extension==="ogg"?"video/ogg":"";
+                const validType=probeType.startsWith("video/")||probeType==="application/octet-stream"||(!probeType&&!!expected);
+                if(probe.ok&&(probe.status===206||probe.status===200)&&validType&&rangeSize>0&&rangeSize<=52428800){
+                  verifiedSize=rangeSize;cdnType=probeType||expected;cdnStatus=probe.status;
+                }
+                await probe.body?.cancel();
+              }
             }catch(_){}
           }
           if(!verifiedSize){
