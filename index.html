@@ -1498,35 +1498,47 @@ function addEditorialCard(target,title,detail,actions=[]){
 }
 async function loadEditorialVideos(){
  const box=document.getElementById("editorVideos");if(!box)return;
- const data=await editorApi("/api/admin/videos");box.replaceChildren();
- (data.videos||[]).forEach(v=>{
-  const card=document.createElement("div");card.className="card";
-  card.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap";
-  const info=document.createElement("div");
-  const title=document.createElement("strong");title.textContent=v.title_ar||v.file_name||"فيديو ANRSH TV";
-  const meta=document.createElement("p");meta.className="hint";meta.textContent=(v.status==="published"?"منشور":v.removed_at?"مزال من العرض":"مسودة")+" · "+safeDate(v.created_at);
-  info.append(title,meta);card.append(info);
-  if(!v.removed_at){
-   const remove=document.createElement("button");remove.type="button";remove.className="toolbtn";
-   remove.textContent="🗑️ إزالة الفيديو";remove.setAttribute("aria-label","إزالة الفيديو من ANRSH TV");
-   remove.style.cssText="background:#b4232d;color:#fff;border:1px solid #8f1820;border-radius:9px;font-weight:700";
-   remove.addEventListener("click",async()=>{
-    if(!confirm("هل تريد إزالة هذا الفيديو من ANRSH TV؟ سيختفي من النشر، مع الاحتفاظ بالملف الأصلي."))return;
-    remove.disabled=true;remove.textContent="جارٍ الإزالة...";
-    try{
-     await editorApi("/api/admin/videos/"+encodeURIComponent(v.id),{method:"DELETE"});
-     await loadEditorialVideos();await loadANRSHVideos();
-     editorialMessage("تمت إزالة الفيديو من العرض مع الاحتفاظ بالملف الأصلي.");
-    }catch(err){remove.disabled=false;remove.textContent="🗑️ إزالة الفيديو";editorialMessage(err.message||"تعذرت إزالة الفيديو.");}
-   });
-   card.append(remove);
-  }
-  box.append(card);
- });
- const preserve=document.createElement("p");preserve.className="hint";
- preserve.textContent="زر السلة يزيل الفيديو من النشر فقط؛ لا يحذف الملف الأصلي من ImageKit أو الأرشيف.";
- box.append(preserve);
- if(!(data.videos||[]).length){const p=document.createElement("p");p.className="hint";p.textContent="لا توجد فيديوهات مسجلة في لوحة الإدارة حالياً.";box.append(p);}
+ try{
+  const data=await editorApi("/api/admin/videos");box.replaceChildren();
+  (data.videos||[]).forEach(v=>{
+   const card=document.createElement("div");card.className="card";
+   card.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap";
+   const info=document.createElement("div");
+   const title=document.createElement("strong");title.textContent=v.title_ar||v.file_name||"فيديو ANRSH TV";
+   const meta=document.createElement("p");meta.className="hint";meta.textContent=(v.removed_at?"مزال من العرض":v.status==="published"?"منشور":"مسودة")+" · "+safeDate(v.created_at);
+   info.append(title,meta);card.append(info);
+   if(!v.removed_at){
+    const remove=document.createElement("button");remove.type="button";remove.className="toolbtn";
+    remove.textContent="🗑️ إزالة الفيديو";remove.setAttribute("aria-label","إزالة الفيديو من ANRSH TV");
+    remove.style.cssText="background:#dc2626!important;color:#fff!important;border:2px solid #991b1b!important;border-radius:10px;font-weight:800;padding:11px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;opacity:1";
+    remove.addEventListener("click",async(event)=>{
+     event.preventDefault();event.stopPropagation();
+     if(!confirm("هل تريد إزالة هذا الفيديو من ANRSH TV؟ سيختفي من النشر مع الاحتفاظ بالملف الأصلي."))return;
+     remove.disabled=true;remove.textContent="جارٍ الإزالة...";
+     try{
+      const result=await editorApi("/api/admin/videos/"+encodeURIComponent(v.id)+"/remove",{method:"POST",body:"{}"});
+      if(!result.ok||!result.removed)throw new Error(result.error||"لم يؤكد الخادم إزالة الفيديو.");
+      meta.textContent="مزال من العرض · "+safeDate(v.created_at);
+      remove.remove();
+      editorialMessage("تمت إزالة الفيديو من النشر بنجاح، والملف الأصلي محفوظ.");
+      try{await loadANRSHVideos();}catch(refreshError){console.warn("ANRSH TV refresh:",refreshError);}
+     }catch(err){
+      remove.disabled=false;remove.textContent="🗑️ إزالة الفيديو";
+      editorialMessage(err.message||"تعذرت إزالة الفيديو. تحقق من تسجيل الدخول وصلاحية رئيس التحرير.");
+     }
+    });
+    card.append(remove);
+   }
+   box.append(card);
+  });
+  const preserve=document.createElement("p");preserve.className="hint";
+  preserve.textContent="زر السلة الأحمر يزيل الفيديو من النشر فقط؛ ولا يحذف الملف الأصلي من ImageKit أو الأرشيف.";
+  box.append(preserve);
+  if(!(data.videos||[]).length){const p=document.createElement("p");p.className="hint";p.textContent="لا توجد فيديوهات مسجلة في لوحة الإدارة حالياً.";box.append(p);}
+ }catch(err){
+  box.replaceChildren();const p=document.createElement("p");p.className="hint";p.textContent=err.message||"تعذر تحميل قائمة الفيديوهات.";box.append(p);
+  editorialMessage(p.textContent);
+ }
 }
 async function loadEditorialLists(){
  const articlesBox=document.getElementById("editorArticles");
