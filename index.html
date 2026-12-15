@@ -933,7 +933,7 @@ window.setInterval(()=>move(1),10*60*1000);
 <form id="videoEditorForm" class="card">
 <label style="display:block;margin:8px 0">رابط فيديو موجود في ImageKit (دون إعادة رفعه)
 <input name="video_url" type="url" placeholder="اختياري: https://ik.imagekit.io/..." style="display:block;width:100%;padding:10px;margin-top:6px;direction:ltr"></label>
-<p class="hint">أو اختر ملف فيديو من الهاتف (حتى 50 ميغابايت) لرفعه بالطريقة المعتادة.</p>
+<p class="hint" id="anrshVideoModeHint" style="padding:10px 12px;border:1px solid #d8e3e8;border-radius:10px;background:#f5f9fb">اختر طريقة واحدة فقط: إما رابط فيديو موجود في ImageKit دون إعادة رفعه، أو ملف من الهاتف حتى 50 ميغابايت. عند اختيار إحداهما تُلغى الأخرى تلقائياً لمنع تعارض النشر.</p>
 <label style="display:block;margin:8px 0">ملف فيديو من الهاتف
 <input name="video_file" type="file" accept="video/mp4,video/webm,video/quicktime,video/x-msvideo,video/ogg" style="display:block;width:100%;padding:10px;margin-top:6px"></label>
 <input name="video_title_ar" required maxlength="240" placeholder="عنوان الفيديو بالعربية" style="width:100%;padding:10px;margin:5px 0">
@@ -2499,3 +2499,5 @@ html body .breaking .ticker:hover span{animation-play-state:paused!important}
 }
 @media(prefers-reduced-motion:reduce){html body .breaking .ticker span{animation-duration:180s!important}}
 </style>
+
+<script src="./assets/anrsh-tv-video-mode.js?v=20261215-1" defer></script>
