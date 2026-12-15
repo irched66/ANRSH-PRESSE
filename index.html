@@ -932,7 +932,7 @@ window.setInterval(()=>move(1),10*60*1000);
 <div class="head" style="margin-top:24px"><h2>إدارة فيديوهات ANRSH TV</h2><small>اختيار الفيديو مباشرة من الهاتف ونشره داخل المجلة دون روابط خارجية</small></div>
 <form id="videoEditorForm" class="card">
 <label style="display:block;margin:8px 0">رابط فيديو موجود في ImageKit (دون إعادة رفعه)
-<input name="video_url" type="url" value="https://ik.imagekit.io/anrshmagazine2026/sample-video.mp4" placeholder="https://ik.imagekit.io/..." style="display:block;width:100%;padding:10px;margin-top:6px;direction:ltr"></label>
+<input name="video_url" type="url" placeholder="اختياري: https://ik.imagekit.io/..." style="display:block;width:100%;padding:10px;margin-top:6px;direction:ltr"></label>
 <p class="hint">أو اختر ملف فيديو من الهاتف (حتى 50 ميغابايت) لرفعه بالطريقة المعتادة.</p>
 <label style="display:block;margin:8px 0">ملف فيديو من الهاتف
 <input name="video_file" type="file" accept="video/mp4,video/webm,video/quicktime,video/x-msvideo,video/ogg" style="display:block;width:100%;padding:10px;margin-top:6px"></label>
@@ -1685,7 +1685,7 @@ document.getElementById("videoEditorForm").addEventListener("submit",async e=>{
  const allowed=["video/mp4","video/webm","video/quicktime","video/x-msvideo","video/ogg"];
  try{
   const existingUrl=String(data.get("video_url")||"").trim();
-  if(existingUrl){
+  if(existingUrl&&(!file||!file.size)){
    status.textContent="جارٍ فحص رابط ImageKit وإضافة الفيديو دون إعادة رفعه...";
    await editorApi("/api/admin/videos/register-url",{method:"POST",body:JSON.stringify({
     video_url:existingUrl,title_ar:data.get("video_title_ar"),title_fr:data.get("video_title_fr"),title_en:data.get("video_title_en"),
