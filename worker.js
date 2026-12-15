@@ -713,7 +713,7 @@ export default {
         const rows=await env.DB.prepare("SELECT id,object_key,content_type,title_ar,title_fr,title_en,description_ar,description_fr,description_en,created_at FROM uploaded_videos WHERE status='published' ORDER BY created_at DESC LIMIT 100").all();
         const supabaseBase=(env.SUPABASE_URL||"").replace(/\/$/,"");
         const imagekitBase=(env.IMAGEKIT_URL_ENDPOINT||"https://ik.imagekit.io/anrshmagazine2026").replace(/\/$/,"");
-        return response({videos:(rows.results||[]).map(v=>{
+        const videos=(rows.results||[]).map(v=>{
           let video_url="";
           const key=String(v.object_key||"").trim();
           if(key.startsWith("imagekit:")){
@@ -729,7 +729,11 @@ export default {
             video_url=supabaseBase+"/storage/v1/object/public/anrsh-presse-videos/"+key.split("/").map(encodeURIComponent).join("/");
           }
           return {...v,video_url,title:v["title_"+language]||v.title_ar,description:v["description_"+language]||v.description_ar||""};
-        }),language},200,origin);
+        }).filter(v=>{
+          const videoUrl=String(v.video_url||"");
+          return videoUrl && !(supabaseBase && videoUrl.startsWith(supabaseBase+"/storage/"));
+        });
+        return response({videos,language},200,origin);
       }
 
       if(url.pathname==="/api/ads"&&request.method==="GET"){
