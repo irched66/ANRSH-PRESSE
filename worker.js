@@ -566,7 +566,7 @@ export default {
                 const probe=await fetch(candidateUrl.toString(),{headers:{Range:"bytes=0-0"},redirect:"follow",signal:AbortSignal.timeout(12000)});
                 const probeType=(probe.headers.get("content-type")||"").split(";")[0].toLowerCase();
                 const range=probe.headers.get("content-range")||"";
-                const rangeSize=Number((range.match(/\\/(\\d+)$/)||[])[1]||probe.headers.get("content-length")||0);
+                const rangeSize=Number((range.match(/\/(\d+)$/)||[])[1]||probe.headers.get("content-length")||0);
                 const extension=(fileName.split(".").pop()||"").toLowerCase();
                 const expected=["mp4","m4v"].includes(extension)?"video/mp4":extension==="webm"?"video/webm":extension==="mov"?"video/quicktime":extension==="ogg"?"video/ogg":"";
                 const validType=probeType.startsWith("video/")||probeType==="application/octet-stream"||(!probeType&&!!expected);
