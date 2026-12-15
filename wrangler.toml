@@ -1,0 +1,11 @@
+name = "anrsh-presse-api"
+main = "worker.js"
+compatibility_date = "2026-11-26"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "anrsh_presse"
+database_id = "40fb07b8-7f3f-497b-8c2a-7e3e4760b01d"
+
+[ai]
+binding = "AI"
