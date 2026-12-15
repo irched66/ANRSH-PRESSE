@@ -499,15 +499,49 @@ export default {
         if(!fileId||!/^\/anrsh-tv\/[A-Za-z0-9._/-]+$/.test(filePath)||filePath.includes("..")||!fileName||!title)return response({error:"بيانات الفيديو غير مكتملة أو غير صالحة."},400,origin);
         if(!allowed.includes(type))return response({error:"صيغة الفيديو غير مدعومة."},400,origin);
         const auth="Basic "+btoa(env.IMAGEKIT_PRIVATE_KEY+":");
-        const verify=await fetch("https://api.imagekit.io/v1/files/"+encodeURIComponent(fileId)+"/details",{headers:{Authorization:auth}});
-        const meta=await verify.json().catch(()=>({}));
-        if(!verify.ok||meta.fileId!==fileId||meta.filePath!==filePath||Number(meta.size)<=0||Number(meta.size)>52428800||!filePath.startsWith("/anrsh-tv/")){
-          return response({error:"تعذر التحقق من ملف الفيديو في ImageKit. لم يتم نشره."},400,origin);
+        let verify=null,meta={};
+        try{
+          verify=await fetch("https://api.imagekit.io/v1/files/"+encodeURIComponent(fileId)+"/details",{headers:{Authorization:auth},signal:AbortSignal.timeout(12000)});
+          meta=await verify.json().catch(()=>({}));
+        }catch(_){meta={};}
+        const normalizePath=value=>{try{return decodeURIComponent(String(value||"")).replace(/\\/+/g,"/");}catch(_){return String(value||"").replace(/\\/+/g,"/");}};
+        const safePath=normalizePath(filePath);
+        const metaPath=normalizePath(meta.filePath);
+        const metaSize=Number(meta.size||0);
+        const metadataVerified=!!(verify&&verify.ok&&meta.fileId===fileId&&metaPath===safePath&&metaSize>0&&metaSize<=52428800);
+        let verifiedSize=metadataVerified?metaSize:0;
+        let cdnStatus=0,cdnType="";
+        if(!metadataVerified){
+          let candidateUrl;
+          try{candidateUrl=new URL(clean(p?.file_url,1200));}catch(_){candidateUrl=null;}
+          const endpointRaw=String(env.IMAGEKIT_URL_ENDPOINT||"https://ik.imagekit.io/anrshmagazine2026").replace(/\\/$/,"");
+          let endpoint;
+          try{endpoint=new URL(endpointRaw);}catch(_){endpoint=null;}
+          const account=endpoint?endpoint.pathname.split("/").filter(Boolean)[0]:"";
+          let urlPath="";
+          try{urlPath=candidateUrl?decodeURIComponent(candidateUrl.pathname):"";}catch(_){urlPath="";}
+          const expectedUrlPath=(account?"/"+account:"")+safePath;
+          const urlMatches=!!(candidateUrl&&endpoint&&candidateUrl.protocol==="https:"&&candidateUrl.hostname===endpoint.hostname&&!candidateUrl.username&&!candidateUrl.password&&!candidateUrl.port&&urlPath===expectedUrlPath);
+          if(urlMatches){
+            try{
+              const head=await fetch(candidateUrl.toString(),{method:"HEAD",redirect:"manual",signal:AbortSignal.timeout(12000)});
+              cdnStatus=head.status;
+              cdnType=(head.headers.get("content-type")||"").split(";")[0].toLowerCase();
+              const headSize=Number(head.headers.get("content-length")||0);
+              if(head.ok&&cdnType.startsWith("video/")&&headSize>0&&headSize<=52428800)verifiedSize=headSize;
+            }catch(_){}
+          }
+          if(!verifiedSize){
+            const reason=!verify?"details_request_failed":!verify.ok?"details_http_"+verify.status:meta.fileId!==fileId?"file_id_mismatch":metaPath!==safePath?"file_path_mismatch":!(metaSize>0)?"invalid_metadata_size":!urlMatches?"cdn_url_mismatch":cdnStatus?"cdn_http_"+cdnStatus:"cdn_head_failed";
+            return response({error:"تعذر التحقق من ملف الفيديو في ImageKit. لم يتم نشره.",diagnostic:{reason,details_status:verify?verify.status:0,cdn_status:cdnStatus,cdn_content_type:cdnType}},400,origin);
+          }
         }
         const key="imagekit:"+fileId+"|"+filePath;
+        const exists=await env.DB.prepare("SELECT id FROM uploaded_videos WHERE object_key=?").bind(key).first();
+        if(exists)return response({ok:true,id:exists.id,status:"published",already_exists:true},200,origin);
         const ins=await env.DB.prepare("INSERT INTO uploaded_videos(object_key,file_name,content_type,file_size,title_ar,title_fr,title_en,description_ar,description_fr,description_en,status,created_by,published_at) VALUES(?,?,?,?,?,?,?,?,?,?,'published',?,?)")
-          .bind(key,fileName,type,Number(meta.size),title,clean(p?.title_fr,240)||null,clean(p?.title_en,240)||null,clean(p?.description_ar,1000)||null,clean(p?.description_fr,1000)||null,clean(p?.description_en,1000)||null,editor.id,new Date().toISOString()).run();
-        return response({ok:true,id:ins.meta.last_row_id,status:"published"},201,origin);
+          .bind(key,fileName,type,verifiedSize,title,clean(p?.title_fr,240)||null,clean(p?.title_en,240)||null,clean(p?.description_ar,1000)||null,clean(p?.description_fr,1000)||null,clean(p?.description_en,1000)||null,editor.id,new Date().toISOString()).run();
+        return response({ok:true,id:ins.meta.last_row_id,status:"published",verification:metadataVerified?"imagekit_api":"imagekit_cdn_head"},201,origin);
       }
       if(/^\/api\/admin\/uploaded-videos\/\d+$/.test(url.pathname)&&request.method==="DELETE"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
