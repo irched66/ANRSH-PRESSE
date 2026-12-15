@@ -639,11 +639,11 @@ export default {
           if(key.startsWith("imagekit:")){
             const stored=key.slice(9),separator=stored.indexOf("|");
             const filePath=separator>=0?stored.slice(separator+1):stored;
-            if(/^https?:\\/\\//i.test(filePath)) video_url=filePath;
+            if(/^https?:\/\//i.test(filePath)) video_url=filePath;
             else if(filePath) video_url=imagekitBase+encodeURI(filePath.startsWith("/")?filePath:"/"+filePath);
           }else if(key.startsWith("external:")){
             video_url=key.slice(9);
-          }else if(/^https?:\\/\\//i.test(key)){
+          }else if(/^https?:\/\//i.test(key)){
             video_url=key;
           }else if(supabaseBase){
             video_url=supabaseBase+"/storage/v1/object/public/anrsh-presse-videos/"+key.split("/").map(encodeURIComponent).join("/");
