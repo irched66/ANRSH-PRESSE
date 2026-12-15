@@ -1336,7 +1336,8 @@ async function loadANRSHVideos(){
  const language=document.documentElement.lang||"ar";
  const localVideos=[
   {video_url:"./847952785_1792243281471619.mp4",title:"ANRSH TV — تغطية وأنشطة الجمعية",description:"فيديو محفوظ ضمن ملفات المجلة."},
-  {video_url:"./assets/847537731_1796730807372817.mp4",title:"ANRSH TV — من أرشيف المجلة",description:"فيديو محفوظ ضمن مكتبة وسائط المجلة."}
+  {video_url:"./assets/847537731_1796730807372817.mp4",title:"ANRSH TV — من أرشيف المجلة",description:"فيديو محفوظ ضمن مكتبة وسائط المجلة."},
+  {video_url:"https://ik.imagekit.io/anrshmagazine2026/sample-video.mp4",title:"ANRSH TV — الفيديو الأصلي المحفوظ على ImageKit",description:"الفيديو الأصلي من مكتبة المجلة؛ يُعرض مباشرة دون إعادة رفع أو إنشاء نسخة ثانية."}
  ];
  const makeVideoCard=(v)=>{
   const card=document.createElement("article");card.className="card";
@@ -1499,10 +1500,10 @@ async function loadEditorialVideos(){
  const box=document.getElementById("editorVideos");if(!box)return;
  const data=await editorApi("/api/admin/videos");box.replaceChildren();
  (data.videos||[]).forEach(v=>{
-  const actions=[{label:"حذف الفيديو",run:async()=>{if(!confirm("هل تريد حذف هذا الفيديو من المجلة؟"))return;try{await editorApi("/api/admin/uploaded-videos/"+v.id,{method:"DELETE"});await loadEditorialVideos();await loadANRSHVideos();editorialMessage("تم حذف الفيديو.");}catch(e){editorialMessage(e.message);}}}];
-  addEditorialCard(box,v.title_ar||"فيديو ANRSH TV",(v.status==="published"?"منشور":"مسودة")+" · "+safeDate(v.created_at),actions);
+  addEditorialCard(box,v.title_ar||"فيديو ANRSH TV",(v.status==="published"?"منشور":"مسودة")+" · "+safeDate(v.created_at),[]);
  });
- if(!(data.videos||[]).length){const p=document.createElement("p");p.className="hint";p.textContent="لم تتم إضافة فيديوهات بعد.";box.append(p);}
+ const preserve=document.createElement("p");preserve.className="hint";preserve.textContent="الحذف معطّل حفاظاً على أرشيف الصور والفيديوهات الأصلية؛ يمكن إضافة فيديوهات جديدة دون المساس بالمحفوظات.";box.append(preserve);
+ if(!(data.videos||[]).length){const p=document.createElement("p");p.className="hint";p.textContent="لم تتم إضافة فيديوهات مفهرسة بعد؛ الفيديوهات المحفوظة في ملفات المجلة وImageKit تظهر في ANRSH TV.";box.append(p);}
 }
 async function loadEditorialLists(){
  const articlesBox=document.getElementById("editorArticles");

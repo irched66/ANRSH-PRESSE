@@ -511,32 +511,16 @@ export default {
       }
       if(/^\/api\/admin\/uploaded-videos\/\d+$/.test(url.pathname)&&request.method==="DELETE"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
-        if(!isChief(editor))return response({error:"حذف الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
-        await ensureVideoTable(env.DB);
-        const id=Number(url.pathname.split("/")[4]),row=await env.DB.prepare("SELECT object_key FROM uploaded_videos WHERE id=?").bind(id).first();
-        if(row?.object_key?.startsWith("imagekit:")&&env.IMAGEKIT_PRIVATE_KEY){
-          const fileId=row.object_key.slice(9).split("|")[0];
-          await fetch("https://api.imagekit.io/v1/files/"+encodeURIComponent(fileId),{method:"DELETE",headers:{Authorization:"Basic "+btoa(env.IMAGEKIT_PRIVATE_KEY+":")}}).catch(()=>{});
-        }else if(row?.object_key&&!row.object_key.startsWith("external:")&&env.SUPABASE_URL&&env.SUPABASE_SERVICE_ROLE_KEY){
-          await fetch(env.SUPABASE_URL.replace(/\/$/,"")+"/storage/v1/object/anrsh-presse-videos/"+row.object_key,{method:"DELETE",headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY}}).catch(()=>{});
-        }
-        await env.DB.prepare("DELETE FROM uploaded_videos WHERE id=?").bind(id).run();
-        return response({ok:true},200,origin);
+        if(!isChief(editor))return response({error:"هذا الإجراء من صلاحية رئيس التحرير فقط."},403,origin);
+        return response({ok:false,protected:true,error:"الحذف معطّل حفاظاً على أرشيف الصور والفيديوهات الأصلية. لم يتم حذف أي سجل أو ملف."},409,origin);
       }
+      
       if(/^\/api\/admin\/videos\/\d+$/.test(url.pathname)&&request.method==="DELETE"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
-        if(!isChief(editor))return response({error:"حذف الفيديوهات من صلاحية رئيس التحرير فقط."},403,origin);
-        await ensureVideoTable(env.DB);
-        const id=Number(url.pathname.split("/")[4]),row=await env.DB.prepare("SELECT object_key FROM uploaded_videos WHERE id=?").bind(id).first();
-        if(row?.object_key?.startsWith("imagekit:")&&env.IMAGEKIT_PRIVATE_KEY){
-          const fileId=row.object_key.slice(9).split("|")[0];
-          await fetch("https://api.imagekit.io/v1/files/"+encodeURIComponent(fileId),{method:"DELETE",headers:{Authorization:"Basic "+btoa(env.IMAGEKIT_PRIVATE_KEY+":")}}).catch(()=>{});
-        }else if(row?.object_key&&!row.object_key.startsWith("external:")&&env.SUPABASE_URL&&env.SUPABASE_SERVICE_ROLE_KEY){
-          await fetch(env.SUPABASE_URL.replace(/\/$/,"")+"/storage/v1/object/anrsh-presse-videos/"+row.object_key,{method:"DELETE",headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY}}).catch(()=>{});
-        }
-        await env.DB.prepare("DELETE FROM uploaded_videos WHERE id=?").bind(id).run();
-        return response({ok:true},200,origin);
+        if(!isChief(editor))return response({error:"هذا الإجراء من صلاحية رئيس التحرير فقط."},403,origin);
+        return response({ok:false,protected:true,error:"الحذف معطّل حفاظاً على أرشيف الصور والفيديوهات الأصلية. لم يتم حذف أي سجل أو ملف."},409,origin);
       }
+      
       if(url.pathname==="/api/admin/ads"&&request.method==="GET"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         if(!isChief(editor))return response({error:"إدارة الإعلانات من صلاحية رئيس التحرير فقط."},403,origin);
