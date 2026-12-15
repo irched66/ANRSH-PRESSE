@@ -401,6 +401,18 @@ export default {
         return response({videos:rows.results||[]},200,origin);
       }
 
+      if(/^\/api\/admin\/videos\/\d+\/remove$/.test(url.pathname)&&request.method==="POST"){
+        const editor=await requireEditor(request,env.DB);
+        if(!editor)return response({error:"انتهت جلسة الدخول. أعد تسجيل الدخول ثم حاول مجدداً."},401,origin);
+        if(!isChief(editor))return response({error:"إزالة الفيديو متاحة لرئيس التحرير فقط."},403,origin);
+        await ensureVideoTable(env.DB);
+        const id=Number(url.pathname.split("/")[4]);
+        if(!Number.isSafeInteger(id)||id<=0)return response({error:"رقم الفيديو غير صالح."},400,origin);
+        const result=await env.DB.prepare("UPDATE uploaded_videos SET removed_at=datetime('now') WHERE id=? AND removed_at IS NULL").bind(id).run();
+        if(!result.meta?.changes)return response({error:"لم يتم العثور على الفيديو أو أنه أزيل مسبقاً."},404,origin);
+        return response({ok:true,removed:true,id,message:"تمت إزالة الفيديو من النشر مع الاحتفاظ بالملف الأصلي."},200,origin);
+      }
+
             if(/^\/api\/admin\/(?:videos|uploaded-videos)\/\d+$/.test(url.pathname)&&request.method==="DELETE"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         if(!isChief(editor))return response({error:"حذف الفيديو من صلاحية رئيس التحرير فقط."},403,origin);
