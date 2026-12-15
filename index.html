@@ -1504,9 +1504,9 @@ async function loadEditorialVideos(){
   card.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap";
   const info=document.createElement("div");
   const title=document.createElement("strong");title.textContent=v.title_ar||v.file_name||"فيديو ANRSH TV";
-  const meta=document.createElement("p");meta.className="hint";meta.textContent=(v.status==="published"?"منشور":v.status==="removed"?"مزال من العرض":"مسودة")+" · "+safeDate(v.created_at);
+  const meta=document.createElement("p");meta.className="hint";meta.textContent=(v.status==="published"?"منشور":v.removed_at?"مزال من العرض":"مسودة")+" · "+safeDate(v.created_at);
   info.append(title,meta);card.append(info);
-  if(v.status!=="removed"){
+  if(!v.removed_at){
    const remove=document.createElement("button");remove.type="button";remove.className="toolbtn";
    remove.textContent="🗑️ إزالة الفيديو";remove.setAttribute("aria-label","إزالة الفيديو من ANRSH TV");
    remove.style.cssText="background:#b4232d;color:#fff;border:1px solid #8f1820;border-radius:9px;font-weight:700";
