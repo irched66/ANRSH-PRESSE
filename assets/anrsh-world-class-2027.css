@@ -164,3 +164,12 @@ body.night .anrsh-robot-engine{color:#b8d5c1}
 
 .anrsh-robot-engine-label{padding:8px 13px 3px;font-size:11px;color:#587267}.anrsh-robot-provider{margin:0 12px 9px;min-height:42px;padding:7px 10px;border:1px solid #cbd8d0;border-radius:10px;background:#fff;color:#18332f;font:13px Tahoma,Arial,sans-serif}
 body.night .anrsh-robot-engine-label{color:#b8d5c1}body.night .anrsh-robot-provider{background:#182b24;color:#fff;border-color:#526d5f}
+
+/* 2027 edition marker */
+.wc-edition-tag{
+ display:inline-flex;align-items:center;justify-content:center;
+ margin-inline-start:10px;padding:5px 12px;border:1px solid rgba(242,163,74,.72);
+ border-radius:999px;background:rgba(16,40,61,.82);color:#ffe0bd;
+ font-size:12px;font-weight:900;letter-spacing:.04em;vertical-align:middle;
+ box-shadow:0 5px 16px rgba(0,0,0,.12)
+}
