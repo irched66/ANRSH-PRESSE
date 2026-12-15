@@ -933,7 +933,7 @@ window.setInterval(()=>move(1),10*60*1000);
 <form id="videoEditorForm" class="card">
 <label style="display:block;margin:8px 0">رابط فيديو موجود في ImageKit (دون إعادة رفعه)
 <input name="video_url" type="url" placeholder="اختياري: https://ik.imagekit.io/..." style="display:block;width:100%;padding:10px;margin-top:6px;direction:ltr"></label>
-<p class="hint">أو اختر ملف فيديو من الهاتف (حتى 50 ميغابايت) لرفعه بالطريقة المعتادة.</p>
+<p class="hint" id="anrshVideoModeHint" style="padding:10px 12px;border:1px solid #d8e3e8;border-radius:10px;background:#f5f9fb">اختر طريقة واحدة فقط: إما رابط فيديو موجود في ImageKit دون إعادة رفعه، أو ملف من الهاتف حتى 50 ميغابايت. عند اختيار إحداهما تُلغى الأخرى تلقائياً لمنع تعارض النشر.</p>
 <label style="display:block;margin:8px 0">ملف فيديو من الهاتف
 <input name="video_file" type="file" accept="video/mp4,video/webm,video/quicktime,video/x-msvideo,video/ogg" style="display:block;width:100%;padding:10px;margin-top:6px"></label>
 <input name="video_title_ar" required maxlength="240" placeholder="عنوان الفيديو بالعربية" style="width:100%;padding:10px;margin:5px 0">
@@ -2499,3 +2499,37 @@ html body .breaking .ticker:hover span{animation-play-state:paused!important}
 }
 @media(prefers-reduced-motion:reduce){html body .breaking .ticker span{animation-duration:180s!important}}
 </style>
+
+<script id="ANRSH-TV-VIDEO-MODE-RESET-20261215">
+(()=> {
+ const init=()=>{
+  const form=document.getElementById("videoEditorForm");
+  if(!form||form.dataset.videoModeResetReady)return;
+  const url=form.querySelector('[name="video_url"]');
+  const file=form.querySelector('[name="video_file"]');
+  const status=document.getElementById("videoUploadStatus");
+  const hint=document.getElementById("anrshVideoModeHint");
+  if(!url||!file)return;
+  form.dataset.videoModeResetReady="1";
+  url.addEventListener("input",()=>{
+   if(url.value.trim()&&file.files&&file.files.length){
+    file.value="";
+    if(status)status.textContent="تم اختيار رابط ImageKit؛ أُلغي اختيار ملف الهاتف حتى لا يبدأ رفع نسخة ثانية.";
+   }
+   if(hint)hint.textContent=url.value.trim()?"وضع النشر الحالي: رابط ImageKit. اترك خانة ملف الهاتف فارغة؛ سيُسجّل الفيديو الموجود دون إعادة رفعه.":"اختر طريقة واحدة فقط: رابط ImageKit أو ملف من الهاتف.";
+  });
+  file.addEventListener("change",()=>{
+   if(file.files&&file.files.length){
+    url.value="";
+    if(status)status.textContent="تم اختيار ملف من الهاتف؛ أُفرغ رابط ImageKit وسيُرفع الملف مرة واحدة.";
+    if(hint)hint.textContent="وضع النشر الحالي: رفع ملف من الهاتف. تأكد من أن حجمه لا يتجاوز 50 ميغابايت.";
+   }
+  });
+  form.addEventListener("reset",()=>{
+   if(hint)hint.textContent="اختر طريقة واحدة فقط: إما رابط فيديو موجود في ImageKit دون إعادة رفعه، أو ملف من الهاتف حتى 50 ميغابايت.";
+  });
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});
+ else init();
+})();
+</script>
