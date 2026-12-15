@@ -504,7 +504,7 @@ export default {
           verify=await fetch("https://api.imagekit.io/v1/files/"+encodeURIComponent(fileId)+"/details",{headers:{Authorization:auth},signal:AbortSignal.timeout(12000)});
           meta=await verify.json().catch(()=>({}));
         }catch(_){meta={};}
-        const normalizePath=value=>{try{return decodeURIComponent(String(value||"")).replace(/\\/+/g,"/");}catch(_){return String(value||"").replace(/\\/+/g,"/");}};
+        const normalizePath=value=>{try{return decodeURIComponent(String(value||"")).replace(/\/+/g,"/");}catch(_){return String(value||"").replace(/\/+/g,"/");}};
         const safePath=normalizePath(filePath);
         const metaPath=normalizePath(meta.filePath);
         const metaSize=Number(meta.size||0);
@@ -514,7 +514,7 @@ export default {
         if(!metadataVerified){
           let candidateUrl;
           try{candidateUrl=new URL(clean(p?.file_url,1200));}catch(_){candidateUrl=null;}
-          const endpointRaw=String(env.IMAGEKIT_URL_ENDPOINT||"https://ik.imagekit.io/anrshmagazine2026").replace(/\\/$/,"");
+          const endpointRaw=String(env.IMAGEKIT_URL_ENDPOINT||"https://ik.imagekit.io/anrshmagazine2026").replace(/\/$/,"");
           let endpoint;
           try{endpoint=new URL(endpointRaw);}catch(_){endpoint=null;}
           const account=endpoint?endpoint.pathname.split("/").filter(Boolean)[0]:"";
