@@ -154,10 +154,11 @@ body.night .article-excerpt,body.night .article-date,body.night .head small{colo
 }
 body{
  background-image:
-  radial-gradient(circle at 12% 18%,rgba(216,182,107,.11) 0 1px,transparent 1.8px),
-  radial-gradient(circle at 88% 76%,rgba(16,43,67,.055) 0 1px,transparent 1.8px),
-  linear-gradient(135deg,#f5f3ed 0%,#e9eef0 48%,#f5f0e5 100%)!important;
- background-size:24px 24px,30px 30px,auto!important;
+  linear-gradient(rgba(244,241,232,.66),rgba(244,241,232,.66)),
+  url("./anrsh-background.svg")!important;
+ background-size:cover!important;
+ background-position:center top!important;
+ background-attachment:fixed!important;
 }
 .wrap{position:relative}
 .wrap:before{
