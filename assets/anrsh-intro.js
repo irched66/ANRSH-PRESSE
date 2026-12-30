@@ -4,7 +4,7 @@ function boot(){
  if(document.getElementById("anrsh-intro-overlay"))return;
  const overlay=document.createElement("div");overlay.id="anrsh-intro-overlay";
  Object.assign(overlay.style,{position:"fixed",inset:"0",zIndex:"2147483000",background:"#061a16",display:"grid",placeItems:"center",padding:"12px",overflow:"hidden"});
- const video=document.createElement("video");video.src=VIDEO;video.autoplay=true;video.muted=false;video.defaultMuted=false;video.playsInline=true;video.controls=true;video.preload="auto";
+ const video=document.createElement("video");video.src=VIDEO;video.autoplay=true;video.muted=true;video.defaultMuted=true;video.playsInline=true;video.controls=true;video.preload="auto";
  Object.assign(video.style,{display:"block",width:"100%",height:"100%",maxWidth:"1100px",objectFit:"contain",background:"#061a16"});
  video.setAttribute("playsinline","");video.setAttribute("webkit-playsinline","");
  const shade=document.createElement("div");
@@ -25,16 +25,19 @@ function boot(){
  welcome.append(title,greetings,tagline);shade.appendChild(welcome);
  const style=document.createElement("style");style.textContent="@keyframes anrshWelcomeIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes anrshWelcomeOut{to{opacity:0;transform:translateY(-12px) scale(1.02)}}";
  document.head.appendChild(style);
+ const sound=document.createElement("button");sound.type="button";sound.textContent="🔊 تشغيل الصوت";
+ sound.setAttribute("aria-label","تشغيل صوت الفيديو");sound.setAttribute("aria-pressed","false");
+ Object.assign(sound.style,{position:"absolute",top:"max(18px,env(safe-area-inset-top))",insetInlineEnd:"18px",zIndex:"5",border:"1px solid #f2b45f",borderRadius:"12px",padding:"11px 16px",background:"#102b43",color:"#fff",font:"bold 14px Tahoma,Arial,sans-serif",cursor:"pointer",pointerEvents:"auto"});
+ sound.addEventListener("click",()=>{video.muted=!video.muted;video.defaultMuted=video.muted;sound.textContent=video.muted?"🔊 تشغيل الصوت":"🔇 كتم الصوت";sound.setAttribute("aria-pressed",String(!video.muted));sound.setAttribute("aria-label",video.muted?"تشغيل صوت الفيديو":"كتم صوت الفيديو");if(!video.paused)video.play().catch(()=>{});});
  let closed=false;
  const finish=()=>{if(closed)return;closed=true;video.pause();overlay.style.transition="opacity .55s ease";overlay.style.opacity="0";setTimeout(()=>overlay.remove(),580);};
- const fadeGreeting=()=>{if(welcome.isConnected){welcome.style.animation="anrshWelcomeOut .8s ease forwards";setTimeout(()=>{if(shade.isConnected)shade.remove();},850);}};
- const fallback=document.createElement("button");fallback.type="button";fallback.textContent="▶ تشغيل الفيديو بالصوت";
- Object.assign(fallback.style,{display:"none",position:"absolute",bottom:"max(22px,env(safe-area-inset-bottom))",left:"50%",transform:"translateX(-50%)",border:"1px solid #f2a34a",borderRadius:"14px",padding:"12px 22px",background:"#17324d",color:"#fff",font:"bold 16px Tahoma,Arial,sans-serif",zIndex:"3"});
- fallback.addEventListener("click",()=>{video.muted=false;video.defaultMuted=false;video.play().then(()=>fallback.remove()).catch(()=>{fallback.textContent="تعذر التشغيل — اضغط على زر التشغيل في الفيديو";});});
+ const fallback=document.createElement("button");fallback.type="button";fallback.textContent="▶ تشغيل الفيديو";
+ Object.assign(fallback.style,{display:"none",position:"absolute",bottom:"max(22px,env(safe-area-inset-bottom))",left:"50%",transform:"translateX(-50%)",border:"1px solid #f2b45f",borderRadius:"14px",padding:"12px 22px",background:"#17324d",color:"#fff",font:"bold 16px Tahoma,Arial,sans-serif",zIndex:"5"});
+ fallback.addEventListener("click",()=>{video.play().then(()=>fallback.remove()).catch(()=>{fallback.textContent="تعذر التشغيل — اضغط على زر التشغيل في الفيديو";});});
  video.addEventListener("ended",finish);
  video.addEventListener("error",()=>{finish();});
- overlay.append(video,shade,fallback);document.body.appendChild(overlay);
- setTimeout(fadeGreeting,3800);
+ overlay.append(video,shade,sound,fallback);document.body.appendChild(overlay);
+ setTimeout(()=>{if(welcome.isConnected){welcome.style.animation="anrshWelcomeOut .8s ease forwards";setTimeout(()=>{if(shade.isConnected)shade.remove();},850);}},3800);
  const play=video.play();if(play&&typeof play.catch==="function")play.catch(()=>{fallback.style.display="block";});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
