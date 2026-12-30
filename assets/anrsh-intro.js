@@ -1,5 +1,5 @@
 (()=>{"use strict";
-const VIDEO="./assets/847537731_1796730807372817.mp4";
+const VIDEO="./932021949_1798655567742875.mp4";
 function boot(){
  if(document.getElementById("anrsh-intro-overlay"))return;
  const overlay=document.createElement("div");overlay.id="anrsh-intro-overlay";

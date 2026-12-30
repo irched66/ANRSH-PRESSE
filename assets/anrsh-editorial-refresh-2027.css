@@ -1,0 +1,72 @@
+/* ANRSH MAGAZINE — editorial refresh inspired by the owner's 2027 visual reference */
+:root{
+ --anrsh-navy:#102b43;
+ --anrsh-navy-deep:#071d30;
+ --anrsh-gold:#d8b66b;
+ --anrsh-gold-light:#f0d99b;
+ --anrsh-paper:#f4f1e8;
+}
+html{scroll-padding-top:84px}
+body{
+ background:
+  radial-gradient(ellipse at 12% 4%,rgba(216,182,107,.12),transparent 30%),
+  radial-gradient(ellipse at 92% 30%,rgba(26,76,93,.10),transparent 34%),
+  linear-gradient(145deg,#f7f4ec 0%,#edf0ed 55%,#f5f0e5 100%)!important;
+ background-attachment:scroll!important;
+}
+.top{background:linear-gradient(100deg,#071d30,#123c4d)!important;border-bottom:1px solid #d8b66b88}
+.mast{
+ background:
+  linear-gradient(115deg,rgba(5,24,40,.88),rgba(13,55,65,.78)),
+  url("./assets/anrsh-zellige.svg?v=20261206-2") center/cover no-repeat!important;
+ border-bottom:4px solid var(--anrsh-gold)!important;
+}
+.mast h1,.mast p{ text-shadow:0 2px 12px #0005 }
+.seal{border-color:var(--anrsh-gold)!important;box-shadow:0 0 0 6px #d8b66b18,0 10px 28px #0004}
+.nav{background:rgba(255,255,255,.97)!important;border-bottom:1px solid #d8b66b88}
+.nav a{font-weight:800}
+.wrap{max-width:1320px}
+.cover{border:1px solid var(--anrsh-gold)!important;border-radius:20px!important;box-shadow:0 20px 55px rgba(7,29,48,.2)!important}
+.section{scroll-margin-top:88px}
+.head{border-color:#d8b66b!important}
+.head h2{color:#102b43;font-weight:900}
+.card,.article-card,.message,.admin{
+ border-color:#d9d2c2!important;
+ border-radius:16px!important;
+ box-shadow:0 10px 28px rgba(16,43,67,.075)!important;
+}
+.article-card{border-top:3px solid var(--anrsh-gold)!important}
+.article-card:hover,.card:hover{box-shadow:0 16px 36px rgba(16,43,67,.14)!important}
+.anrsh-pulse{
+ position:relative;isolation:isolate;overflow:hidden;
+ width:min(1160px,92%);margin:18px auto 20px;padding:clamp(22px,4vw,42px);
+ color:#fff;border:1px solid #d8b66b;border-radius:22px;
+ background:
+  radial-gradient(circle at 88% 8%,rgba(216,182,107,.22),transparent 28%),
+  radial-gradient(circle at 4% 100%,rgba(39,127,122,.25),transparent 32%),
+  linear-gradient(125deg,#071d30 0%,#123b50 55%,#0b302d 100%);
+ box-shadow:0 18px 48px rgba(7,29,48,.22);
+}
+.anrsh-pulse:after{content:"";position:absolute;z-index:-1;inset:12px;border:1px solid rgba(216,182,107,.24);border-radius:15px;pointer-events:none}
+.anrsh-pulse-top,.anrsh-pulse-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.anrsh-pulse-kicker{color:#f0d99b;font-size:11px;font-weight:900;letter-spacing:2.5px}
+.anrsh-pulse-mark{display:grid;place-items:center;width:42px;height:42px;border:1px solid #d8b66b;border-radius:50%;color:#f0d99b;font-weight:900;font-size:11px}
+.anrsh-pulse h2{margin:8px 0;color:#f0d99b;font-size:clamp(28px,4.5vw,43px);font-weight:900;line-height:1.25}
+.anrsh-pulse-intro{max-width:760px;margin:0;color:#e2eaf0;font-size:15px;line-height:1.9}
+.anrsh-pulse-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:24px 0 18px}
+.anrsh-pulse-grid a{position:relative;display:flex;flex-direction:column;gap:8px;min-height:142px;padding:18px;border:1px solid rgba(216,182,107,.48);border-radius:14px;background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.045));color:#fff;transition:transform .2s,border-color .2s,background .2s}
+.anrsh-pulse-grid a:hover{transform:translateY(-4px);border-color:#f0d99b;background:rgba(255,255,255,.16)}
+.anrsh-pulse-index{color:#f0d99b;font-size:12px;font-weight:900;letter-spacing:2px}
+.anrsh-pulse-grid strong{font-size:19px;font-weight:900}
+.anrsh-pulse-grid small{color:#d4e0e5;font-size:12px;line-height:1.7}
+.anrsh-pulse-grid b{position:absolute;inset-inline-end:16px;bottom:12px;color:#f0d99b;font-size:20px}
+.anrsh-pulse-foot{padding-top:13px;border-top:1px solid rgba(216,182,107,.35);color:#d4e0e5;font-size:11px}
+.anrsh-pulse-foot strong{color:#f0d99b;letter-spacing:2px}
+footer{background:linear-gradient(110deg,#071d30,#0b302d)!important;border-top:3px solid var(--anrsh-gold)!important}
+@media(max-width:760px){
+ .anrsh-pulse{width:94%;margin:12px auto 16px;padding:20px 16px;border-radius:16px}
+ .anrsh-pulse-grid{grid-template-columns:1fr;gap:9px;margin:18px 0 14px}
+ .anrsh-pulse-grid a{min-height:112px;padding:15px}
+ .anrsh-pulse h2{font-size:29px}
+}
+@media(prefers-reduced-motion:reduce){.anrsh-pulse-grid a{transition:none!important}}
