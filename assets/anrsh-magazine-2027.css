@@ -24,7 +24,7 @@ a{ text-underline-offset:3px }
 .top b{color:var(--anrsh-gold-soft)!important}
 .mast{
  position:relative!important;isolation:isolate;overflow:hidden;
- background:linear-gradient(115deg,rgba(5,24,40,.96),rgba(15,57,75,.91)),url("./assets/anrsh-zellige.svg") center/cover no-repeat!important;
+ background:linear-gradient(115deg,rgba(5,24,40,.96),rgba(15,57,75,.91)),url("./anrsh-zellige.svg") center/cover no-repeat!important;
  border-bottom:4px solid var(--anrsh-gold)!important;
  box-shadow:0 12px 32px rgba(7,29,48,.16)!important;
  padding-block:clamp(22px,3.2vw,42px)!important;
