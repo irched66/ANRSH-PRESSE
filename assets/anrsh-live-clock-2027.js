@@ -3,15 +3,15 @@
   "use strict";
   const mount = () => {
     if (document.getElementById("anrsh-live-clock")) return;
-    const mast = document.querySelector(".mast");
-    if (!mast) return;
+    const topBar = document.querySelector(".top");
+    if (!topBar) return;
     const panel = document.createElement("section");
     panel.id = "anrsh-live-clock";
     panel.className = "anrsh-live-clock";
     panel.setAttribute("aria-label", "الساعة والتاريخ");
     panel.setAttribute("dir", "rtl");
     panel.innerHTML = '<div class="anrsh-clock-time" aria-live="off"><span class="anrsh-clock-hours">00</span><span class="anrsh-clock-colon">:</span><span class="anrsh-clock-minutes">00</span><span class="anrsh-clock-colon">:</span><span class="anrsh-clock-seconds">00</span></div><div class="anrsh-clock-date"></div>';
-    mast.insertAdjacentElement("afterend", panel);
+    topBar.insertAdjacentElement("afterend", panel);
     const time = panel.querySelector(".anrsh-clock-time");
     const date = panel.querySelector(".anrsh-clock-date");
     const update = () => {
