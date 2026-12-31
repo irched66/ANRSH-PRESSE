@@ -3,12 +3,12 @@ const VIDEO="./932021949_1798655567742875.mp4";
 function boot(){
  if(document.getElementById("anrsh-intro-overlay"))return;
  const overlay=document.createElement("div");overlay.id="anrsh-intro-overlay";
- Object.assign(overlay.style,{position:"fixed",inset:"0",zIndex:"2147483000",background:"#061a16",display:"grid",placeItems:"center",padding:"12px",overflow:"hidden"});
+ Object.assign(overlay.style,{position:"fixed",inset:"0",left:"0",top:"0",right:"0",bottom:"0",width:"100vw",height:"100vh",height:"100dvh",minWidth:"100vw",minHeight:"100vh",zIndex:"2147483647",background:"#061a16",display:"grid",placeItems:"center",padding:"0",margin:"0",overflow:"hidden",boxSizing:"border-box",transform:"none"});
  const video=document.createElement("video");video.src=VIDEO;video.autoplay=true;video.muted=true;video.defaultMuted=true;video.playsInline=true;video.controls=true;video.preload="auto";
- Object.assign(video.style,{display:"block",width:"100%",height:"100%",maxWidth:"1100px",objectFit:"contain",background:"#061a16"});
+ Object.assign(video.style,{display:"block",position:"absolute",inset:"0",width:"100%",height:"100%",maxWidth:"none",maxHeight:"none",minWidth:"0",minHeight:"0",objectFit:"contain",objectPosition:"center center",background:"#061a16",margin:"0",padding:"0",boxSizing:"border-box"});
  video.setAttribute("playsinline","");video.setAttribute("webkit-playsinline","");
  const shade=document.createElement("div");
- Object.assign(shade.style,{position:"absolute",inset:"0",display:"grid",placeItems:"center",padding:"22px",pointerEvents:"none",background:"linear-gradient(180deg,rgba(3,17,29,.12),rgba(3,17,29,.38))"});
+ Object.assign(shade.style,{position:"absolute",inset:"0",width:"100%",height:"100%",display:"grid",placeItems:"center",padding:"22px",pointerEvents:"none",boxSizing:"border-box",zIndex:"2",background:"linear-gradient(180deg,rgba(3,17,29,.12),rgba(3,17,29,.38))"});
  const welcome=document.createElement("div");
  welcome.setAttribute("role","status");welcome.setAttribute("aria-label","ANRSH MAGAZINE — مرحباً، Welcome, Bienvenue");
  Object.assign(welcome.style,{textAlign:"center",color:"#fff",padding:"clamp(18px,4vw,34px) clamp(22px,6vw,56px)",border:"1px solid rgba(242,163,74,.9)",borderRadius:"20px",background:"rgba(10,35,55,.78)",boxShadow:"0 14px 50px rgba(0,0,0,.38)",backdropFilter:"blur(5px)",maxWidth:"min(92vw,720px)",animation:"anrshWelcomeIn 1s ease both"});
