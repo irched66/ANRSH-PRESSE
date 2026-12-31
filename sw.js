@@ -1,6 +1,6 @@
 /* ANRSH PRESSE — resilient offline shell and public-content cache.
    Never caches editor/admin endpoints, private messages, or POST requests. */
-const CACHE_NAME = "anrsh-presse-v64";
+const CACHE_NAME = "anrsh-presse-v65";
 const SHELL = [
   "./",
   "./index.html",
@@ -13,7 +13,7 @@ const SHELL = [
   "./assets/anrsh-live-clock-2027.js?v=20261231-3"
 ];
 const API_ORIGIN = "https://anrsh-presse-api.irched2521.workers.dev";
-const PUBLIC_API = new Set(["/api/articles", "/api/breaking-news", "/api/videos", "/api/ads"]);
+const PUBLIC_API = new Set(["/api/articles", "/api/breaking-news", "/api/videos", "/api/ads", "/api/stats"]);
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
@@ -35,7 +35,15 @@ async function networkFirst(request, cacheKey=request) {
   const cache=await caches.open(CACHE_NAME);
   try {
     const response=await fetch(request);
-    if(response && response.ok && response.type!=="opaque") cache.put(cacheKey,response.clone()).catch(()=>{});
+    if(response && response.ok && response.type!=="opaque") {
+      cache.put(cacheKey,response.clone()).catch(()=>{});
+      return response;
+    }
+    // If the API/CDN responds with a server error, retain the last good public copy.
+    if(response && response.status>=500) {
+      const cached=await cache.match(cacheKey);
+      if(cached)return cached;
+    }
     return response;
   } catch (_) {
     const cached=await cache.match(cacheKey);
