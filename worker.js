@@ -41,8 +41,8 @@ function validEmail(value) {
 function constantTimeEqual(a,b){if(typeof a!=="string"||typeof b!=="string"||a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0;}
 function toBase64Url(bytes){let s="";for(const b of bytes)s+=String.fromCharCode(b);return btoa(s).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");}
 function fromBase64Url(s){const b=s.replace(/-/g,"+").replace(/_/g,"/");return Uint8Array.from(atob(b+"=".repeat((4-b.length%4)%4)),c=>c.charCodeAt(0));}
-async function hashPassword(password,saltText){const salt=saltText||toBase64Url(crypto.getRandomValues(new Uint8Array(16)));const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:fromBase64Url(salt),iterations:100000,hash:"SHA-256"},key,256);return "pbkdf2$100000$"+salt+"$"+toBase64Url(new Uint8Array(bits));}
-async function verifyPassword(password,stored){const p=String(stored||"").split("$");if(p.length!==4||p[0]!=="pbkdf2"||p[1]!=="100000")return false;return constantTimeEqual(await hashPassword(password,p[2]),stored);}
+async function hashPassword(password,saltText,iterations=100000){const salt=saltText||toBase64Url(crypto.getRandomValues(new Uint8Array(16)));const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:fromBase64Url(salt),iterations,hash:"SHA-256"},key,256);return "pbkdf2$"+iterations+"$"+salt+"$"+toBase64Url(new Uint8Array(bits));}
+async function verifyPassword(password,stored){const p=String(stored||"").split("$");const iterations=Number(p[1]);if(p.length!==4||p[0]!=="pbkdf2"||![100000,150000].includes(iterations))return false;return constantTimeEqual(await hashPassword(password,p[2],iterations),stored);}
 async function createSession(db,editorId){const token=toBase64Url(crypto.getRandomValues(new Uint8Array(32)));const expires=new Date(Date.now()+8*60*60*1000).toISOString();await db.prepare("INSERT INTO editor_sessions (editor_id,token_hash,expires_at) VALUES (?,?,?)").bind(editorId,await sha256(token),expires).run();return {token,expiresAt:expires};}
 async function requireEditor(request,db){const m=(request.headers.get("Authorization")||"").match(/^Bearer ([A-Za-z0-9_-]{40,})$/);if(!m)return null;return await db.prepare("SELECT e.id,e.email,e.role,e.must_change_password FROM editor_sessions s JOIN editors e ON e.id=s.editor_id WHERE s.token_hash=? AND datetime(s.expires_at)>datetime('now') AND e.is_active=1").bind(await sha256(m[1])).first();}
 function isChief(editor){return !!editor&&editor.role==="editor_in_chief";}
@@ -386,6 +386,10 @@ export default {
         if(!validEmail(email)||!password)return response({error:"بيانات الدخول غير صحيحة."},400,origin);
         const editor=await env.DB.prepare("SELECT id,email,password_hash,role,must_change_password FROM editors WHERE email=? AND is_active=1").bind(email).first();
         if(!editor||!(await verifyPassword(password,editor.password_hash)))return response({error:"البريد الإلكتروني أو كلمة المرور غير صحيحة."},401,origin);
+        // Upgrade a verified legacy 150k hash to the current Cloudflare-safe 100k format.
+        if(String(editor.password_hash||"").startsWith("pbkdf2$150000$")){
+          await env.DB.prepare("UPDATE editors SET password_hash=? WHERE id=?").bind(await hashPassword(password),editor.id).run();
+        }
         const session=await createSession(env.DB,editor.id);
         return response({ok:true,token:session.token,expiresAt:session.expiresAt,role:editor.role,mustChangePassword:!!editor.must_change_password},200,origin);
       }
