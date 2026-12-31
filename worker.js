@@ -809,15 +809,35 @@ if(url.pathname==="/api/admin/videos/imagekit-diagnostic"&&request.method==="POS
         return response({ ok: true }, 200, origin);
       }
 
+      if (url.pathname === "/api/install" && request.method === "POST") {
+        const payload = await jsonBody(request);
+        const visitorId = clean(payload?.visitorId, 100);
+        if (!/^[a-zA-Z0-9_-]{16,100}$/.test(visitorId)) {
+          return response({ error: "Invalid visitor identifier" }, 400, origin);
+        }
+        await env.DB.prepare(`CREATE TABLE IF NOT EXISTS app_installs (
+          install_hash TEXT PRIMARY KEY,
+          installed_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )`).run();
+        const installHash = await sha256(visitorId + (env.INSTALL_PEPPER || env.VISITOR_PEPPER || ""));
+        await env.DB.prepare("INSERT OR IGNORE INTO app_installs (install_hash) VALUES (?)").bind(installHash).run();
+        return response({ ok: true }, 200, origin);
+      }
+
       if (url.pathname === "/api/stats" && request.method === "GET") {
         const day = new Intl.DateTimeFormat("en-CA", {
           timeZone: "Africa/Algiers", year: "numeric", month: "2-digit", day: "2-digit"
         }).format(new Date());
-        const [total, today] = await Promise.all([
+        await env.DB.prepare(`CREATE TABLE IF NOT EXISTS app_installs (
+          install_hash TEXT PRIMARY KEY,
+          installed_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )`).run();
+        const [total, today, installs] = await Promise.all([
           env.DB.prepare("SELECT COUNT(DISTINCT visitor_hash) AS n FROM visits").first(),
-          env.DB.prepare("SELECT COUNT(*) AS n FROM visits WHERE visit_date = ?").bind(day).first()
+          env.DB.prepare("SELECT COUNT(*) AS n FROM visits WHERE visit_date = ?").bind(day).first(),
+          env.DB.prepare("SELECT COUNT(*) AS n FROM app_installs").first()
         ]);
-        return response({ total: total?.n || 0, today: today?.n || 0 }, 200, origin);
+        return response({ total: total?.n || 0, today: today?.n || 0, installs: installs?.n || 0 }, 200, origin);
       }
 
       if(url.pathname==="/api/concerns"&&request.method==="POST"){
