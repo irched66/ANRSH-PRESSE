@@ -103,10 +103,13 @@ async function publicArticles(db, language, includeAllImages = false) {
   const columns = await tableColumns(db, "articles");
   const statusCol = chooseColumn(columns, ["status", "publication_status"]);
   const orderCol = chooseColumn(columns, ["published_at", "published_on", "created_at", "id"]);
-  if (!columns.size || !statusCol) return [];
+  if (!columns.size) return [];
   const order = orderCol ? ` ORDER BY "${orderCol}" DESC` : "";
+  const publicationFilter = statusCol
+    ? ` WHERE LOWER(COALESCE("${statusCol}",'')) IN ('published','approved','active')`
+    : "";
   const rows = await db.prepare(
-    `SELECT * FROM articles WHERE "${statusCol}" = 'published'${order} LIMIT 100`
+    `SELECT * FROM articles${publicationFilter}${order} LIMIT 100`
   ).all();
   const articles = rows.results || [];
   const ids = articles.map(row => Number(row.id)).filter(Number.isInteger);
@@ -118,8 +121,9 @@ async function publicArticles(db, language, includeAllImages = false) {
         const orderColImages = chooseColumn(imageColumns, ["sort_order", "id"]);
         const placeholders = ids.map(() => "?").join(",");
         const orderImages = orderColImages ? ` ORDER BY "${orderColImages}" ASC` : "";
+        const altColumn = imageColumns.has("alt_text") ? '"alt_text"' : "'' AS alt_text";
         const imageRows = await db.prepare(
-          `SELECT article_id, image_url, alt_text FROM article_images WHERE article_id IN (${placeholders})${orderImages}`
+          `SELECT article_id, image_url, ${altColumn} FROM article_images WHERE article_id IN (${placeholders})${orderImages}`
         ).bind(...ids).all();
         for (const image of (imageRows.results || [])) {
           if (!imagesByArticle[image.article_id]) imagesByArticle[image.article_id] = [];
@@ -832,12 +836,25 @@ if(url.pathname==="/api/admin/videos/imagekit-diagnostic"&&request.method==="POS
           install_hash TEXT PRIMARY KEY,
           installed_at TEXT NOT NULL DEFAULT (datetime('now'))
         )`).run();
-        const [total, today, installs] = await Promise.all([
-          env.DB.prepare("SELECT COUNT(DISTINCT visitor_hash) AS n FROM visits").first(),
-          env.DB.prepare("SELECT COUNT(*) AS n FROM visits WHERE visit_date = ?").bind(day).first(),
-          env.DB.prepare("SELECT COUNT(*) AS n FROM app_installs").first()
-        ]);
-        return response({ total: total?.n || 0, today: today?.n || 0, installs: installs?.n || 0 }, 200, origin);
+        const visitColumns = await tableColumns(env.DB, "visits");
+        let total = 0, today = 0;
+        if (visitColumns.has("visitor_hash") && visitColumns.has("visit_date")) {
+          const counts = await Promise.all([
+            env.DB.prepare("SELECT COUNT(DISTINCT visitor_hash) AS n FROM visits").first(),
+            env.DB.prepare("SELECT COUNT(*) AS n FROM visits WHERE visit_date = ?").bind(day).first()
+          ]);
+          total = counts[0]?.n || 0;
+          today = counts[1]?.n || 0;
+        } else if (visitColumns.has("visitor_id") && visitColumns.has("visit_date")) {
+          const counts = await Promise.all([
+            env.DB.prepare("SELECT COUNT(DISTINCT visitor_id) AS n FROM visits").first(),
+            env.DB.prepare("SELECT COUNT(*) AS n FROM visits WHERE visit_date = ?").bind(day).first()
+          ]);
+          total = counts[0]?.n || 0;
+          today = counts[1]?.n || 0;
+        }
+        const installs = await env.DB.prepare("SELECT COUNT(*) AS n FROM app_installs").first();
+        return response({ total, today, installs: installs?.n || 0 }, 200, origin);
       }
 
       if(url.pathname==="/api/concerns"&&request.method==="POST"){
