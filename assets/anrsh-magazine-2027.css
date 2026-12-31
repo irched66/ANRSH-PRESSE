@@ -341,3 +341,79 @@ body.night .head h2,body.night .section h2,body.night .section h3,body.night .ar
  .anrsh-clock-time{font-size:clamp(38px,12vw,56px)}
  .anrsh-clock-date{font-size:16px}
 }
+
+/* ANRSH MAGAZINE — final mobile clock and background correction (2026-12-31).
+   Keep the owner's existing background asset and all magazine content/media intact. */
+html body{
+  background-color:#f4f0e6!important;
+  background-image:
+    linear-gradient(rgba(7,23,37,.20),rgba(7,23,37,.20)),
+    url("../567ba75c-b21f-4100-923f-54468957dd8c.webp")!important;
+  background-size:cover!important;
+  background-position:center top!important;
+  background-repeat:no-repeat!important;
+  background-attachment:fixed!important;
+}
+html body .anrsh-live-clock{
+  box-sizing:border-box!important;
+  width:min(94%,1100px)!important;
+  min-height:clamp(112px,18vw,190px)!important;
+  margin:14px auto 16px!important;
+  padding:clamp(15px,3vw,28px) 18px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:clamp(7px,1.4vw,13px)!important;
+  text-align:center!important;
+  direction:rtl!important;
+  border:3px solid #f0d99b!important;
+  border-radius:20px!important;
+  background:#c9152b!important;
+  background-image:linear-gradient(135deg,#b90f25 0%,#e32636 52%,#a90d22 100%)!important;
+  box-shadow:0 12px 30px rgba(80,0,12,.28),inset 0 0 0 2px rgba(255,255,255,.12)!important;
+}
+html body .anrsh-clock-time{
+  width:100%!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  direction:ltr!important;
+  gap:.10em!important;
+  color:#fff!important;
+  font-family:Arial,Tahoma,sans-serif!important;
+  font-size:clamp(64px,13vw,132px)!important;
+  font-weight:900!important;
+  line-height:1!important;
+  letter-spacing:.035em!important;
+  font-variant-numeric:tabular-nums!important;
+  text-shadow:0 3px 10px rgba(55,0,8,.28)!important;
+}
+html body .anrsh-clock-time span{color:#fff!important}
+html body .anrsh-clock-date{
+  margin:0!important;
+  color:#fff!important;
+  font-size:clamp(18px,3.2vw,30px)!important;
+  font-weight:900!important;
+  line-height:1.45!important;
+  text-align:center!important;
+  text-shadow:0 2px 7px rgba(55,0,8,.3)!important;
+}
+@media(max-width:650px){
+  html body{background-attachment:scroll!important}
+  html body .anrsh-live-clock{
+    width:calc(100% - 20px)!important;
+    min-height:132px!important;
+    margin:10px auto 14px!important;
+    padding:15px 8px!important;
+    gap:9px!important;
+    border-radius:16px!important;
+  }
+  html body .anrsh-clock-time{
+    font-size:clamp(62px,17vw,92px)!important;
+    gap:.055em!important;
+  }
+  html body .anrsh-clock-date{
+    font-size:clamp(17px,4.6vw,22px)!important;
+  }
+}
