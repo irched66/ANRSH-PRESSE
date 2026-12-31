@@ -70,7 +70,7 @@ function boot(){
   video.addEventListener("ended",finish);
   video.addEventListener("error",()=>{skip.textContent="تعذر تحميل الفيديو — متابعة إلى المجلة";});
   overlay.append(video,sound,skip);
-  body.appendChild(overlay);
+  root.appendChild(overlay);
 
   const resize=()=>{
     const vv=window.visualViewport;
