@@ -1,0 +1,76 @@
+/* ANRSH MAGAZINE — clean editorial decor refresh, 2026-12-31 */
+:root{
+  --g:#132b43!important;--g2:#b51f2b!important;--gold:#c99a45!important;
+  --paper:#f1f4f7!important;--ink:#182838!important;--muted:#657587!important;
+}
+html{background:#f1f4f7!important}
+html body{
+  background:#f1f4f7!important;
+  background-image:none!important;
+  background-attachment:scroll!important;
+  color:#182838!important;
+}
+html body .mast{
+  background:linear-gradient(118deg,#10283e 0%,#1c3b57 58%,#274e68 100%)!important;
+  background-image:linear-gradient(118deg,#10283e 0%,#1c3b57 58%,#274e68 100%)!important;
+  border-bottom:5px solid #b51f2b!important;
+  box-shadow:0 12px 30px #10283e20!important;
+}
+html body .seal{background:#ffffff0d!important;border-color:#d4ad64!important}
+html body .mast small{color:#e5bd73!important}
+html body .mast p{color:#e5edf3!important}
+html body .breaking{background:#a7192d!important}
+html body .nav{background:#fff!important;border-bottom:1px solid #dce3e9!important;box-shadow:0 5px 18px #132b430d!important}
+html body .nav a{color:#18354e!important}
+html body .nav a:hover{background:#f4e9e8!important;color:#a7192d!important}
+html body .wrap{max-width:1220px!important}
+html body .cover{
+  background:linear-gradient(125deg,#142e46 0%,#234760 62%,#315d70 100%)!important;
+  background-image:linear-gradient(125deg,#142e46 0%,#234760 62%,#315d70 100%)!important;
+  border:1px solid #d5b979!important;border-radius:20px!important;
+  box-shadow:0 18px 42px #142e461f!important;
+}
+html body .covertext{position:relative;z-index:1}
+html body .cover .eyebrow,html body .covermeta{color:#f0c978!important}
+html body .cover p{color:#edf2f5!important}
+html body .coverart{background:radial-gradient(circle at 50% 45%,#e9c77c26,transparent 52%)!important}
+html body .coverart:before,html body .coverart:after{border-color:#e1bd7280!important}
+html body .covermark{background:#fff!important;border-color:#e1bd72!important;object-fit:contain!important}
+html body .head{border-bottom-color:#b51f2b!important}
+html body .head h2{color:#18354e!important}
+html body .card,html body .article-card,html body .message,html body .admin{
+  background:#fff!important;border:1px solid #dfe5eb!important;
+  border-radius:15px!important;box-shadow:0 7px 22px #19354b0b!important;
+}
+html body .article-card{border-top:4px solid #c99a45!important}
+html body .article-title-button{color:#173650!important}
+html body .article-title-button:hover{color:#a7192d!important}
+html body .article-card-image{background:#e8edf1!important}
+html body .article-card-image img{object-fit:cover!important}
+html body .article-reading-page{background:#e9eef3!important}
+html body .article-reading-shell{border:1px solid #dce3e9!important;border-radius:18px!important}
+html body .article-reading-content h1{color:#173650!important}
+html body .btn{background:#173650!important}
+html body .btn.gold{background:#c99a45!important;color:#172838!important}
+html body .label{background:#f5eee0!important;color:#76571d!important}
+html body .portrait{background:linear-gradient(145deg,#173650,#2c5b70)!important;border-color:#c99a45!important}
+html body .install{background:linear-gradient(135deg,#f5d58e,#c99a45)!important;color:#172838!important}
+html body .section{scroll-margin-top:86px}
+html body .video-card,html body .tv-card,html body .gallery-card{
+  border-radius:15px!important;overflow:hidden!important;
+}
+html body img,html body video{max-width:100%}
+body.night{background:#101c28!important;background-image:none!important}
+body.night .nav,body.night .card,body.night .article-card,body.night .message,body.night .admin{
+  background:#182a3a!important;border-color:#34485a!important;
+}
+body.night .head h2,body.night .article-title-button{color:#e8d5a6!important}
+@media(max-width:650px){
+  html body .wrap{margin:18px auto!important;padding:0 4%!important}
+  html body .cover{min-height:300px!important;grid-template-columns:1fr!important}
+  html body .coverart{min-height:160px!important;grid-row:1!important}
+  html body .coverart:before{width:145px;height:145px}
+  html body .coverart:after{width:180px;height:180px}
+  html body .covertext{padding:22px!important}
+  html body .cover h2{font-size:clamp(30px,8vw,44px)!important}
+}
