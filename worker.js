@@ -796,7 +796,7 @@ if(url.pathname==="/api/admin/videos/imagekit-diagnostic"&&request.method==="POS
             const stored=key.slice(9),separator=stored.indexOf("|");
             const filePath=separator>=0?stored.slice(separator+1):stored;
             if(/^https?:\/\//i.test(filePath)) video_url=filePath;
-            else if(filePath) video_url=imagekitBase+"/tr:orig-true"+encodeURI(filePath.startsWith("/")?filePath:"/"+filePath);
+            else if(filePath) video_url=imagekitBase+encodeURI(filePath.startsWith("/")?filePath:"/"+filePath);
           }else if(key.startsWith("external:")){
             video_url=key.slice(9);
           }else if(/^https?:\/\//i.test(key)){
@@ -804,14 +804,8 @@ if(url.pathname==="/api/admin/videos/imagekit-diagnostic"&&request.method==="POS
           }else if(supabaseBase){
             video_url=supabaseBase+"/storage/v1/object/public/anrsh-presse-videos/"+key.split("/").map(encodeURIComponent).join("/");
           }
-          // ImageKit originals must bypass transformation quota, including legacy external keys.
-          try{
-            const parsed=new URL(video_url);
-            if(parsed.hostname==="ik.imagekit.io"&&parsed.pathname.includes("/anrsh-tv/")&&!parsed.pathname.includes("/tr:")){
-              parsed.pathname=parsed.pathname.replace(/^(\/[^/]+)(\/anrsh-tv\/)/,"$1/tr:orig-true$2");
-              video_url=parsed.toString();
-            }
-          }catch(_){video_url="";}
+          // Preserve the exact original ImageKit URL. Do not add transformation
+          // directives to video paths; the original asset must be delivered directly.
           return {...v,video_url,title:v["title_"+language]||v.title_ar,description:v["description_"+language]||v.description_ar||""};
         }).filter(v=>!!String(v.video_url||""));
         // Verify each original object with a one-byte request. This restores only
