@@ -1,44 +1,101 @@
 (()=>{"use strict";
 const VIDEO="./932021949_1798655567742875.mp4";
 function boot(){
- if(document.getElementById("anrsh-intro-overlay"))return;
- const overlay=document.createElement("div");overlay.id="anrsh-intro-overlay";
- Object.assign(overlay.style,{position:"fixed",inset:"0",left:"0",top:"0",right:"0",bottom:"0",width:"100vw",height:"100vh",height:"100dvh",minWidth:"100vw",minHeight:"100vh",zIndex:"2147483647",background:"#061a16",display:"grid",placeItems:"center",padding:"0",margin:"0",overflow:"hidden",boxSizing:"border-box",transform:"none"});
- const video=document.createElement("video");video.src=VIDEO;video.autoplay=true;video.muted=true;video.defaultMuted=true;video.playsInline=true;video.controls=true;video.preload="auto";
- Object.assign(video.style,{display:"block",position:"absolute",inset:"0",width:"100%",height:"100%",maxWidth:"none",maxHeight:"none",minWidth:"0",minHeight:"0",objectFit:"contain",objectPosition:"center center",background:"#061a16",margin:"0",padding:"0",boxSizing:"border-box"});
- video.setAttribute("playsinline","");video.setAttribute("webkit-playsinline","");
- const shade=document.createElement("div");
- Object.assign(shade.style,{position:"absolute",inset:"0",width:"100%",height:"100%",display:"grid",placeItems:"center",padding:"22px",pointerEvents:"none",boxSizing:"border-box",zIndex:"2",background:"linear-gradient(180deg,rgba(3,17,29,.12),rgba(3,17,29,.38))"});
- const welcome=document.createElement("div");
- welcome.setAttribute("role","status");welcome.setAttribute("aria-label","ANRSH MAGAZINE — مرحباً، Welcome, Bienvenue");
- Object.assign(welcome.style,{textAlign:"center",color:"#fff",padding:"clamp(18px,4vw,34px) clamp(22px,6vw,56px)",border:"1px solid rgba(242,163,74,.9)",borderRadius:"20px",background:"rgba(10,35,55,.78)",boxShadow:"0 14px 50px rgba(0,0,0,.38)",backdropFilter:"blur(5px)",maxWidth:"min(92vw,720px)",animation:"anrshWelcomeIn 1s ease both"});
- const title=document.createElement("div");title.textContent="ANRSH MAGAZINE";
- Object.assign(title.style,{font:"900 clamp(25px,5.5vw,48px) Tahoma,Arial,sans-serif",letterSpacing:"clamp(1px,.5vw,4px)",color:"#f2b45f",lineHeight:"1.2",marginBottom:"15px",textShadow:"0 3px 14px #0009"});
- const greetings=document.createElement("div");
- Object.assign(greetings.style,{display:"grid",gap:"4px",font:"700 clamp(19px,4vw,30px) Tahoma,Arial,sans-serif",lineHeight:"1.45"});
- const ar=document.createElement("div");ar.textContent="مرحباً";ar.dir="rtl";
- const en=document.createElement("div");en.textContent="WELCOME";
- const fr=document.createElement("div");fr.textContent="BIENVENUE";
- [ar,en,fr].forEach((el,i)=>{el.style.color=i===0?"#fff":"#e8edf3";el.style.letterSpacing=i===0?"0":"2px";greetings.appendChild(el);});
- const tagline=document.createElement("div");tagline.textContent="الجمعية الوطنية لمتقاعدي سوناطراك";
- Object.assign(tagline.style,{font:"500 clamp(12px,2.2vw,16px) Tahoma,Arial,sans-serif",color:"#f5d7a9",marginTop:"12px"});
- welcome.append(title,greetings,tagline);shade.appendChild(welcome);
- const style=document.createElement("style");style.textContent="@keyframes anrshWelcomeIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes anrshWelcomeOut{to{opacity:0;transform:translateY(-12px) scale(1.02)}}";
- document.head.appendChild(style);
- const sound=document.createElement("button");sound.type="button";sound.textContent="🔊 تشغيل الصوت";
- sound.setAttribute("aria-label","تشغيل صوت الفيديو");sound.setAttribute("aria-pressed","false");
- Object.assign(sound.style,{position:"absolute",top:"max(18px,env(safe-area-inset-top))",insetInlineEnd:"18px",zIndex:"5",border:"1px solid #f2b45f",borderRadius:"12px",padding:"11px 16px",background:"#102b43",color:"#fff",font:"bold 14px Tahoma,Arial,sans-serif",cursor:"pointer",pointerEvents:"auto"});
- sound.addEventListener("click",()=>{video.muted=!video.muted;video.defaultMuted=video.muted;sound.textContent=video.muted?"🔊 تشغيل الصوت":"🔇 كتم الصوت";sound.setAttribute("aria-pressed",String(!video.muted));sound.setAttribute("aria-label",video.muted?"تشغيل صوت الفيديو":"كتم صوت الفيديو");if(!video.paused)video.play().catch(()=>{});});
- let closed=false;
- const finish=()=>{if(closed)return;closed=true;video.pause();overlay.style.transition="opacity .55s ease";overlay.style.opacity="0";setTimeout(()=>overlay.remove(),580);};
- const fallback=document.createElement("button");fallback.type="button";fallback.textContent="▶ تشغيل الفيديو";
- Object.assign(fallback.style,{display:"none",position:"absolute",bottom:"max(22px,env(safe-area-inset-bottom))",left:"50%",transform:"translateX(-50%)",border:"1px solid #f2b45f",borderRadius:"14px",padding:"12px 22px",background:"#17324d",color:"#fff",font:"bold 16px Tahoma,Arial,sans-serif",zIndex:"5"});
- fallback.addEventListener("click",()=>{video.play().then(()=>fallback.remove()).catch(()=>{fallback.textContent="تعذر التشغيل — اضغط على زر التشغيل في الفيديو";});});
- video.addEventListener("ended",finish);
- video.addEventListener("error",()=>{finish();});
- overlay.append(video,shade,sound,fallback);document.body.appendChild(overlay);
- setTimeout(()=>{if(welcome.isConnected){welcome.style.animation="anrshWelcomeOut .8s ease forwards";setTimeout(()=>{if(shade.isConnected)shade.remove();},850);}},3800);
- const play=video.play();if(play&&typeof play.catch==="function")play.catch(()=>{fallback.style.display="block";});
+  if(document.getElementById("anrsh-intro-overlay"))return;
+  const root=document.documentElement;
+  const body=document.body;
+  if(!root||!body)return;
+
+  const previousOverflow={html:root.style.overflow,body:body.style.overflow};
+  root.style.setProperty("overflow","hidden","important");
+  body.style.setProperty("overflow","hidden","important");
+
+  const css=document.createElement("style");
+  css.id="anrsh-intro-fullscreen-css";
+  css.textContent=`
+    html,body{overscroll-behavior:none!important}
+    #anrsh-intro-overlay{
+      position:fixed!important;inset:0!important;
+      top:0!important;right:0!important;bottom:0!important;left:0!important;
+      width:100vw!important;max-width:none!important;
+      height:100vh!important;height:100dvh!important;max-height:none!important;
+      margin:0!important;padding:0!important;border:0!important;
+      display:grid!important;place-items:center!important;
+      overflow:hidden!important;box-sizing:border-box!important;
+      background:#061a16!important;z-index:2147483647!important;
+      transform:none!important;contain:initial!important;isolation:isolate!important;
+    }
+    #anrsh-intro-overlay video{
+      position:absolute!important;inset:0!important;
+      display:block!important;width:100%!important;height:100%!important;
+      min-width:100%!important;min-height:100%!important;
+      max-width:none!important;max-height:none!important;
+      margin:0!important;padding:0!important;border:0!important;
+      border-radius:0!important;background:#061a16!important;
+      object-fit:contain!important;object-position:center center!important;
+    }
+    #anrsh-intro-overlay .anrsh-intro-control{
+      position:absolute!important;z-index:4!important;
+      top:max(14px,env(safe-area-inset-top))!important;
+      right:max(14px,env(safe-area-inset-right))!important;
+      left:auto!important;bottom:auto!important;
+      min-height:42px!important;padding:9px 14px!important;
+      border:1px solid #f2b45f!important;border-radius:12px!important;
+      background:#102b43!important;color:#fff!important;
+      font:700 14px Tahoma,Arial,sans-serif!important;
+      cursor:pointer!important;pointer-events:auto!important;
+    }
+    #anrsh-intro-overlay .anrsh-intro-skip{
+      top:auto!important;right:14px!important;
+      bottom:max(14px,env(safe-area-inset-bottom))!important;
+      background:#17324d!important;
+    }`;
+  root.appendChild(css);
+
+  const overlay=document.createElement("div");
+  overlay.id="anrsh-intro-overlay";
+  overlay.setAttribute("role","dialog");
+  overlay.setAttribute("aria-label","ANRSH MAGAZINE — الفيديو الافتتاحي");
+  const video=document.createElement("video");
+  video.src=VIDEO;video.autoplay=true;video.muted=true;video.defaultMuted=true;
+  video.playsInline=true;video.controls=true;video.preload="auto";
+  video.setAttribute("playsinline","");video.setAttribute("webkit-playsinline","");
+  video.setAttribute("controlsList","nodownload");
+  const sound=document.createElement("button");
+  sound.type="button";sound.className="anrsh-intro-control";
+  sound.textContent="🔊 تشغيل الصوت";
+  sound.setAttribute("aria-pressed","false");
+  sound.addEventListener("click",()=>{
+    video.muted=!video.muted;video.defaultMuted=video.muted;
+    sound.textContent=video.muted?"🔊 تشغيل الصوت":"🔇 كتم الصوت";
+    sound.setAttribute("aria-pressed",String(!video.muted));
+    if(video.paused)video.play().catch(()=>{});
+  });
+  let finished=false;
+  const finish=()=>{
+    if(finished)return;finished=true;
+    video.pause();overlay.remove();css.remove();
+    root.style.overflow=previousOverflow.html;
+    body.style.overflow=previousOverflow.body;
+  };
+  const skip=document.createElement("button");
+  skip.type="button";skip.className="anrsh-intro-control anrsh-intro-skip";
+  skip.textContent="تجاوز المقدمة";
+  skip.addEventListener("click",finish);
+  video.addEventListener("ended",finish);
+  video.addEventListener("error",()=>{
+    skip.textContent="تعذر تحميل الفيديو — متابعة إلى المجلة";
+    skip.onclick=finish;
+  });
+  overlay.append(video,sound,skip);
+  root.appendChild(overlay);
+  const play=video.play();
+  if(play&&typeof play.catch==="function")play.catch(()=>{
+    video.controls=true;
+    sound.textContent="اضغط تشغيل الفيديو";
+    sound.onclick=()=>video.play().catch(()=>{});
+  });
 }
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});
+else boot();
 })();
