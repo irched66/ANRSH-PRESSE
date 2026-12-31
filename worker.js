@@ -231,6 +231,44 @@ export default {
 
     const url = new URL(request.url);
     try {
+      if (url.pathname === "/api/archive-audit" && request.method === "GET") {
+        // Read-only aggregate audit: never exposes article text, image payloads, or personal data.
+        const articleColumns = await tableColumns(env.DB, "articles");
+        const statusColumn = chooseColumn(articleColumns, ["status", "publication_status"]);
+        const statusCounts = statusColumn
+          ? await env.DB.prepare(`SELECT COALESCE(NULLIF(LOWER("${statusColumn}"),''),'(empty)') AS status, COUNT(*) AS total FROM articles GROUP BY COALESCE(NULLIF(LOWER("${statusColumn}"),''),'(empty)') ORDER BY total DESC`).all()
+          : null;
+        const articleTotal = await env.DB.prepare("SELECT COUNT(*) AS total FROM articles").first();
+        const imageColumns = await tableColumns(env.DB, "article_images");
+        const imageTotal = imageColumns.size
+          ? await env.DB.prepare("SELECT COUNT(*) AS total FROM article_images").first()
+          : { total: 0 };
+        const linkedImages = imageColumns.has("article_id")
+          ? await env.DB.prepare("SELECT COUNT(*) AS total FROM article_images i INNER JOIN articles a ON a.id=i.article_id").first()
+          : { total: 0 };
+        const publicCount = statusColumn
+          ? await env.DB.prepare(`SELECT COUNT(*) AS total FROM articles WHERE LOWER(COALESCE("${statusColumn}",'')) IN ('published','approved','active')`).first()
+          : articleTotal;
+        const publicImages = imageColumns.has("article_id") && statusColumn
+          ? await env.DB.prepare(`SELECT COUNT(*) AS total FROM article_images i INNER JOIN articles a ON a.id=i.article_id WHERE LOWER(COALESCE(a."${statusColumn}",'')) IN ('published','approved','active')`).first()
+          : { total: null };
+        return response({
+          ok: true,
+          read_only: true,
+          database_unchanged: true,
+          articles: {
+            total: articleTotal?.total || 0,
+            public_by_current_filter: publicCount?.total || 0,
+            by_status: statusCounts?.results || []
+          },
+          images: {
+            total: imageTotal?.total || 0,
+            attached_to_articles: linkedImages?.total || 0,
+            attached_to_public_articles: publicImages?.total ?? null
+          }
+        }, 200, origin);
+      }
+
       if (url.pathname === "/api/health" && request.method === "GET") {
         const [articles, breaking, editors] = await Promise.all([
           env.DB.prepare("SELECT COUNT(*) AS n FROM articles").first(),
