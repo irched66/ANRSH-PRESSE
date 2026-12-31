@@ -756,7 +756,7 @@ if(url.pathname==="/api/admin/videos/imagekit-diagnostic"&&request.method==="POS
           return {...v,video_url,title:v["title_"+language]||v.title_ar,description:v["description_"+language]||v.description_ar||""};
         }).filter(v=>{
           const videoUrl=String(v.video_url||"");
-          return videoUrl && !(supabaseBase && videoUrl.startsWith(supabaseBase+"/storage/"));
+          return !!videoUrl;
         });
         return response({videos,language},200,origin);
       }
