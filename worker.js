@@ -772,20 +772,22 @@ if(url.pathname==="/api/admin/videos/imagekit-diagnostic"&&request.method==="POS
         // Verify each original object with a one-byte request. This restores only
         // files that are actually reachable; no D1 row, status, or storage object is changed.
         const checked=await Promise.all(candidates.map(async v=>{
+          if(!v.removed_at)return v;
           try{
             const probe=await fetch(v.video_url,{headers:{Range:"bytes=0-0"},redirect:"follow",signal:AbortSignal.timeout(9000)});
             const type=(probe.headers.get("content-type")||"").split(";")[0].toLowerCase();
             const valid=(probe.status===206||probe.status===200)&&(type.startsWith("video/")||type==="application/octet-stream");
             await probe.body?.cancel();
-            return valid?{...v,archive_recovered:!!v.removed_at}:null;
+            return valid?{...v,archive_recovered:true}:null;
           }catch(_){return null;}
         }));
         const videos=checked.filter(Boolean);
+        const removedCandidates=candidates.filter(v=>!!v.removed_at).length;
         return response({videos,language,archive_recovery:{
-          records_checked:candidates.length,
+          records_checked:removedCandidates,
           playable_records:videos.length,
           recovered_from_archive:videos.filter(v=>v.archive_recovered).length,
-          unavailable_records:candidates.length-videos.length,
+          unavailable_records:removedCandidates-videos.filter(v=>v.archive_recovered).length,
           database_unchanged:true
         }},200,origin);
       }
