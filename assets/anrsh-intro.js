@@ -4,15 +4,9 @@ function boot(){
   if(document.getElementById("anrsh-intro-overlay"))return;
   const root=document.documentElement,body=document.body;
   if(!root||!body)return;
-  const saved={htmlOverflow:root.style.overflow,bodyOverflow:body.style.overflow,htmlWidth:root.style.width,bodyWidth:body.style.width,htmlHeight:root.style.height,bodyHeight:body.style.height};
-  [root,body].forEach(el=>{
-    el.style.setProperty("width","100%","important");
-    el.style.setProperty("max-width","100%","important");
-    el.style.setProperty("margin","0","important");
-    el.style.setProperty("overflow","hidden","important");
-  });
-  root.style.setProperty("height","100%","important");
-  body.style.setProperty("height","100%","important");
+  // A fixed overlay does not need to rewrite the document's layout styles.
+  // Leaving html/body untouched prevents the intro from breaking the magazine
+  // layout after the video closes or when playback is interrupted.
 
   const overlay=document.createElement("div");
   overlay.id="anrsh-intro-overlay";
@@ -56,11 +50,16 @@ function boot(){
     if(video.paused)video.play().catch(()=>{});
   });
   let finished=false;
+  let failSafeTimer=0;
+  const cleanup=()=>{
+    window.removeEventListener("resize",resize);
+    window.visualViewport?.removeEventListener("resize",resize);
+    window.visualViewport?.removeEventListener("scroll",resize);
+    if(failSafeTimer)clearTimeout(failSafeTimer);
+  };
   const finish=()=>{
-    if(finished)return;finished=true;video.pause();overlay.remove();
-    root.style.overflow=saved.htmlOverflow;body.style.overflow=saved.bodyOverflow;
-    root.style.width=saved.htmlWidth;body.style.width=saved.bodyWidth;
-    root.style.height=saved.htmlHeight;body.style.height=saved.bodyHeight;
+    if(finished)return;finished=true;
+    cleanup();video.pause();overlay.remove();
   };
   const skip=makeButton("تجاوز المقدمة",{
     top:"auto",bottom:"max(14px, env(safe-area-inset-bottom))",
@@ -83,13 +82,9 @@ function boot(){
   window.addEventListener("resize",resize,{passive:true});
   window.visualViewport?.addEventListener("resize",resize,{passive:true});
   window.visualViewport?.addEventListener("scroll",resize,{passive:true});
-  const cleanup=()=>{
-    window.removeEventListener("resize",resize);
-    window.visualViewport?.removeEventListener("resize",resize);
-    window.visualViewport?.removeEventListener("scroll",resize);
-  };
-  video.addEventListener("ended",cleanup,{once:true});
-  skip.addEventListener("click",cleanup,{once:true});
+  video.addEventListener("ended",finish,{once:true});
+  // Never let a stalled or blocked intro keep the entire magazine inaccessible.
+  failSafeTimer=setTimeout(finish,45000);
   const play=video.play();
   if(play&&typeof play.catch==="function")play.catch(()=>{
     video.controls=true;sound.textContent="اضغط تشغيل الفيديو";
