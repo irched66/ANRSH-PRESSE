@@ -1,6 +1,6 @@
 /* ANRSH PRESSE — resilient offline shell and public-content cache.
    Never caches editor/admin endpoints, private messages, or POST requests. */
-const CACHE_NAME = "anrsh-presse-v64";
+const CACHE_NAME = "anrsh-presse-v65";
 const SHELL = [
   "./",
   "./index.html",
@@ -13,7 +13,7 @@ const SHELL = [
   "./assets/anrsh-live-clock-2027.js?v=20261231-3"
 ];
 const API_ORIGIN = "https://anrsh-presse-api.irched2521.workers.dev";
-const PUBLIC_API = new Set(["/api/articles", "/api/breaking-news", "/api/videos", "/api/ads"]);
+const PUBLIC_API = new Set(["/api/articles", "/api/breaking-news", "/api/videos", "/api/ads", "/api/stats"]);
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
@@ -35,17 +35,43 @@ async function networkFirst(request, cacheKey=request) {
   const cache=await caches.open(CACHE_NAME);
   try {
     const response=await fetch(request);
-    if(response && response.ok && response.type!=="opaque") cache.put(cacheKey,response.clone()).catch(()=>{});
+    if(response && response.ok && response.type!=="opaque") {
+      cache.put(cacheKey,response.clone()).catch(()=>{});
+      return response;
+    }
+    // If the API/CDN responds unsuccessfully, retain the last good public copy.
+    if(response && !response.ok) {
+      const cached=await findCachedAcrossReleases(cache,cacheKey);
+      if(cached)return cached;
+    }
     return response;
   } catch (_) {
-    const cached=await cache.match(cacheKey);
+    const cached=await findCachedAcrossReleases(cache,cacheKey);
     if(cached)return cached;
     throw _;
   }
 }
 
+async function findCachedAcrossReleases(cache, cacheKey) {
+  const current = await cache.match(cacheKey);
+  if (current) return current;
+  // Earlier releases deliberately remain available as a recovery copy.
+  const names = (await caches.keys())
+    .filter(name => name.startsWith("anrsh-presse-") && name !== CACHE_NAME)
+    .reverse();
+  for (const name of names) {
+    const previous = await caches.open(name);
+    const hit = await previous.match(cacheKey);
+    if (hit) {
+      cache.put(cacheKey, hit.clone()).catch(() => {});
+      return hit;
+    }
+  }
+  return null;
+}
+
 async function cacheFirst(request) {
-  // Prefer the current network version; fall back only to this release cache.
+  // Prefer the current network version; fall back to any retained release cache.
   return networkFirst(request);
 }
 

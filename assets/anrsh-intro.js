@@ -68,7 +68,7 @@ function boot(){
   });
   skip.addEventListener("click",finish);
   video.addEventListener("ended",finish);
-  video.addEventListener("error",()=>{skip.textContent="تعذر تحميل الفيديو — متابعة إلى المجلة";});
+  video.addEventListener("error",()=>{skip.textContent="تعذر تحميل الفيديو — متابعة إلى المجلة";setTimeout(finish,700);});
   overlay.append(video,sound,skip);
   root.appendChild(overlay);
 
