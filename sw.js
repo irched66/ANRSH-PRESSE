@@ -8,9 +8,9 @@ const SHELL = [
   "./icon.svg",
   "./567ba75c-b21f-4100-923f-54468957dd8c.webp",
   "./assets/anrsh-logo.svg",
-  "./assets/anrsh-magazine-2027.css?v=20261231-1",
+  "./assets/anrsh-magazine-2027.css?v=20261231-2",
   "./assets/anrsh-intro.js?v=20261230-2",
-  "./assets/anrsh-live-clock-2027.js?v=20261231-1"
+  "./assets/anrsh-live-clock-2027.js?v=20261231-2"
 ];
 const API_ORIGIN = "https://anrsh-presse-api.irched2521.workers.dev";
 const PUBLIC_API = new Set(["/api/articles", "/api/breaking-news", "/api/videos", "/api/ads"]);
