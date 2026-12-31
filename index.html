@@ -1902,77 +1902,7 @@ setInterval(updateClock, 1000);
 </script>
 
 
-<script id="ANRSH_SACRED_PLACES_BACKGROUND_ROTATOR">
-/* ANRSH PRESSE — خلفيات الجمعية الجهوية تتبدل كل 10 دقائق */
-(function(){
-  const base="https://raw.githubusercontent.com/irched66/ANRSH/main/assets/regional-offices/";
-  const scenes=[
-    {label:"مكتب الجزائر",url:base+"ALGIERS.jpg"},
-    {label:"مكتب بجاية",url:base+"BEJAIA.jpg"},
-    {label:"مكتب بسكرة",url:base+"BISKRA.webp"},
-    {label:"مكتب المنيعة",url:base+"EL_MENIAA.jpg"},
-    {label:"مكتب الأغواط",url:base+"LAGHOUAT.jpg"},
-    {label:"مكتب وادي سوف",url:base+"OUED_SOUF.jpg"},
-    {label:"مكتب سكيكدة",url:base+"SKIKDA.jpg"},
-    {label:"مكتب تيميمون",url:base+"TIMIMOUN.jpg"},
-    {label:"الزليج الجزائري",url:"./assets/Gemini_Generated_Image_u5wea4u5wea4u5we.jpeg?v=20261206-3"},
-    {label:"زليج ANRSH",url:"./assets/anrsh-zellige.svg?v=20261206-4"},
-    {label:"خلفية ANRSH الفنية",url:"./assets/anrsh-background.svg?v=20261206-4"}
-  ];
-  const ROTATION_MS=10*60*1000;
-  const overlay="linear-gradient(rgba(244,242,235,.70),rgba(244,242,235,.70)),";
-  let index=-1,timer=null,nextChangeAt=0,busy=false;
-  function preload(url){
-    return new Promise((resolve,reject)=>{
-      const img=new Image();
-      img.onload=()=>resolve(true);
-      img.onerror=()=>reject(new Error("تعذر تحميل الخلفية: "+url));
-      img.src=url;
-    });
-  }
-  async function applyScene(i){
-    const scene=scenes[i];
-    await preload(scene.url);
-    document.body.style.setProperty("background-image",overlay+'url("'+scene.url.replace(/"/g,"%22")+'")',"important");
-    document.body.style.setProperty("background-size","cover","important");
-    document.body.style.setProperty("background-position","center center","important");
-    document.body.style.setProperty("background-attachment","fixed","important");
-    document.body.dataset.sacredBackground=scene.label;
-    index=i;
-    document.documentElement.dataset.anrshBackgroundReady="1";
-  }
-  function schedule(){
-    if(timer)clearTimeout(timer);
-    nextChangeAt=Date.now()+ROTATION_MS;
-    timer=setTimeout(advance,ROTATION_MS);
-  }
-  async function advance(){
-    if(busy)return;
-    busy=true;
-    try{
-      for(let step=1;step<=scenes.length;step++){
-        const candidate=(index+step)%scenes.length;
-        try{await applyScene(candidate);break;}
-        catch(e){console.warn("ANRSH: تعذر تطبيق الخلفية، سيتم تجاوزها",e);}
-      }
-    }finally{busy=false;schedule();}
-  }
-  async function initialize(){
-    for(let i=0;i<scenes.length;i++){
-      try{await applyScene(i);break;}
-      catch(e){console.warn("ANRSH: تعذر تحميل صورة الخلفية",e);}
-    }
-    schedule();
-  }
-  document.addEventListener("visibilitychange",()=>{
-    if(document.visibilityState==="visible"&&nextChangeAt&&Date.now()>=nextChangeAt){
-      if(timer)clearTimeout(timer);
-      advance();
-    }
-  });
-  initialize();
-})();
-</script>
+<!-- ANRSH 2027: fixed owner-approved background is controlled by assets/anrsh-magazine-2027.css. Automatic background rotation intentionally disabled to preserve the approved image. -->
 
 
 <script id="anrsh-charter-script">
