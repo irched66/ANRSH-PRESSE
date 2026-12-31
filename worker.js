@@ -739,10 +739,12 @@ if(url.pathname==="/api/admin/videos/imagekit-diagnostic"&&request.method==="POS
       if (url.pathname === "/api/videos" && request.method === "GET") {
         await ensureVideoTable(env.DB);
         const requested=(url.searchParams.get("lang")||"ar").toLowerCase(),language=["ar","fr","en"].includes(requested)?requested:"ar";
-        const rows=await env.DB.prepare("SELECT id,object_key,content_type,title_ar,title_fr,title_en,description_ar,description_fr,description_en,created_at FROM uploaded_videos WHERE status='published' AND removed_at IS NULL ORDER BY created_at DESC LIMIT 100").all();
+        // Keep the original archive records intact. A previous soft-removal marker
+        // must not hide a file that still exists in its configured storage provider.
+        const rows=await env.DB.prepare("SELECT id,object_key,content_type,title_ar,title_fr,title_en,description_ar,description_fr,description_en,created_at,removed_at FROM uploaded_videos WHERE status='published' ORDER BY created_at DESC LIMIT 100").all();
         const supabaseBase=(env.SUPABASE_URL||"").replace(/\/$/,"");
         const imagekitBase=(env.IMAGEKIT_URL_ENDPOINT||"https://ik.imagekit.io/anrshmagazine2026").replace(/\/$/,"");
-        const videos=(rows.results||[]).map(v=>{
+        const candidates=(rows.results||[]).map(v=>{
           let video_url="";
           const key=String(v.object_key||"").trim();
           if(key.startsWith("imagekit:")){
@@ -757,12 +759,35 @@ if(url.pathname==="/api/admin/videos/imagekit-diagnostic"&&request.method==="POS
           }else if(supabaseBase){
             video_url=supabaseBase+"/storage/v1/object/public/anrsh-presse-videos/"+key.split("/").map(encodeURIComponent).join("/");
           }
+          // ImageKit originals must bypass transformation quota, including legacy external keys.
+          try{
+            const parsed=new URL(video_url);
+            if(parsed.hostname==="ik.imagekit.io"&&parsed.pathname.includes("/anrsh-tv/")&&!parsed.pathname.includes("/tr:")){
+              parsed.pathname=parsed.pathname.replace(/^(\/[^/]+)(\/anrsh-tv\/)/,"$1/tr:orig-true$2");
+              video_url=parsed.toString();
+            }
+          }catch(_){video_url="";}
           return {...v,video_url,title:v["title_"+language]||v.title_ar,description:v["description_"+language]||v.description_ar||""};
-        }).filter(v=>{
-          const videoUrl=String(v.video_url||"");
-          return !!videoUrl;
-        });
-        return response({videos,language},200,origin);
+        }).filter(v=>!!String(v.video_url||""));
+        // Verify each original object with a one-byte request. This restores only
+        // files that are actually reachable; no D1 row, status, or storage object is changed.
+        const checked=await Promise.all(candidates.map(async v=>{
+          try{
+            const probe=await fetch(v.video_url,{headers:{Range:"bytes=0-0"},redirect:"follow",signal:AbortSignal.timeout(9000)});
+            const type=(probe.headers.get("content-type")||"").split(";")[0].toLowerCase();
+            const valid=(probe.status===206||probe.status===200)&&(type.startsWith("video/")||type==="application/octet-stream");
+            await probe.body?.cancel();
+            return valid?{...v,archive_recovered:!!v.removed_at}:null;
+          }catch(_){return null;}
+        }));
+        const videos=checked.filter(Boolean);
+        return response({videos,language,archive_recovery:{
+          records_checked:candidates.length,
+          playable_records:videos.length,
+          recovered_from_archive:videos.filter(v=>v.archive_recovered).length,
+          unavailable_records:candidates.length-videos.length,
+          database_unchanged:true
+        }},200,origin);
       }
 
       if(url.pathname==="/api/ads"&&request.method==="GET"){
