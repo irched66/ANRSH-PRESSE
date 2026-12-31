@@ -39,8 +39,8 @@ async function networkFirst(request, cacheKey=request) {
       cache.put(cacheKey,response.clone()).catch(()=>{});
       return response;
     }
-    // If the API/CDN responds with a server error, retain the last good public copy.
-    if(response && response.status>=500) {
+    // If the API/CDN responds unsuccessfully, retain the last good public copy.
+    if(response && !response.ok) {
       const cached=await findCachedAcrossReleases(cache,cacheKey);
       if(cached)return cached;
     }
