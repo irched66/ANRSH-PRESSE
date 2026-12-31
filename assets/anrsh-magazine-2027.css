@@ -229,3 +229,15 @@ button:hover,.btn:hover,.toolbtn:hover{filter:brightness(1.035)}
 @media(prefers-reduced-motion:reduce){
  .article-card-image img,#photo-gallery .magazine-gallery-card img{transition:none!important}
 }
+
+
+/* 2027 background uploaded by the magazine owner — preserve all live content above it. */
+body{
+ background-image:
+  linear-gradient(rgba(7,23,37,.24),rgba(7,23,37,.24)),
+  url("../567ba75c-b21f-4100-923f-54468957dd8c.webp")!important;
+ background-size:cover!important;
+ background-position:center top!important;
+ background-attachment:fixed!important;
+}
+@media(max-width:760px){body{background-attachment:scroll!important}}
