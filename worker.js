@@ -19,7 +19,10 @@ function allowedOrigin(request, env) {
   const origin = request.headers.get("Origin");
   if (!origin) return "";
   const allowed = [...new Set(["https://anrsh-presse.pages.dev", "https://anrsh-magazine.pages.dev", "https://irched66.github.io", ...(env.ALLOWED_ORIGIN || "").split(",").map(x => x.trim()).filter(Boolean)])];
-  return allowed.includes(origin) ? origin : null;
+  // Allow only genuine Cloudflare Pages preview hostnames for this exact project.
+  // This keeps preview deployments functional without opening CORS to arbitrary origins.
+  const isProjectPreview = /^https:\/\/[a-z0-9-]+\.anrsh-presse\.pages\.dev$/i.test(origin);
+  return allowed.includes(origin) || isProjectPreview ? origin : null;
 }
 
 async function sha256(value) {
