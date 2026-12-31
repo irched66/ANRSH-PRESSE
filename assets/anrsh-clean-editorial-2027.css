@@ -74,3 +74,19 @@ body.night .head h2,body.night .article-title-button{color:#e8d5a6!important}
   html body .covertext{padding:22px!important}
   html body .cover h2{font-size:clamp(30px,8vw,44px)!important}
 }
+
+/* Mobile viewport safety: keep the magazine canvas full-width on phones. */
+html,body{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  margin:0!important;overflow-x:hidden!important;
+}
+body{min-height:100vh!important}
+body>*{max-width:100%}
+img,video,iframe{max-width:100%}
+@media(max-width:760px){
+  .top,.mast,.breaking,.nav,.utilitybar,.wrap,footer{
+    width:100%!important;max-width:100%!important;
+  }
+  .wrap{padding-left:12px!important;padding-right:12px!important}
+  .navin{width:100%!important;max-width:100%!important}
+}
