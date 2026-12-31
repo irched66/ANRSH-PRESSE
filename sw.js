@@ -41,19 +41,37 @@ async function networkFirst(request, cacheKey=request) {
     }
     // If the API/CDN responds with a server error, retain the last good public copy.
     if(response && response.status>=500) {
-      const cached=await cache.match(cacheKey);
+      const cached=await findCachedAcrossReleases(cache,cacheKey);
       if(cached)return cached;
     }
     return response;
   } catch (_) {
-    const cached=await cache.match(cacheKey);
+    const cached=await findCachedAcrossReleases(cache,cacheKey);
     if(cached)return cached;
     throw _;
   }
 }
 
+async function findCachedAcrossReleases(cache, cacheKey) {
+  const current = await cache.match(cacheKey);
+  if (current) return current;
+  // Earlier releases deliberately remain available as a recovery copy.
+  const names = (await caches.keys())
+    .filter(name => name.startsWith("anrsh-presse-") && name !== CACHE_NAME)
+    .reverse();
+  for (const name of names) {
+    const previous = await caches.open(name);
+    const hit = await previous.match(cacheKey);
+    if (hit) {
+      cache.put(cacheKey, hit.clone()).catch(() => {});
+      return hit;
+    }
+  }
+  return null;
+}
+
 async function cacheFirst(request) {
-  // Prefer the current network version; fall back only to this release cache.
+  // Prefer the current network version; fall back to any retained release cache.
   return networkFirst(request);
 }
 
