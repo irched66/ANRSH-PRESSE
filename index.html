@@ -1178,7 +1178,7 @@ async function loadFullMagazinePhotoGallery(){
  if(fullGalleryLanguage===language||fullGalleryLoading)return;
  fullGalleryLoading=true;
  try{
-  const response=await fetch(ANRSH_API+"/api/articles?lang="+encodeURIComponent(language)+"&gallery=1",{headers:apiHeaders,cache:"no-store"});
+  const response=await fetch(ANRSH_API+"/api/articles?lang="+encodeURIComponent(language)+"&gallery=1",{headers:apiHeaders,cache:"no-store",signal:AbortSignal.timeout(12000)});
   if(!response.ok)throw new Error("gallery "+response.status);
   const data=await response.json();
   renderMagazinePhotoGallery(Array.isArray(data.articles)?data.articles:[],language);
@@ -1314,7 +1314,7 @@ function anrshOpenWeeklyIssue(items,title,language,printNow){
 }
 async function loadLiveArticles(){
  const target=document.getElementById("liveArticles");const language=document.documentElement.lang||"ar";
- try{const res=await fetch(ANRSH_API+"/api/articles?lang="+encodeURIComponent(language),{headers:apiHeaders,cache:"no-store"});if(!res.ok)throw new Error("articles "+res.status);
+ try{const res=await fetch(ANRSH_API+"/api/articles?lang="+encodeURIComponent(language),{headers:apiHeaders,cache:"no-store",signal:AbortSignal.timeout(12000)});if(!res.ok)throw new Error("articles "+res.status);
  const data=await res.json(),rows=Array.isArray(data.articles)?data.articles:[];anrshBuildWeeklyArchive(rows,language);if(!target){console.warn("ANRSH weekly archive loaded; live article container is unavailable.");return;}renderMagazinePhotoGallery(rows,language);const coverPool=rows.flatMap(a=>{const list=normalizeGalleryImages(a.images);if(!list.length&&(a.image_url||a.image))list.push({url:a.image_url||a.image,alt:a.title_ar||a.title||"صورة من المجلة"});return list.map(x=>({url:x.url,alt:x.alt||a.title_ar||a.title||"صورة من المجلة"}));});setCoverPhotos(coverPool);target.replaceChildren();
  const categorySelect=document.getElementById("nationalMediaCategory");if(categorySelect){const previous=categorySelect.value;categorySelect.replaceChildren();const all=document.createElement("option");all.value="all";all.textContent=language==="fr"?"Toutes les catégories":language==="en"?"All categories":"كل التصنيفات";categorySelect.append(all);const categories=[...new Set(["association_news","social_services","health","retirement_rights","solidarity","culture_memory","sonatrach_activities","events","condolences","congratulations","announcements",...rows.map(a=>String(a.category||a.section||"other").trim()).filter(Boolean)])];categories.forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=categoryLabel(value,language);categorySelect.append(option);});if(categories.includes(previous))categorySelect.value=previous;}
  rows.forEach(a=>{const title=apiText(a,["title_"+language,"title","title_ar","headline"])||(language==="fr"?"Article du magazine":language==="en"?"Magazine article":"خبر من المجلة");const body=apiText(a,["body_"+language,"content_"+language,"content","body","excerpt","summary"]);const categoryRaw=String(a.category||a.section||"other");const category=categoryLabel(categoryRaw,language);const date=safeDate(a.published_at||a.created_at||a.date);const images=normalizeGalleryImages(a.images);const primaryImage=images[0]?.url||a.image_url||a.image||"";if(!images.length&&primaryImage)images.push({url:primaryImage,alt:title});const source=String(a.source_name||a.source||a.office_name||a.regional_office||"").trim();const wilaya=String(a.wilaya_name||a.wilaya||a.wilaya_name_ar||a.office_name||a.regional_office||"").trim();const card=document.createElement("article");card.className="card article-card";card.dataset.publishedAt=String(a.published_at||a.created_at||a.date||"");card.dataset.articleId=String(a.id||"");card.dataset.category=categoryRaw;card.dataset.search=[title,body,source,wilaya,category].join(" ").toLocaleLowerCase();
@@ -1356,7 +1356,7 @@ async function loadANRSHVideos(){
  let published=[],apiAvailable=false;
  const apiStatus=document.getElementById("anrshVideoApiStatus");
  try{
-  const res=await fetch(ANRSH_API+"/api/videos?lang="+encodeURIComponent(language),{headers:apiHeaders,cache:"no-store"});
+  const res=await fetch(ANRSH_API+"/api/videos?lang="+encodeURIComponent(language),{headers:apiHeaders,cache:"no-store",signal:AbortSignal.timeout(12000)});
   if(res.ok){const data=await res.json();published=Array.isArray(data.videos)?data.videos:[];apiAvailable=true;}
   else console.warn("ANRSH TV API returned HTTP",res.status,"; repository videos remain visible.");
  }catch(e){console.warn("ANRSH TV API unavailable; repository videos remain visible.",e);}
@@ -1426,10 +1426,10 @@ async function registerAndLoadStats(){
       const visitResponse=await fetch(ANRSH_API+"/api/visit",{method:"POST",headers:apiHeaders,body:JSON.stringify({visitorId})});
       if(visitResponse.ok)sessionStorage.setItem("anrsh_presse_api_visit","1");
     }
-    const res=await fetch(ANRSH_API+"/api/stats",{headers:apiHeaders});if(!res.ok)return;const s=await res.json();
+    const res=await fetch(ANRSH_API+"/api/stats",{headers:apiHeaders,cache:"no-store",signal:AbortSignal.timeout(12000)});if(!res.ok)throw new Error("stats "+res.status);const s=await res.json();
     const el=document.getElementById("localVisits");if(el)el.textContent=Number(s.total||0).toLocaleString(localeMap[document.documentElement.lang]||"ar-DZ");const todayEl=document.getElementById("todayVisits");if(todayEl)todayEl.textContent=Number(s.today||0).toLocaleString(localeMap[document.documentElement.lang]||"ar-DZ");const installsEl=document.getElementById("installCount");if(installsEl)installsEl.textContent=Number(s.installs||0).toLocaleString(localeMap[document.documentElement.lang]||"ar-DZ");
     const note=el?.parentElement?.querySelector("small:last-child");if(note)note.textContent="عدد الزوار المميزين من جميع الأجهزة منذ بدء الإحصاء";
-  }catch(e){}
+  }catch(e){console.warn("ANRSH visitor statistics could not be loaded.",e);const note=document.getElementById("localVisits")?.parentElement?.querySelector("small:last-child");if(note)note.textContent="تعذر الاتصال بعدّادات الزيارات حالياً؛ ستتم إعادة المحاولة عند تحديث الصفحة."}
 }
 async function loadApprovedComments(){
   const box=document.getElementById("approvedComments");if(!box)return;
