@@ -749,7 +749,7 @@ if(url.pathname==="/api/admin/videos/imagekit-diagnostic"&&request.method==="POS
             const stored=key.slice(9),separator=stored.indexOf("|");
             const filePath=separator>=0?stored.slice(separator+1):stored;
             if(/^https?:\/\//i.test(filePath)) video_url=filePath;
-            else if(filePath) video_url=imagekitBase+encodeURI(filePath.startsWith("/")?filePath:"/"+filePath);
+            else if(filePath) video_url=imagekitBase+"/tr:orig-true"+encodeURI(filePath.startsWith("/")?filePath:"/"+filePath);
           }else if(key.startsWith("external:")){
             video_url=key.slice(9);
           }else if(/^https?:\/\//i.test(key)){
