@@ -1327,7 +1327,7 @@ async function loadLiveArticles(){
   const box=document.getElementById(id);if(box&&!box.children.length){const note=document.createElement("p");note.className="hint";note.textContent=emptyText;box.append(note);}
  }
  const search=document.getElementById("nationalMediaSearch"),categoryControl=document.getElementById("nationalMediaCategory");if(search&&!search.dataset.bound){search.addEventListener("input",applyNationalMediaFilters);search.dataset.bound="1";}if(categoryControl&&!categoryControl.dataset.bound){categoryControl.addEventListener("change",applyNationalMediaFilters);categoryControl.dataset.bound="1";}applyNationalMediaFilters();
- }catch(e){target.textContent="تعذر تحميل الأخبار من الخادم حالياً.";const count=document.getElementById("nationalMediaCount");if(count)count.textContent="تعذر تحميل الأخبار حالياً.";}
+ }catch(e){if(target)target.textContent="تعذر تحميل الأخبار من الخادم حالياً.";const count=document.getElementById("nationalMediaCount");if(count)count.textContent="تعذر تحميل الأخبار حالياً.";}
 }
 
 
