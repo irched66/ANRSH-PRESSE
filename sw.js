@@ -1,6 +1,6 @@
 /* ANRSH PRESSE — resilient offline shell and public-content cache.
    Never caches editor/admin endpoints, private messages, or POST requests. */
-const CACHE_NAME = "anrsh-presse-v55";
+const CACHE_NAME = "anrsh-presse-v56";
 const SHELL = [
   "./",
   "./index.html",
@@ -9,7 +9,8 @@ const SHELL = [
   "./567ba75c-b21f-4100-923f-54468957dd8c.webp",
   "./assets/anrsh-logo.svg",
   "./assets/anrsh-magazine-2027.css?v=20261231-1",
-  "./assets/anrsh-intro.js?v=20261230-2"
+  "./assets/anrsh-intro.js?v=20261230-2",
+  "./assets/anrsh-live-clock-2027.js?v=20261231-1"
 ];
 const API_ORIGIN = "https://anrsh-presse-api.irched2521.workers.dev";
 const PUBLIC_API = new Set(["/api/articles", "/api/breaking-news", "/api/videos", "/api/ads"]);

@@ -241,3 +241,30 @@ body{
  background-attachment:fixed!important;
 }
 @media(max-width:760px){body{background-attachment:scroll!important}}
+
+
+/* Live digital clock — red digits, blinking separators, Algeria local date. */
+.anrsh-live-clock{
+  width:min(94%,900px);margin:14px auto 0;padding:12px 18px 10px;
+  text-align:center;direction:rtl;position:relative;z-index:2;
+  border:1px solid rgba(216,182,107,.62);border-radius:16px;
+  background:linear-gradient(135deg,rgba(7,29,48,.92),rgba(18,59,80,.88));
+  box-shadow:0 10px 28px rgba(0,0,0,.18),inset 0 0 0 1px rgba(255,255,255,.05);
+}
+.anrsh-clock-time{
+  direction:ltr;display:flex;justify-content:center;align-items:center;gap:.12em;
+  color:#e32636;font-family:Arial,Tahoma,sans-serif;font-size:clamp(42px,8vw,76px);
+  font-weight:900;line-height:1.08;letter-spacing:.045em;
+  font-variant-numeric:tabular-nums;text-shadow:0 0 16px rgba(227,38,54,.25);
+}
+.anrsh-clock-colon{animation:anrsh-clock-blink 1s steps(2,start) infinite}
+.anrsh-clock-date{
+  margin-top:5px;color:#ff5b63;font-size:clamp(17px,3vw,25px);
+  font-weight:900;line-height:1.5;text-shadow:0 1px 8px rgba(0,0,0,.35)
+}
+@keyframes anrsh-clock-blink{to{visibility:hidden}}
+@media(max-width:650px){
+ .anrsh-live-clock{width:calc(100% - 20px);margin-top:10px;padding:10px 8px;border-radius:13px}
+ .anrsh-clock-time{font-size:clamp(38px,12vw,58px);gap:.06em}
+}
+@media(prefers-reduced-motion:reduce){.anrsh-clock-colon{animation:none}}
