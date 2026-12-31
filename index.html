@@ -16,7 +16,7 @@
 <title>ANRSH PRESSE | المجلة الإلكترونية</title>
 <style>
 :root{--g:#17324d;--g2:#f28c28;--gold:#f2a34a;--red:#b51f2b;--paper:#f4f2eb;--ink:#172b3a;--muted:#647383;--white:#fff}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background-color:var(--paper);background-image:linear-gradient(rgba(244,242,235,.48),rgba(244,242,235,.48)),url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Masjidul-Haram.jpg");background-size:cover;background-position:center;background-attachment:fixed;color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.75}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background-color:#e8eef5;background-image:linear-gradient(145deg,#e8eef5 0%,#d8e4ef 52%,#edf2f7 100%);background-size:cover;background-position:center;color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.75}
 a{color:inherit;text-decoration:none}.top{position:relative;z-index:40;min-height:48px;background:#0a241e;color:#fff;padding:8px 5%;display:flex!important;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}.langs{display:flex!important;align-items:center;gap:6px;direction:ltr;visibility:visible!important;opacity:1!important}.langs button{display:inline-flex!important;align-items:center;justify-content:center;min-width:42px;min-height:32px;border:1px solid #ffffff88;color:#fff;background:#173f34;border-radius:20px;padding:4px 12px;font-weight:700;font-size:13px;cursor:pointer}.langs button.active{background:var(--gold);color:#17251f}.top b{color:var(--gold)}.langs button{border:1px solid #ffffff55;color:white;background:transparent;border-radius:20px;padding:4px 10px;margin-inline-start:4px}.langs button.active{background:var(--gold);color:#17251f}
 .mast{background:linear-gradient(rgba(12,35,57,.12),rgba(12,35,57,.18)),url("./assets/anrsh-zellige.svg?v=20261206-2") center/cover no-repeat!important;background-color:#17324d!important;color:#fff;padding:26px 5% 30px;border-bottom:5px solid #f2a34a!important}.mastin{max-width:1160px;margin:auto;display:flex;align-items:center;gap:22px}.mast-langs{flex:none;gap:6px}.mast-langs button{min-width:42px;min-height:34px;border:1px solid #ffffff99;color:#fff;background:#173f34;border-radius:20px;padding:4px 11px;font-weight:700;font-size:13px}.mast-langs button.active{background:var(--gold);color:#17251f}@media(max-width:650px){.mastin{gap:10px;flex-wrap:wrap}.mast-langs{order:0}.mastin .seal{width:68px;height:68px}}.seal{width:84px;height:84px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-weight:bold;font-size:20px;flex:none;box-shadow:inset 0 0 0 5px #ffffff12}.mast h1{font-size:clamp(30px,5vw,52px);line-height:1.15;margin:0}.mast p{margin:8px 0 0;color:#e4eadf}.mast small{letter-spacing:3px;color:var(--gold);font-weight:bold}
 .breaking{background:#c8102e!important;color:#fff!important;display:flex;align-items:center;gap:15px;padding:8px 5%;overflow:hidden}.breaking strong{background:transparent!important;color:#fff!important;border:1px solid #ffffffaa;padding:2px 12px;border-radius:3px;flex:none}.ticker{white-space:nowrap;overflow:hidden;flex:1;min-width:0;color:#fff!important;direction:ltr!important;position:relative}.ticker span{display:inline-block!important;width:max-content!important;min-width:0!important;color:#fff!important;white-space:nowrap!important;direction:inherit;unicode-bidi:plaintext;animation:anrsh-ticker-loop 96s linear infinite!important;animation-play-state:running!important;will-change:transform;transform:translate3d(0,0,0)}.ticker:hover span{animation-play-state:paused!important}@keyframes anrsh-ticker-loop{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}@media(prefers-reduced-motion:reduce){.ticker span{animation-duration:180s!important}}
@@ -448,12 +448,9 @@ body{color:var(--ink)}
 }
 </style>
 
-<link rel="stylesheet" href="./assets/anrsh-world-class-2027.css?v=20261215-1">
-<link rel="stylesheet" href="./assets/anrsh-editorial-refresh-2027.css?v=20261230-1">
 
 
-<link rel="stylesheet" href="./assets/anrsh-magazine-2027.css?v=20261231-4">
-<script src="./assets/anrsh-live-clock-2027.js?v=20261231-3" defer></script>
+
 
 </head>
 <body>
@@ -1902,8 +1899,6 @@ setInterval(updateClock, 1000);
 </script>
 
 
-<!-- ANRSH 2027: fixed owner-approved background is controlled by assets/anrsh-magazine-2027.css. Automatic background rotation intentionally disabled to preserve the approved image. -->
-
 
 <script id="anrsh-charter-script">
 (()=>{const modal=document.getElementById("anrsh-charter-modal"),open=document.getElementById("anrsh-charter-open"),close=document.getElementById("anrsh-charter-close");if(!modal||!open||!close)return;const hide=()=>{modal.classList.remove("is-open");document.body.style.overflow="";};open.addEventListener("click",()=>{modal.classList.add("is-open");document.body.style.overflow="hidden";close.focus();});close.addEventListener("click",hide);modal.addEventListener("click",e=>{if(e.target===modal)hide();});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("is-open"))hide();});})();
@@ -2471,7 +2466,5 @@ html body .breaking .ticker:hover span{animation-play-state:paused!important}
 
 <script src="./assets/anrsh-tv-video-mode.js?v=20261215-1" defer></script>
 
-<link rel="stylesheet" href="./assets/anrsh-magazine-2027.css?v=20261231-4">
-<script src="./assets/anrsh-live-clock-2027.js?v=20261231-3" defer></script>
 </body>
 </html>
