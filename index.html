@@ -1327,7 +1327,7 @@ async function loadLiveArticles(){
   const box=document.getElementById(id);if(box&&!box.children.length){const note=document.createElement("p");note.className="hint";note.textContent=emptyText;box.append(note);}
  }
  const search=document.getElementById("nationalMediaSearch"),categoryControl=document.getElementById("nationalMediaCategory");if(search&&!search.dataset.bound){search.addEventListener("input",applyNationalMediaFilters);search.dataset.bound="1";}if(categoryControl&&!categoryControl.dataset.bound){categoryControl.addEventListener("change",applyNationalMediaFilters);categoryControl.dataset.bound="1";}applyNationalMediaFilters();
- }catch(e){if(target)target.textContent="تعذر تحميل الأخبار من الخادم حالياً.";const count=document.getElementById("nationalMediaCount");if(count)count.textContent="تعذر تحميل الأخبار حالياً.";}
+ }catch(e){if(target&&!target.children.length)target.textContent="تعذر الاتصال بالخادم مؤقتاً؛ لم تُحذف المقالات المحفوظة. أعد تحديث الصفحة بعد عودة الاتصال.";else console.warn("ANRSH articles API unavailable; preserving existing article content.",e);const count=document.getElementById("nationalMediaCount");if(count)count.textContent="تعذر تحميل الأخبار حالياً.";}
 }
 
 
@@ -1423,8 +1423,8 @@ async function registerAndLoadStats(){
     let visitorId=localStorage.getItem("anrsh_presse_visitor_id");
     if(!visitorId){visitorId="anrsh_"+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));localStorage.setItem("anrsh_presse_visitor_id",visitorId);}
     if(!sessionStorage.getItem("anrsh_presse_api_visit")){
-      await fetch(ANRSH_API+"/api/visit",{method:"POST",headers:apiHeaders,body:JSON.stringify({visitorId})});
-      sessionStorage.setItem("anrsh_presse_api_visit","1");
+      const visitResponse=await fetch(ANRSH_API+"/api/visit",{method:"POST",headers:apiHeaders,body:JSON.stringify({visitorId})});
+      if(visitResponse.ok)sessionStorage.setItem("anrsh_presse_api_visit","1");
     }
     const res=await fetch(ANRSH_API+"/api/stats",{headers:apiHeaders});if(!res.ok)return;const s=await res.json();
     const el=document.getElementById("localVisits");if(el)el.textContent=Number(s.total||0).toLocaleString(localeMap[document.documentElement.lang]||"ar-DZ");const todayEl=document.getElementById("todayVisits");if(todayEl)todayEl.textContent=Number(s.today||0).toLocaleString(localeMap[document.documentElement.lang]||"ar-DZ");
