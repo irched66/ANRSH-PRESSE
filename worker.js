@@ -56,6 +56,22 @@ async function tableColumns(db, table) {
   return new Set((rows.results || []).map(row => row.name));
 }
 
+async function ensureArticleImagesTable(db) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS article_images (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    article_id INTEGER NOT NULL REFERENCES articles(id) ON DELETE CASCADE,
+    image_url TEXT NOT NULL,
+    alt_text TEXT,
+    sort_order INTEGER NOT NULL DEFAULT 0
+  )`).run();
+  const columns = await tableColumns(db, "article_images");
+  // Add missing legacy columns without dropping or rewriting existing media rows.
+  if (!columns.has("article_id")) await db.prepare("ALTER TABLE article_images ADD COLUMN article_id INTEGER").run();
+  if (!columns.has("image_url")) await db.prepare("ALTER TABLE article_images ADD COLUMN image_url TEXT").run();
+  if (!columns.has("alt_text")) await db.prepare("ALTER TABLE article_images ADD COLUMN alt_text TEXT").run();
+  if (!columns.has("sort_order")) await db.prepare("ALTER TABLE article_images ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0").run();
+}
+
 async function ensureArticleViewsTable(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS article_views (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -772,6 +788,7 @@ if(url.pathname==="/api/admin/videos/imagekit-diagnostic"&&request.method==="POS
         return response({breaking_news:rows.results||[]},200,origin);
       }
       if(url.pathname==="/api/admin/articles"&&request.method==="POST"){
+        await ensureArticleImagesTable(env.DB);
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         const p=await jsonBody(request),title=clean(p?.title_ar,240),body=clean(p?.body_ar,20000);
         if(!title||!body)return response({error:"العنوان والنص العربي مطلوبان."},400,origin);
