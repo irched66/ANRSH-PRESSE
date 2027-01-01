@@ -1526,7 +1526,7 @@ async function editorApi(path,options={}){
  if(editorToken())headers.Authorization="Bearer "+editorToken();
  const response=await fetch(ANRSH_API+path,{...options,headers});
  const data=await response.json().catch(()=>({error:"استجابة غير صالحة من الخادم"}));
- if(!response.ok)throw new Error(data.error||"تعذر تنفيذ العملية");
+  if(!response.ok)throw new Error((data.error||"تعذر تنفيذ العملية")+" ["+String(options.method||"GET").toUpperCase()+" "+path+"]");
  return data;
 }
 function editorialMessage(message){const el=document.getElementById("editorStatus");if(el)el.textContent=message||"";}
