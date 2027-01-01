@@ -287,6 +287,8 @@ export default {
             breaking_news: breaking?.n || 0,
             editors: editors?.n || 0
           },
+          // Deployment fingerprint: lets us confirm the exact Worker revision serving production.
+          version: env.BUILD_SHA || "unversioned",
           time: new Date().toISOString()
         }, 200, origin);
       }
