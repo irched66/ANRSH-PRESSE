@@ -1122,7 +1122,7 @@ function ensureCommunityNoticeSections(){
  }
 }
 let coverPhotos=[];let coverPhotoIndex=0;let coverPhotoTimer=null;
-function setCoverPhotos(photos){coverPhotos=normalizeGalleryImages(photos);const slide=document.getElementById("coverSlide"),logo=document.getElementById("coverLogo");if(!slide||!logo||!coverPhotos.length)return;function show(){const item=coverPhotos[coverPhotoIndex%coverPhotos.length];slide.src=item.url;slide.alt=item.alt||"صورة من أنشطة الجمعية";slide.style.display="block";logo.style.display="none";coverPhotoIndex=(coverPhotoIndex+1)%coverPhotos.length;}show();if(coverPhotoTimer)clearInterval(coverPhotoTimer);if(coverPhotos.length>1)coverPhotoTimer=setInterval(show,5000);}
+function setCoverPhotos(photos){coverPhotos=normalizeGalleryImages(photos);const slide=document.getElementById("coverSlide"),logo=document.getElementById("coverLogo");if(!slide||!logo||!coverPhotos.length)return;const fallbackSrc=slide.dataset.originalCoverSrc||slide.getAttribute("src")||"";if(!slide.dataset.originalCoverSrc)slide.dataset.originalCoverSrc=fallbackSrc;slide.onerror=()=>{slide.onerror=null;if(fallbackSrc&&slide.src!==fallbackSrc){slide.src=fallbackSrc;slide.alt="غلاف المجلة";slide.style.display="block";logo.style.display="none";}else{slide.style.display="none";logo.style.display="block";}};function show(){const item=coverPhotos[coverPhotoIndex%coverPhotos.length];slide.src=item.url;slide.alt=item.alt||"صورة من أنشطة الجمعية";slide.style.display="block";logo.style.display="none";coverPhotoIndex=(coverPhotoIndex+1)%coverPhotos.length;}show();if(coverPhotoTimer)clearInterval(coverPhotoTimer);if(coverPhotos.length>1)coverPhotoTimer=setInterval(show,5000);}
 function ensureArticlePage(){let page=document.getElementById("articleReadingPage");if(page)return page;page=document.createElement("div");page.id="articleReadingPage";page.className="article-reading-page";page.setAttribute("aria-hidden","true");page.innerHTML='<div class="article-reading-shell"><button type="button" class="article-back" id="articleBack">➜ <span data-ar="العودة إلى الأخبار" data-fr="Retour aux actualités" data-en="Back to news">العودة إلى الأخبار</span></button><img class="article-hero-image" id="articleHeroImage" alt=""><div class="article-reading-content"><span class="label" id="articleHeroCategory"></span><h1 id="articleHeroTitle"></h1><small id="articleHeroDate"></small><div id="articleHeroBody" class="article-reading-body"></div><button type="button" class="article-gallery-open" id="articleGalleryOpen" hidden>＋ <span data-ar="عرض الصور" data-fr="Voir les photos" data-en="View photos">عرض الصور</span></button></div></div>';document.body.append(page);document.getElementById("articleBack").addEventListener("click",closeArticlePage);return page;}
 let currentArticleGallery=[];
 function openArticlePage(article){const page=ensureArticlePage();document.getElementById("articleHeroTitle").textContent=article.title||"";document.getElementById("articleHeroCategory").textContent=article.category||"ANRSH PRESSE";document.getElementById("articleHeroDate").textContent=article.date||"";const hero=document.getElementById("articleHeroImage");hero.src=article.primaryImage||"";hero.alt=article.title||"";hero.hidden=!article.primaryImage;const body=document.getElementById("articleHeroBody");body.replaceChildren();(article.body||"").split(/\n{2,}/).map(x=>x.trim()).filter(Boolean).forEach(value=>{const p=document.createElement("p");p.textContent=value;body.append(p);});currentArticleGallery=normalizeGalleryImages(article.images);if(!currentArticleGallery.length&&article.primaryImage)currentArticleGallery=normalizeGalleryImages([article.primaryImage]);const gallery=document.getElementById("articleGalleryOpen");gallery.hidden=!currentArticleGallery.length;gallery.onclick=()=>showGallery(currentArticleGallery,article.title);page.classList.add("show");page.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";page.scrollTop=0;}
@@ -1326,7 +1326,7 @@ async function loadLiveArticles(){
   const box=document.getElementById(id);if(box&&!box.children.length){const note=document.createElement("p");note.className="hint";note.textContent=emptyText;box.append(note);}
  }
  const search=document.getElementById("nationalMediaSearch"),categoryControl=document.getElementById("nationalMediaCategory");if(search&&!search.dataset.bound){search.addEventListener("input",applyNationalMediaFilters);search.dataset.bound="1";}if(categoryControl&&!categoryControl.dataset.bound){categoryControl.addEventListener("change",applyNationalMediaFilters);categoryControl.dataset.bound="1";}applyNationalMediaFilters();
- }catch(e){if(target&&!target.children.length)target.textContent="تعذر الاتصال بالخادم مؤقتاً؛ لم تُحذف المقالات المحفوظة. أعد تحديث الصفحة بعد عودة الاتصال.";else console.warn("ANRSH articles API unavailable; preserving existing article content.",e);const count=document.getElementById("nationalMediaCount");if(count)count.textContent="تعذر تحميل الأخبار حالياً.";}
+ }catch(e){renderMagazinePhotoGallery([],language);if(target&&!target.children.length)target.textContent="تعذر الاتصال بالخادم مؤقتاً؛ لم تُحذف المقالات المحفوظة. أعد تحديث الصفحة بعد عودة الاتصال.";else console.warn("ANRSH articles API unavailable; preserving existing article content.",e);const count=document.getElementById("nationalMediaCount");if(count)count.textContent="تعذر تحميل الأخبار حالياً.";}
 }
 
 
@@ -1340,7 +1340,7 @@ async function loadANRSHVideos(){
  const localVideos=[
   {video_url:"./847952785_1792243281471619.mp4",title:"ANRSH TV — تغطية وأنشطة الجمعية",description:"فيديو محفوظ ضمن ملفات المجلة."},
   {video_url:"./assets/847537731_1796730807372817.mp4",title:"ANRSH TV — من أرشيف المجلة",description:"فيديو محفوظ ضمن مكتبة وسائط المجلة."},
-  {video_url:"https://ik.imagekit.io/anrshmagazine2026/sample-video.mp4",title:"ANRSH TV — الفيديو الأصلي المحفوظ على ImageKit",description:"الفيديو الأصلي من مكتبة المجلة؛ يُعرض مباشرة دون إعادة رفع أو إنشاء نسخة ثانية."}
+  {video_url:"https://ik.imagekit.io/anrshmagazine2026/anrsh-tv/1000014825_JsKup8tS8.mp4",title:"ANRSH TV — الفيديو الأصلي المحفوظ على ImageKit",description:"الفيديو الأصلي من مكتبة المجلة؛ يُعرض مباشرة دون إعادة رفع أو إنشاء نسخة ثانية."}
  ];
  const makeVideoCard=(v)=>{
   const card=document.createElement("article");card.className="card";
@@ -1473,7 +1473,16 @@ function setupCommentForm(){
   }
  });
 })();
-ensureLiveAreas();ensureCommunityNoticeSections();setupCommentForm();loadLiveArticles();loadBreakingNews();loadANRSHVideos();loadMagazineAds();registerAndLoadStats();loadApprovedComments();
+const runStartupTask=(name,task)=>{try{const result=task();if(result&&typeof result.catch==="function")result.catch(error=>console.error("ANRSH startup task failed: "+name,error));}catch(error){console.error("ANRSH startup task failed: "+name,error);}};
+runStartupTask("live areas",ensureLiveAreas);
+runStartupTask("community notice sections",ensureCommunityNoticeSections);
+runStartupTask("comment form",setupCommentForm);
+runStartupTask("live articles and photo gallery",loadLiveArticles);
+runStartupTask("breaking news",loadBreakingNews);
+runStartupTask("video archive",loadANRSHVideos);
+runStartupTask("advertisements",loadMagazineAds);
+runStartupTask("visitor statistics",registerAndLoadStats);
+runStartupTask("approved comments",loadApprovedComments);
 document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{fullGalleryLanguage="";setTimeout(()=>{loadLiveArticles();loadBreakingNews();loadMagazineAds();if(document.getElementById("photo-gallery")?.classList.contains("gallery-visible"))loadFullMagazinePhotoGallery();},0);}));
 
 
