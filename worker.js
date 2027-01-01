@@ -422,9 +422,20 @@ export default {
         await ensureVideoTable(env.DB);
         await ensureArticleViewsTable(env.DB);
         const day=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Algiers",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+        // Match the visits schema used by /api/stats. Older databases may use
+        // visitor_id instead of visitor_hash; never alter or migrate visit data here.
+        const visitColumns=await tableColumns(env.DB,"visits");
+        const visitorColumn=visitColumns.has("visitor_hash")?"visitor_hash":
+          visitColumns.has("visitor_id")?"visitor_id":null;
+        const visitorCountQuery=visitorColumn
+          ? env.DB.prepare("SELECT COUNT(DISTINCT "+visitorColumn+") AS n FROM visits").first()
+          : Promise.resolve({n:0});
+        const visitorTodayQuery=visitorColumn&&visitColumns.has("visit_date")
+          ? env.DB.prepare("SELECT COUNT(*) AS n FROM visits WHERE visit_date=?").bind(day).first()
+          : Promise.resolve({n:0});
         const [visitors,visitorsToday,articles,images,videos,comments,views,top,integrity]=await Promise.all([
-          env.DB.prepare("SELECT COUNT(DISTINCT visitor_hash) AS n FROM visits").first(),
-          env.DB.prepare("SELECT COUNT(*) AS n FROM visits WHERE visit_date=?").bind(day).first(),
+          visitorCountQuery,
+          visitorTodayQuery,
           env.DB.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN status='published' THEN 1 ELSE 0 END) AS published FROM articles").first(),
           env.DB.prepare("SELECT COUNT(*) AS n FROM article_images").first(),
           env.DB.prepare("SELECT COUNT(*) AS n FROM uploaded_videos").first(),
