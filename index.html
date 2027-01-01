@@ -1153,7 +1153,10 @@ function renderMagazinePhotoGallery(rows,language){
    {url:"/Gemini_Generated_Image_msg5kemsg5kemsg5.jpeg",alt:"ANRSH MAGAZINE — archive photo"},
    {url:"/file_00000000bb708243a00e6f92f0bcf5ba.png",alt:"ANRSH MAGAZINE — archive image"},
    {url:"/assets/FB_IMG_1796731508918.jpg",alt:"ANRSH MAGAZINE — association archive"},
-   {url:"/assets/Gemini_Generated_Image_u5wea4u5wea4u5we.jpeg",alt:"ANRSH MAGAZINE — editorial archive"}
+   {url:"/assets/Gemini_Generated_Image_u5wea4u5wea4u5we.jpeg",alt:"ANRSH MAGAZINE — editorial archive"},
+   {url:"/567ba75c-b21f-4100-923f-54468957dd8c.webp",alt:"ANRSH MAGAZINE — محفوظ من أرشيف الصور"},
+   {url:"/Gemini_Generated_Image_f1f68000ee86091e.jpeg",alt:"ANRSH MAGAZINE — صورة من أرشيف المجلة"},
+   {url:"/assets/images%20(18).jpeg",alt:"ANRSH MAGAZINE — صورة أرشيفية"}
   ];
   archivePhotos.forEach((photo,index)=>{
    const card=document.createElement("article");card.className="magazine-gallery-card";
@@ -1313,6 +1316,8 @@ function anrshOpenWeeklyIssue(items,title,language,printNow){
 }
 async function loadLiveArticles(){
  const target=document.getElementById("liveArticles");const language=document.documentElement.lang||"ar";
+ // Render the repository photo archive immediately; refresh it from D1 when the API responds.
+ renderMagazinePhotoGallery([],language);
  try{const res=await fetch(ANRSH_API+"/api/articles?lang="+encodeURIComponent(language),{headers:apiHeaders,cache:"no-store",signal:AbortSignal.timeout(12000)});if(!res.ok)throw new Error("articles "+res.status);
  const data=await res.json(),rows=Array.isArray(data.articles)?data.articles:[];anrshBuildWeeklyArchive(rows,language);if(!target){console.warn("ANRSH weekly archive loaded; live article container is unavailable.");return;}renderMagazinePhotoGallery(rows,language);const coverPool=rows.flatMap(a=>{const list=normalizeGalleryImages(a.images);if(!list.length&&(a.image_url||a.image))list.push({url:a.image_url||a.image,alt:a.title_ar||a.title||"صورة من المجلة"});return list.map(x=>({url:x.url,alt:x.alt||a.title_ar||a.title||"صورة من المجلة"}));});setCoverPhotos(coverPool);target.replaceChildren();
  const categorySelect=document.getElementById("nationalMediaCategory");if(categorySelect){const previous=categorySelect.value;categorySelect.replaceChildren();const all=document.createElement("option");all.value="all";all.textContent=language==="fr"?"Toutes les catégories":language==="en"?"All categories":"كل التصنيفات";categorySelect.append(all);const categories=[...new Set(["association_news","social_services","health","retirement_rights","solidarity","culture_memory","sonatrach_activities","events","condolences","congratulations","announcements",...rows.map(a=>String(a.category||a.section||"other").trim()).filter(Boolean)])];categories.forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=categoryLabel(value,language);categorySelect.append(option);});if(categories.includes(previous))categorySelect.value=previous;}
@@ -1339,6 +1344,7 @@ async function loadANRSHVideos(){
  const language=document.documentElement.lang||"ar";
  const localVideos=[
   {video_url:"./847952785_1792243281471619.mp4",title:"ANRSH TV — تغطية وأنشطة الجمعية",description:"فيديو محفوظ ضمن ملفات المجلة."},
+  {video_url:"./932021949_1798655567742875.mp4",title:"ANRSH TV — من أرشيف المجلة",description:"فيديو إضافي محفوظ ضمن ملفات المجلة."},
   {video_url:"./assets/847537731_1796730807372817.mp4",title:"ANRSH TV — من أرشيف المجلة",description:"فيديو محفوظ ضمن مكتبة وسائط المجلة."},
   {video_url:"https://ik.imagekit.io/anrshmagazine2026/anrsh-tv/1000014825_JsKup8tS8.mp4",title:"ANRSH TV — الفيديو الأصلي المحفوظ على ImageKit",description:"الفيديو الأصلي من مكتبة المجلة؛ يُعرض مباشرة دون إعادة رفع أو إنشاء نسخة ثانية."}
  ];
@@ -1354,6 +1360,10 @@ async function loadANRSHVideos(){
  };
  let published=[],apiAvailable=false;
  const apiStatus=document.getElementById("anrshVideoApiStatus");
+ // Show repository-held videos before waiting for the remote API.
+ target.replaceChildren();featured.replaceChildren();
+ featured.append(makeVideoCard(localVideos[0]));
+ localVideos.slice(1).forEach(v=>target.append(makeVideoCard(v)));
  try{
   const res=await fetch(ANRSH_API+"/api/videos?lang="+encodeURIComponent(language),{headers:apiHeaders,cache:"no-store",signal:AbortSignal.timeout(12000)});
   if(res.ok){const data=await res.json();published=Array.isArray(data.videos)?data.videos:[];apiAvailable=true;}
