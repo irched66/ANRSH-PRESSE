@@ -65,6 +65,20 @@ async function ensureArticleViewsTable(db) {
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_article_views_article_date ON article_views(article_id, viewed_at)").run();
 }
 
+async function ensureAdvertisementsTable(db) {
+  // Additive safety migration: create only when absent; never alter or delete existing ads.
+  await db.prepare("CREATE TABLE IF NOT EXISTS advertisements (" +
+    "id INTEGER PRIMARY KEY AUTOINCREMENT," +
+    "title_ar TEXT NOT NULL,title_fr TEXT,title_en TEXT," +
+    "body_ar TEXT NOT NULL,body_fr TEXT,body_en TEXT," +
+    "image_url TEXT NOT NULL,phone TEXT,link TEXT,starts_at TEXT,ends_at TEXT," +
+    "is_active INTEGER NOT NULL DEFAULT 0,created_by INTEGER," +
+    "created_at TEXT NOT NULL DEFAULT (datetime('now')))"
+  ).run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_advertisements_public " +
+    "ON advertisements(is_active, starts_at, ends_at, created_at DESC)").run();
+}
+
 async function ensureVideoTable(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS uploaded_videos (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -691,12 +705,14 @@ if(url.pathname==="/api/admin/videos/imagekit-diagnostic"&&request.method==="POS
       if(url.pathname==="/api/admin/ads"&&request.method==="GET"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         if(!isChief(editor))return response({error:"إدارة الإعلانات من صلاحية رئيس التحرير فقط."},403,origin);
+        await ensureAdvertisementsTable(env.DB);
         const rows=await env.DB.prepare("SELECT id,title_ar,body_ar,phone,link,starts_at,ends_at,is_active,created_at FROM advertisements ORDER BY created_at DESC LIMIT 100").all();
         return response({ads:rows.results||[]},200,origin);
       }
       if(url.pathname==="/api/admin/ads"&&request.method==="POST"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         if(!isChief(editor))return response({error:"إضافة الإعلانات من صلاحية رئيس التحرير فقط."},403,origin);
+        await ensureAdvertisementsTable(env.DB);
         const p=await jsonBody(request),title=clean(p?.title_ar,240),body=clean(p?.body_ar,2000);
         const phone=null,link=clean(p?.link,1000)||null;
         let images=[];try{const raw=typeof p?.image_url==="string"?JSON.parse(p.image_url):p?.image_url;if(Array.isArray(raw))images=raw.slice(0,4);else if(typeof raw==="string")images=[raw];}catch(_){images=typeof p?.image_url==="string"?[p.image_url]:[];}
@@ -711,6 +727,7 @@ if(url.pathname==="/api/admin/videos/imagekit-diagnostic"&&request.method==="POS
       if(/^\/api\/admin\/ads\/\d+\/active$/.test(url.pathname)&&request.method==="PATCH"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         if(!isChief(editor))return response({error:"اعتماد الإعلانات من صلاحية رئيس التحرير فقط."},403,origin);
+        await ensureAdvertisementsTable(env.DB);
         const id=Number(url.pathname.split("/")[4]),p=await jsonBody(request),active=p?.is_active?1:0;
         const result=await env.DB.prepare("UPDATE advertisements SET is_active=? WHERE id=?").bind(active,id).run();
         return response({ok:true,changes:result.meta.changes||0},200,origin);
@@ -718,6 +735,7 @@ if(url.pathname==="/api/admin/videos/imagekit-diagnostic"&&request.method==="POS
       if(/^\/api\/admin\/ads\/\d+$/.test(url.pathname)&&request.method==="DELETE"){
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
         if(!isChief(editor))return response({error:"حذف الإعلانات من صلاحية رئيس التحرير فقط."},403,origin);
+        await ensureAdvertisementsTable(env.DB);
         const id=Number(url.pathname.split("/")[4]);
         await env.DB.prepare("DELETE FROM advertisements WHERE id=?").bind(id).run();
         return response({ok:true},200,origin);
