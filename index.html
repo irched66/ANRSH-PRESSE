@@ -1058,6 +1058,32 @@ function closeGallery(){
  const old=document.getElementById("galleryModal");
  if(old){old.classList.remove("show");old.style.display="none";old.setAttribute("aria-hidden","true");}
 }
+function galleryDownloadButton(){
+ const lang=document.documentElement.lang||"ar";
+ const labels={ar:{download:"تنزيل الصورة",open:"فتح الصورة الأصلية"},fr:{download:"Télécharger l’image",open:"Ouvrir l’image originale"},en:{download:"Download image",open:"Open original image"}};
+ const words=labels[lang]||labels.ar;
+ const button=document.createElement("button");button.type="button";button.textContent="⬇ "+words.download;
+ Object.assign(button.style,{padding:"10px 14px",border:0,borderRadius:"8px",background:"#d5b66f",color:"#17251f",fontWeight:"bold",fontSize:"14px"});
+ button.addEventListener("click",async()=>{
+  const item=activeGallery[activeGalleryIndex];if(!item?.url)return;
+  button.disabled=true;button.textContent="…";
+  try{
+   const response=await fetch(item.url,{mode:"cors",cache:"no-store"});
+   if(!response.ok)throw new Error("HTTP "+response.status);
+   const blob=await response.blob();if(!blob.type.startsWith("image/"))throw new Error("Not an image");
+   const objectUrl=URL.createObjectURL(blob),a=document.createElement("a");
+   const extension=(blob.type.split("/")[1]||"jpg").split(";")[0].replace(/[^a-z0-9]/gi,"")||"jpg";
+   a.href=objectUrl;a.download="ANRSH-photo-"+(activeGalleryIndex+1)+"."+extension;
+   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),30000);
+   button.textContent="✓ "+words.download;
+  }catch(error){
+   button.disabled=false;button.textContent="↗ "+words.open;
+   button.onclick=()=>{const a=document.createElement("a");a.href=item.url;a.target="_blank";a.rel="noopener noreferrer";document.body.append(a);a.click();a.remove();};
+   console.warn("ANRSH image download fallback:",error);
+  }
+ });
+ return button;
+}
 function renderEmergencyGallery(){
  const overlay=document.getElementById("anrshGalleryEmergency");if(!overlay||!activeGallery.length)return;
  const item=activeGallery[activeGalleryIndex];const img=overlay.querySelector(".anrsh-gallery-photo");
@@ -1081,7 +1107,7 @@ function showGallery(images,title){
  const img=document.createElement("img");img.className="anrsh-gallery-photo";Object.assign(img.style,{display:"block",width:"100%",height:"min(72dvh,720px)",objectFit:"contain",background:"#071b16",borderRadius:"8px"});
  const controls=document.createElement("div");Object.assign(controls.style,{width:"100%",display:"flex",alignItems:"center",justifyContent:"space-between",gap:"8px"});
  const makeButton=(label,step)=>{const b=document.createElement("button");b.type="button";b.textContent=label;Object.assign(b.style,{padding:"10px 16px",border:0,borderRadius:"8px",background:"#d5b66f",color:"#17251f",fontWeight:"bold",fontSize:"16px"});b.addEventListener("click",()=>moveGallery(step));return b;};
- const prev=makeButton("السابق", -1),next=makeButton("التالي",1),count=document.createElement("span");count.className="anrsh-gallery-count";controls.append(prev,count,next);
+ const prev=makeButton("السابق", -1),next=makeButton("التالي",1),count=document.createElement("span");count.className="anrsh-gallery-count";const download=galleryDownloadButton();controls.append(prev,count,download,next);
  panel.append(top,img,controls);overlay.append(panel);
  overlay.addEventListener("click",e=>{if(e.target===overlay)closeGallery();});
  document.body.append(overlay);renderEmergencyGallery();
@@ -1206,7 +1232,7 @@ function openMagazinePhoto(item,items,index){
  const img=document.createElement("img");img.className="anrsh-gallery-photo";Object.assign(img.style,{display:"block",width:"100%",height:"min(72dvh,720px)",objectFit:"contain",background:"#071b16",borderRadius:"8px"});
  const controls=document.createElement("div");Object.assign(controls.style,{width:"100%",display:"flex",alignItems:"center",justifyContent:"space-between",gap:"8px"});
  const makeButton=(label,step)=>{const btn=document.createElement("button");btn.type="button";btn.textContent=label;Object.assign(btn.style,{padding:"10px 16px",border:0,borderRadius:"8px",background:"#d5b66f",color:"#17251f",fontWeight:"bold",fontSize:"16px"});btn.addEventListener("click",()=>moveGallery(step));return btn;};
- const prev=makeButton(languageLabel("prev"),-1),next=makeButton(languageLabel("next"),1),count=document.createElement("span");count.className="anrsh-gallery-count";controls.append(prev,count,next);
+ const prev=makeButton(languageLabel("prev"),-1),next=makeButton(languageLabel("next"),1),count=document.createElement("span");count.className="anrsh-gallery-count";const download=galleryDownloadButton();controls.append(prev,count,download,next);
  panel.append(top,img,controls);overlay.append(panel);overlay.addEventListener("click",event=>{if(event.target===overlay)closeGallery();});document.body.append(overlay);renderEmergencyGallery();
  if(activeGallery.length>1)galleryTimer=setInterval(()=>moveGallery(1),5000);
 }
@@ -1353,7 +1379,26 @@ async function loadANRSHVideos(){
   player.setAttribute("aria-label",v.title||"ANRSH TV");
   player.addEventListener("error",()=>{let note=card.querySelector(".video-load-error");if(!note){note=document.createElement("p");note.className="video-load-error";note.style.cssText="color:#9b2c2c;font-size:13px;margin:6px 0";note.textContent="تعذر تشغيل الفيديو من مصدره الحالي؛ الملف محفوظ. يمكنك فتح الرابط مباشرة للتحقق.";card.append(note);const link=document.createElement("a");link.href=v.video_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="فتح الفيديو الأصلي";link.style.cssText="display:inline-block;margin:4px 0 10px;color:#9b742b;font-weight:700;text-decoration:underline";card.append(link);}});
   const title=document.createElement("h3");title.textContent=v.title||"ANRSH TV";
-  card.append(player,title);
+  const download=document.createElement("button");download.type="button";
+  download.textContent=language==="fr"?"⬇ Télécharger la vidéo":language==="en"?"⬇ Download video":"⬇ تنزيل الفيديو";
+  download.style.cssText="display:inline-flex;align-items:center;justify-content:center;margin:8px 0;padding:10px 15px;border:0;border-radius:9px;background:#d5b66f;color:#17251f;font-weight:800;cursor:pointer";
+  download.addEventListener("click",async()=>{
+   download.disabled=true;download.textContent=language==="fr"?"Préparation…":language==="en"?"Preparing…":"جارٍ تجهيز التنزيل…";
+   try{
+    const response=await fetch(v.video_url,{mode:"cors",cache:"no-store"});
+    if(!response.ok)throw new Error("HTTP "+response.status);
+    const blob=await response.blob();if(!blob.type.startsWith("video/"))throw new Error("Not a video");
+    const objectUrl=URL.createObjectURL(blob),a=document.createElement("a");
+    const ext=(v.file_name&&v.file_name.includes(".")?v.file_name.split(".").pop():"mp4").replace(/[^a-z0-9]/gi,"")||"mp4";
+    a.href=objectUrl;a.download="ANRSH-video-"+Date.now()+"."+ext;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);
+    download.textContent=language==="fr"?"✓ Téléchargement lancé":language==="en"?"✓ Download started":"✓ بدأ التنزيل";
+   }catch(error){
+    download.remove();const link=document.createElement("a");link.href=v.video_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=language==="fr"?"Ouvrir la vidéo originale pour l’enregistrer":language==="en"?"Open original video to save":"فتح الفيديو الأصلي للحفظ";
+    link.style.cssText="display:inline-block;margin:8px 0;padding:10px 14px;border-radius:9px;background:#d5b66f;color:#17251f;font-weight:800";
+    card.append(link);console.warn("ANRSH video download fallback:",error);
+   }finally{download.disabled=false;}
+  });
+  card.append(player,title,download);
   if(v.description){const p=document.createElement("p");p.textContent=v.description;card.append(p);}
   return card;
  };
@@ -1722,7 +1767,23 @@ async function loadMagazineAds(){
   });
  }catch(e){target.textContent=language==="fr"?"Impossible de charger les annonces.":language==="en"?"Advertisements could not be loaded.":"تعذر تحميل الإعلانات حالياً.";}
 }
-async function loadEditorialAds(){const box=document.getElementById("editorAds");if(!box)return;const data=await editorApi("/api/admin/ads");box.replaceChildren();(data.ads||[]).forEach(ad=>{const actions=[{label:ad.is_active?"إيقاف الإعلان":"اعتماد ونشر",run:async()=>{try{await editorApi("/api/admin/ads/"+ad.id+"/active",{method:"PATCH",body:JSON.stringify({is_active:!ad.is_active})});await loadEditorialAds();await loadMagazineAds();editorialMessage("تم تحديث حالة الإعلان.");}catch(e){editorialMessage(e.message);}}},{label:"حذف الإعلان",run:async()=>{if(!confirm("هل تريد حذف هذا الإعلان؟"))return;try{await editorApi("/api/admin/ads/"+ad.id,{method:"DELETE"});await loadEditorialAds();await loadMagazineAds();editorialMessage("تم حذف الإعلان.");}catch(e){editorialMessage(e.message);}}}];addEditorialCard(box,ad.title_ar,(ad.is_active?"منشور":"بانتظار الاعتماد")+" · "+safeDate(ad.created_at),actions);});if(!(data.ads||[]).length){const p=document.createElement("p");p.className="hint";p.textContent="لا توجد إعلانات مضافة بعد.";box.append(p);}}
+async function loadEditorialAds(){
+ const box=document.getElementById("editorAds");if(!box)return;
+ try{
+  const data=await editorApi("/api/admin/ads");box.replaceChildren();
+  (data.ads||[]).forEach(ad=>{
+   const actions=[
+    {label:ad.is_active?"إيقاف الإعلان":"اعتماد ونشر",run:async()=>{try{await editorApi("/api/admin/ads/"+ad.id+"/active",{method:"PATCH",body:JSON.stringify({is_active:!ad.is_active})});await loadEditorialAds();await loadMagazineAds();editorialMessage("تم تحديث حالة الإعلان.");}catch(e){editorialMessage(e.message);}}},
+    {label:"حذف الإعلان",run:async()=>{if(!confirm("هل تريد حذف هذا الإعلان؟"))return;try{await editorApi("/api/admin/ads/"+ad.id,{method:"DELETE"});await loadEditorialAds();await loadMagazineAds();editorialMessage("تم حذف الإعلان.");}catch(e){editorialMessage(e.message);}}}
+   ];
+   addEditorialCard(box,ad.title_ar,(ad.is_active?"منشور":"بانتظار الاعتماد")+" · "+safeDate(ad.created_at),actions);
+  });
+  if(!(data.ads||[]).length){const p=document.createElement("p");p.className="hint";p.textContent="لا توجد إعلانات مضافة بعد.";box.append(p);}
+ }catch(error){
+  box.replaceChildren();const p=document.createElement("p");p.className="hint";p.textContent="تعذر تحميل الإعلانات: "+(error.message||"خطأ غير معروف");box.append(p);
+  editorialMessage("تعذر تحميل قسم الإعلانات: "+(error.message||"خطأ غير معروف"));
+ }
+}
 document.getElementById("adEditorForm").addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,f=new FormData(form),status=document.getElementById("adEditorStatus");try{const files=Array.from(f.getAll("image_files")).filter(file=>file&&file.size>0);if(!files.length)throw new Error("اختر صورة واحدة على الأقل للإعلان.");if(files.length>4)throw new Error("يمكن إضافة 4 صور كحد أقصى للإعلان الواحد.");status.textContent="جارٍ تجهيز الصور ("+files.length+")...";const images=await Promise.all(files.map(file=>compressEditorialImage(file)));const image_url=JSON.stringify(images);const payload={title_ar:f.get("title_ar"),body_ar:f.get("body_ar"),title_fr:f.get("title_fr"),body_fr:f.get("body_fr"),title_en:f.get("title_en"),body_en:f.get("body_en"),image_url,link:f.get("link"),starts_at:f.get("starts_at"),ends_at:f.get("ends_at")};await editorApi("/api/admin/ads",{method:"POST",body:JSON.stringify(payload)});form.reset();status.textContent="تم استلام الإعلان مع "+files.length+" صور، وهو الآن بانتظار اعتماد رئيس التحرير.";editorialMessage(status.textContent);await loadEditorialAds();}catch(err){status.textContent=err.message||"تعذر إرسال الإعلان.";}});
 document.getElementById("anrshVideosToggle")?.addEventListener("click",function(){
  const folder=document.getElementById("anrshVideoFolder");
