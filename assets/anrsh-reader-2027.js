@@ -4,9 +4,9 @@
  "use strict";
  const KEY="anrsh_presse_saved_reading_v1";
  const words={
-  ar:{focus:"◎ وضع القراءة المركّزة",exit:"↗ إنهاء التركيز",save:"☆ حفظ للقراءة",saved:"★ محفوظ",smaller:"A−",larger:"A+",print:"طباعة المقال",share:"مشاركة المقال",time:"دقيقة قراءة تقريباً",savedToast:"حُفظ المقال في قائمة قراءتك",removedToast:"أزيل المقال من قائمة القراءة",saveError:"تعذر الحفظ على هذا الجهاز"},
-  fr:{focus:"◎ Lecture concentrée",exit:"↗ Quitter la concentration",save:"☆ Enregistrer",saved:"★ Enregistré",smaller:"A−",larger:"A+",print:"Imprimer l’article",share:"Partager l’article",time:"min de lecture",savedToast:"Article ajouté à votre liste",removedToast:"Article retiré de votre liste",saveError:"Enregistrement impossible sur cet appareil"},
-  en:{focus:"◎ Focus reading",exit:"↗ Exit focus",save:"☆ Save article",saved:"★ Saved",smaller:"A−",larger:"A+",print:"Print article",share:"Share article",time:"min read",savedToast:"Article saved to your reading list",removedToast:"Article removed from your reading list",saveError:"Could not save on this device"}
+  ar:{focus:"◎ وضع القراءة المركّزة",exit:"↗ إنهاء التركيز",save:"☆ حفظ للقراءة",saved:"★ محفوظ",smaller:"A−",larger:"A+",print:"حفظ المقال PDF",share:"مشاركة المقال",time:"دقيقة قراءة تقريباً",savedToast:"حُفظ المقال في قائمة قراءتك",removedToast:"أزيل المقال من قائمة القراءة",saveError:"تعذر الحفظ على هذا الجهاز"},
+  fr:{focus:"◎ Lecture concentrée",exit:"↗ Quitter la concentration",save:"☆ Enregistrer",saved:"★ Enregistré",smaller:"A−",larger:"A+",print:"Enregistrer en PDF",share:"Partager l’article",time:"min de lecture",savedToast:"Article ajouté à votre liste",removedToast:"Article retiré de votre liste",saveError:"Enregistrement impossible sur cet appareil"},
+  en:{focus:"◎ Focus reading",exit:"↗ Exit focus",save:"☆ Save article",saved:"★ Saved",smaller:"A−",larger:"A+",print:"Save as PDF",share:"Share article",time:"min read",savedToast:"Article saved to your reading list",removedToast:"Article removed from your reading list",saveError:"Could not save on this device"}
  };
  const lang=()=>["ar","fr","en"].includes(document.documentElement.lang)?document.documentElement.lang:"ar";
  const t=()=>words[lang()];
@@ -68,7 +68,7 @@
   tools.querySelector('[data-action="focus"]').setAttribute("aria-pressed",String(page.classList.contains("anrsh-focus-mode")));
   setText(tools.querySelector('[data-action="smaller"]'),t().smaller);
   setText(tools.querySelector('[data-action="larger"]'),t().larger);
-  setText(tools.querySelector('[data-action="print"]'),"⎙ "+t().print);
+  setText(tools.querySelector('[data-action="print"]'),"⬇ "+t().print);
   setText(tools.querySelector('[data-action="share"]'),"↗ "+t().share);
   if(activePage!==page){activePage=page;page.scrollTop=0}
  }
