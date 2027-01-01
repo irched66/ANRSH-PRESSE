@@ -1313,6 +1313,8 @@ function anrshOpenWeeklyIssue(items,title,language,printNow){
 }
 async function loadLiveArticles(){
  const target=document.getElementById("liveArticles");const language=document.documentElement.lang||"ar";
+ // Render the repository photo archive immediately; refresh it from D1 when the API responds.
+ renderMagazinePhotoGallery([],language);
  try{const res=await fetch(ANRSH_API+"/api/articles?lang="+encodeURIComponent(language),{headers:apiHeaders,cache:"no-store",signal:AbortSignal.timeout(12000)});if(!res.ok)throw new Error("articles "+res.status);
  const data=await res.json(),rows=Array.isArray(data.articles)?data.articles:[];anrshBuildWeeklyArchive(rows,language);if(!target){console.warn("ANRSH weekly archive loaded; live article container is unavailable.");return;}renderMagazinePhotoGallery(rows,language);const coverPool=rows.flatMap(a=>{const list=normalizeGalleryImages(a.images);if(!list.length&&(a.image_url||a.image))list.push({url:a.image_url||a.image,alt:a.title_ar||a.title||"صورة من المجلة"});return list.map(x=>({url:x.url,alt:x.alt||a.title_ar||a.title||"صورة من المجلة"}));});setCoverPhotos(coverPool);target.replaceChildren();
  const categorySelect=document.getElementById("nationalMediaCategory");if(categorySelect){const previous=categorySelect.value;categorySelect.replaceChildren();const all=document.createElement("option");all.value="all";all.textContent=language==="fr"?"Toutes les catégories":language==="en"?"All categories":"كل التصنيفات";categorySelect.append(all);const categories=[...new Set(["association_news","social_services","health","retirement_rights","solidarity","culture_memory","sonatrach_activities","events","condolences","congratulations","announcements",...rows.map(a=>String(a.category||a.section||"other").trim()).filter(Boolean)])];categories.forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=categoryLabel(value,language);categorySelect.append(option);});if(categories.includes(previous))categorySelect.value=previous;}
@@ -1354,6 +1356,10 @@ async function loadANRSHVideos(){
  };
  let published=[],apiAvailable=false;
  const apiStatus=document.getElementById("anrshVideoApiStatus");
+ // Show repository-held videos before waiting for the remote API.
+ target.replaceChildren();featured.replaceChildren();
+ featured.append(makeVideoCard(localVideos[0]));
+ localVideos.slice(1).forEach(v=>target.append(makeVideoCard(v)));
  try{
   const res=await fetch(ANRSH_API+"/api/videos?lang="+encodeURIComponent(language),{headers:apiHeaders,cache:"no-store",signal:AbortSignal.timeout(12000)});
   if(res.ok){const data=await res.json();published=Array.isArray(data.videos)?data.videos:[];apiAvailable=true;}
