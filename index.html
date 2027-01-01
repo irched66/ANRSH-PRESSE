@@ -1326,7 +1326,7 @@ async function loadLiveArticles(){
   const box=document.getElementById(id);if(box&&!box.children.length){const note=document.createElement("p");note.className="hint";note.textContent=emptyText;box.append(note);}
  }
  const search=document.getElementById("nationalMediaSearch"),categoryControl=document.getElementById("nationalMediaCategory");if(search&&!search.dataset.bound){search.addEventListener("input",applyNationalMediaFilters);search.dataset.bound="1";}if(categoryControl&&!categoryControl.dataset.bound){categoryControl.addEventListener("change",applyNationalMediaFilters);categoryControl.dataset.bound="1";}applyNationalMediaFilters();
- }catch(e){if(target&&!target.children.length)target.textContent="تعذر الاتصال بالخادم مؤقتاً؛ لم تُحذف المقالات المحفوظة. أعد تحديث الصفحة بعد عودة الاتصال.";else console.warn("ANRSH articles API unavailable; preserving existing article content.",e);const count=document.getElementById("nationalMediaCount");if(count)count.textContent="تعذر تحميل الأخبار حالياً.";}
+ }catch(e){renderMagazinePhotoGallery([],language);if(target&&!target.children.length)target.textContent="تعذر الاتصال بالخادم مؤقتاً؛ لم تُحذف المقالات المحفوظة. أعد تحديث الصفحة بعد عودة الاتصال.";else console.warn("ANRSH articles API unavailable; preserving existing article content.",e);const count=document.getElementById("nationalMediaCount");if(count)count.textContent="تعذر تحميل الأخبار حالياً.";}
 }
 
 
@@ -1473,7 +1473,16 @@ function setupCommentForm(){
   }
  });
 })();
-ensureLiveAreas();ensureCommunityNoticeSections();setupCommentForm();loadLiveArticles();loadBreakingNews();loadANRSHVideos();loadMagazineAds();registerAndLoadStats();loadApprovedComments();
+const runStartupTask=(name,task)=>{try{const result=task();if(result&&typeof result.catch==="function")result.catch(error=>console.error("ANRSH startup task failed: "+name,error));}catch(error){console.error("ANRSH startup task failed: "+name,error);}};
+runStartupTask("live areas",ensureLiveAreas);
+runStartupTask("community notice sections",ensureCommunityNoticeSections);
+runStartupTask("comment form",setupCommentForm);
+runStartupTask("live articles and photo gallery",loadLiveArticles);
+runStartupTask("breaking news",loadBreakingNews);
+runStartupTask("video archive",loadANRSHVideos);
+runStartupTask("advertisements",loadMagazineAds);
+runStartupTask("visitor statistics",registerAndLoadStats);
+runStartupTask("approved comments",loadApprovedComments);
 document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{fullGalleryLanguage="";setTimeout(()=>{loadLiveArticles();loadBreakingNews();loadMagazineAds();if(document.getElementById("photo-gallery")?.classList.contains("gallery-visible"))loadFullMagazinePhotoGallery();},0);}));
 
 
