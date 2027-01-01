@@ -1347,11 +1347,27 @@ async function loadANRSHVideos(){
   {video_url:"./assets/847537731_1796730807372817.mp4",title:"ANRSH TV — من أرشيف المجلة",description:"فيديو محفوظ ضمن مكتبة وسائط المجلة."},
   {video_url:"https://ik.imagekit.io/anrshmagazine2026/anrsh-tv/1000014825_JsKup8tS8.mp4",title:"ANRSH TV — الفيديو الأصلي المحفوظ على ImageKit",description:"الفيديو الأصلي من مكتبة المجلة؛ يُعرض مباشرة دون إعادة رفع أو إنشاء نسخة ثانية."}
  ];
+ const videoPlaybackUrl=(rawUrl)=>{
+  try{
+   const url=new URL(rawUrl,window.location.href);
+   if(url.hostname==="ik.imagekit.io"){
+    const parts=url.pathname.split("/");
+    if(parts.length>2){
+     if(parts[2].startsWith("tr:")){
+      if(!parts[2].split(",").includes("orig-true"))parts[2]+=",orig-true";
+     }else parts.splice(2,0,"tr:orig-true");
+     url.pathname=parts.join("/");
+    }
+   }
+   return url.href;
+  }catch(_){return rawUrl;}
+ };
  const makeVideoCard=(v)=>{
   const card=document.createElement("article");card.className="card";
-  const player=document.createElement("video");player.controls=true;player.playsInline=true;player.preload="metadata";player.src=v.video_url;player.referrerPolicy="no-referrer";player.style.cssText="width:100%;aspect-ratio:16/9;border-radius:12px;background:#000";
+  const playbackUrl=videoPlaybackUrl(v.video_url);
+  const player=document.createElement("video");player.controls=true;player.playsInline=true;player.preload="metadata";player.src=playbackUrl;player.referrerPolicy="no-referrer";player.style.cssText="width:100%;aspect-ratio:16/9;border-radius:12px;background:#000";
   player.setAttribute("aria-label",v.title||"ANRSH TV");
-  player.addEventListener("error",()=>{let note=card.querySelector(".video-load-error");if(!note){note=document.createElement("p");note.className="video-load-error";note.style.cssText="color:#9b2c2c;font-size:13px;margin:6px 0";note.textContent="تعذر تشغيل الفيديو من مصدره الحالي؛ الملف محفوظ. يمكنك فتح الرابط مباشرة للتحقق.";card.append(note);const link=document.createElement("a");link.href=v.video_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="فتح الفيديو الأصلي";link.style.cssText="display:inline-block;margin:4px 0 10px;color:#9b742b;font-weight:700;text-decoration:underline";card.append(link);}});
+  player.addEventListener("error",()=>{let note=card.querySelector(".video-load-error");if(!note){note=document.createElement("p");note.className="video-load-error";note.style.cssText="color:#9b2c2c;font-size:13px;margin:6px 0";note.textContent="تعذر تشغيل الفيديو من مصدره الحالي؛ الملف محفوظ. يمكنك فتح الرابط مباشرة للتحقق.";card.append(note);const link=document.createElement("a");link.href=playbackUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent="فتح الفيديو الأصلي";link.style.cssText="display:inline-block;margin:4px 0 10px;color:#9b742b;font-weight:700;text-decoration:underline";card.append(link);}});
   const title=document.createElement("h3");title.textContent=v.title||"ANRSH TV";
   card.append(player,title);
   if(v.description){const p=document.createElement("p");p.textContent=v.description;card.append(p);}
