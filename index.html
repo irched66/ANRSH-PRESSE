@@ -1624,7 +1624,7 @@ async function showEditorialDashboard(){
  document.getElementById("editorIdentity").textContent=me.editor.email+" · "+(me.editor.role==="editor_in_chief"?"رئيس التحرير":"مساهم");
  document.getElementById("chiefTools").style.display=me.editor.role==="editor_in_chief"?"block":"none";
  await loadEditorialLists();
- if(window.editorRole==="editor_in_chief")await loadEditorialAds();
+ if(window.editorRole==="editor_in_chief"){try{await loadEditorialAds();}catch(err){editorialMessage("تعذر تحميل قسم الإعلانات: "+(err.message||"خطأ غير معروف"));}}
 }
 document.getElementById("showBootstrap").addEventListener("click",()=>{document.getElementById("editorBootstrapForm").style.display="block";document.getElementById("bootstrapStatus").textContent="";});
 document.getElementById("editorBootstrapForm").addEventListener("submit",async e=>{
@@ -1835,7 +1835,7 @@ document.getElementById("breakingEditorForm").addEventListener("submit",async e=
   if(submit){submit.disabled=false;submit.textContent="نشر الخبر العاجل";}
  }
 });
-if(editorToken())showEditorialDashboard().catch(()=>sessionStorage.removeItem(EDITOR_TOKEN_KEY));
+if(editorToken())showEditorialDashboard().catch(err=>{editorialMessage("تعذر فتح لوحة التحرير: "+(err.message||"خطأ غير معروف"));if(/\[.*\]/.test(err.message||""))return;if(/401|يلزم تسجيل الدخول/i.test(err.message||""))sessionStorage.removeItem(EDITOR_TOKEN_KEY);});
 
 let installPrompt;const installBtn=document.getElementById("installBtn");if(installBtn){window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;installBtn.style.display="inline-flex"});installBtn.addEventListener("click",async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null}else{alert(document.documentElement.lang==="ar"?"من قائمة Chrome ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».":"Open Chrome menu ⋮ and choose Install app or Add to Home screen.")}});window.addEventListener("appinstalled",()=>{installBtn.style.display="none";installPrompt=null;try{let visitorId=localStorage.getItem("anrsh_presse_visitor_id");if(!visitorId){visitorId="anrsh_"+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));localStorage.setItem("anrsh_presse_visitor_id",visitorId);}fetch(ANRSH_API+"/api/install",{method:"POST",headers:apiHeaders,body:JSON.stringify({visitorId})}).catch(err=>console.warn("ANRSH install count update failed:",err));}catch(err){console.warn("ANRSH install count unavailable:",err);}});}if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("Service worker registration failed:",err)));
 
