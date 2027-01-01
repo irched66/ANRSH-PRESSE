@@ -788,8 +788,8 @@ if(url.pathname==="/api/admin/videos/imagekit-diagnostic"&&request.method==="POS
         return response({breaking_news:rows.results||[]},200,origin);
       }
       if(url.pathname==="/api/admin/articles"&&request.method==="POST"){
-        await ensureArticleImagesTable(env.DB);
         const editor=await requireEditor(request,env.DB);if(!editor)return response({error:"يلزم تسجيل الدخول."},401,origin);
+        await ensureArticleImagesTable(env.DB);
         const p=await jsonBody(request),title=clean(p?.title_ar,240),body=clean(p?.body_ar,20000);
         if(!title||!body)return response({error:"العنوان والنص العربي مطلوبان."},400,origin);
         const status=isChief(editor)&&p?.status==="published"?"published":"pending";
